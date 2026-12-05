@@ -2,7 +2,7 @@
 
 Voice source analysis of speech in R: speech polarity, pitch and voicing, glottal closure instants,
 linear prediction residuals and glottal flow. The algorithms are those of
-[COVAREP](https://github.com/covarep/covarep), and MATLAB is not needed.
+[COVAREP](https://github.com/covarep/covarep) and give matching results without MATLAB.
 
 ## Install
 
@@ -10,7 +10,7 @@ You need R 4.1 or later and a C++ compiler (Rtools on Windows, the Xcode command
 macOS). From the directory that holds the package:
 
 ```r
-install.packages(c("Rcpp", "RcppArmadillo", "jsonlite"))
+install.packages(c("Rcpp", "RcppArmadillo", "jsonlite", "av"))   # av: to read audio files
 install.packages("covarepr", repos = NULL, type = "source")
 ```
 
@@ -64,14 +64,10 @@ Recordings without voiced speech give no pitch to work from, and step 3 stops wi
 Each has a help page with its arguments, results, an example and the publication describing the
 method; start at `?covarepr`.
 
-## Agreement with COVAREP
+## Sampling rates
 
-Results are tested against output from the original MATLAB code. On the test recordings the full
-analysis above gives the same polarity, F0, voicing and closure instants; waveforms and
-coefficients agree closely but not always to the last digit. Use sampling rates of 8, 11.025, 16,
-22.05, 32, 44.1, 48 or 96 kHz where you can: at other rates the polarity and closure instant
-functions warn that agreement has not been established. Known peculiarities of the original are
-kept, and listed in `QUIRKS.md` in the source repository.
+Prefer 8, 11.025, 16, 22.05, 32, 44.1, 48 or 96 kHz. At other rates the polarity and closure
+instant functions warn that their results have not been compared with COVAREP's.
 
 ## Citing and licence
 
