@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"filtfilt"},"b":{"type":"real","size":[1,5]},"a":{"type":"real","size":[1,5]},"x":{"type":"real","size":[13,1]},"y":{"type":"real","size":[13,1]}}}

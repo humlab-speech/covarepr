@@ -93,3 +93,19 @@ cvp_xcorr <- function(x, y, maxlag, coeff) {
     .Call(`_covarepr_cvp_xcorr`, x, y, maxlag, coeff)
 }
 
+cvp_filter_mat <- function(b, a, x) {
+    .Call(`_covarepr_cvp_filter_mat`, b, a, x)
+}
+
+cvp_filtfilt_mat <- function(b, a, x) {
+    .Call(`_covarepr_cvp_filtfilt_mat`, b, a, x)
+}
+
+cvp_medfilt1_mat <- function(x, n) {
+    .Call(`_covarepr_cvp_medfilt1_mat`, x, n)
+}
+
+cvp_smooth <- function(x, span) {
+    .Call(`_covarepr_cvp_smooth`, x, span)
+}
+

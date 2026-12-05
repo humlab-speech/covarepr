@@ -37,4 +37,10 @@ arma::cx_vec ifft(const arma::cx_vec& x);
 arma::vec ifft_symmetric(const arma::cx_vec& x);
 arma::vec xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff);  // maxlag < 0: full
 
+// prim_filter (column-wise)
+arma::mat filter(const arma::vec& b, const arma::vec& a, const arma::mat& x);
+arma::mat filtfilt(const arma::vec& b, const arma::vec& a, const arma::mat& x);
+arma::mat medfilt1(const arma::mat& x, int n);
+arma::vec smooth(const arma::vec& x, int span);
+
 }

@@ -59,3 +59,12 @@ arma::vec cvp_ifft_symmetric(const arma::cx_vec& x) { return cvp::ifft_symmetric
 arma::vec cvp_xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff) {
   return cvp::xcorr(x, y, maxlag, coeff);
 }
+
+// [[Rcpp::export]]
+arma::mat cvp_filter_mat(const arma::vec& b, const arma::vec& a, const arma::mat& x) { return cvp::filter(b, a, x); }
+// [[Rcpp::export]]
+arma::mat cvp_filtfilt_mat(const arma::vec& b, const arma::vec& a, const arma::mat& x) { return cvp::filtfilt(b, a, x); }
+// [[Rcpp::export]]
+arma::mat cvp_medfilt1_mat(const arma::mat& x, int n) { return cvp::medfilt1(x, n); }
+// [[Rcpp::export]]
+arma::vec cvp_smooth(const arma::vec& x, int span) { return cvp::smooth(x, span); }

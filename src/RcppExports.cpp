@@ -279,6 +279,56 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_filter_mat
+arma::mat cvp_filter_mat(const arma::vec& b, const arma::vec& a, const arma::mat& x);
+RcppExport SEXP _covarepr_cvp_filter_mat(SEXP bSEXP, SEXP aSEXP, SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type b(bSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type a(aSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_filter_mat(b, a, x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_filtfilt_mat
+arma::mat cvp_filtfilt_mat(const arma::vec& b, const arma::vec& a, const arma::mat& x);
+RcppExport SEXP _covarepr_cvp_filtfilt_mat(SEXP bSEXP, SEXP aSEXP, SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type b(bSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type a(aSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_filtfilt_mat(b, a, x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_medfilt1_mat
+arma::mat cvp_medfilt1_mat(const arma::mat& x, int n);
+RcppExport SEXP _covarepr_cvp_medfilt1_mat(SEXP xSEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_medfilt1_mat(x, n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_smooth
+arma::vec cvp_smooth(const arma::vec& x, int span);
+RcppExport SEXP _covarepr_cvp_smooth(SEXP xSEXP, SEXP spanSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type span(spanSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_smooth(x, span));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -304,6 +354,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_ifft", (DL_FUNC) &_covarepr_cvp_ifft, 1},
     {"_covarepr_cvp_ifft_symmetric", (DL_FUNC) &_covarepr_cvp_ifft_symmetric, 1},
     {"_covarepr_cvp_xcorr", (DL_FUNC) &_covarepr_cvp_xcorr, 4},
+    {"_covarepr_cvp_filter_mat", (DL_FUNC) &_covarepr_cvp_filter_mat, 3},
+    {"_covarepr_cvp_filtfilt_mat", (DL_FUNC) &_covarepr_cvp_filtfilt_mat, 3},
+    {"_covarepr_cvp_medfilt1_mat", (DL_FUNC) &_covarepr_cvp_medfilt1_mat, 2},
+    {"_covarepr_cvp_smooth", (DL_FUNC) &_covarepr_cvp_smooth, 2},
     {NULL, NULL, 0}
 };
 
