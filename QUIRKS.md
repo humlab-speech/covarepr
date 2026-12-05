@@ -62,3 +62,8 @@ The frame shift is 10 ms although the comment says 5 ms.
   and 1 of 2667 in full `cresc` with f0 forced to 120. Both single cases also move under 1-ulp
   noise added to the input. **Above the parity bound; tests fail until the owner decides.**
 - Trailing entries of `gci` that are never filled come out as `-1/fs`.
+
+## Continuous parity gaps in `pitch_srh` and the IAIF functions
+`SRHVal` differs by up to 1.6e-10. `iaif`, `iaif_ola` and `iaif_gci` inherit the LPC noise (up to
+2.3e-8 in coefficients), except `syn_dc` through `iaif_gci` (flow 7e-5, coefficients 0.07), where
+1-ulp noise on the input moves our own output as much. **Above the parity bound; tests fail.**

@@ -32,6 +32,9 @@ void srh(const arma::mat& spec, long f0min, long f0max, arma::vec& f0, arma::vec
 
 Srh pitch_srh(const arma::vec& input, double fs, double f0min_in, double f0max_in, double hopsize) {
   if (!(fs >= 1000) || std::floor(fs) != fs) throw std::invalid_argument("pitch_srh: fs must be a whole number >= 1000");
+  // candidates above fs only repeat (the harmonic indices wrap), and f0max sizes an allocation
+  if (!(std::abs(f0min_in) <= 1e6) || !(std::abs(f0max_in) <= 1e6))
+    throw std::invalid_argument("pitch_srh: f0min and f0max must be finite and at most 1e6 Hz");
   arma::vec wave = input;
   if (fs > 16000) {
     wave = resample(wave, 16000, std::int64_t(fs));

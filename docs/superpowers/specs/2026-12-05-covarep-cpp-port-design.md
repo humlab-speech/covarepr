@@ -188,3 +188,7 @@ After approval: break phase 0 and phase 1 into a task-level implementation plan;
 - Speed (`tools/matlab/reports/phase2.csv`): slower than multithreaded MATLAB, 0.4 to 0.9 of its
   speed on pitch, GCI and IAIF. Not yet profiled.
 - **Open decision:** bounds for LPC-derived continuous values and for the mean-based signal.
+- `R CMD check`: 1 error (the intentionally failing parity tests), 3 warnings (undocumented
+  exports, including the `cvp_*_raw` internals; `-ffp-contract=off` flagged non-portable; fixture
+  `.bin` files flagged as executables), 1 note (hidden files).
+- Final review: no porting bug found behind the failing tests.
