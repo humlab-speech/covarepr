@@ -329,6 +329,30 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_lpc_mat
+Rcpp::List cvp_lpc_mat(const arma::mat& x, int p);
+RcppExport SEXP _covarepr_cvp_lpc_mat(SEXP xSEXP, SEXP pSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type p(pSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_lpc_mat(x, p));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_levinson
+Rcpp::List cvp_levinson(const arma::vec& r, int p);
+RcppExport SEXP _covarepr_cvp_levinson(SEXP rSEXP, SEXP pSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type r(rSEXP);
+    Rcpp::traits::input_parameter< int >::type p(pSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_levinson(r, p));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -358,6 +382,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_filtfilt_mat", (DL_FUNC) &_covarepr_cvp_filtfilt_mat, 3},
     {"_covarepr_cvp_medfilt1_mat", (DL_FUNC) &_covarepr_cvp_medfilt1_mat, 2},
     {"_covarepr_cvp_smooth", (DL_FUNC) &_covarepr_cvp_smooth, 2},
+    {"_covarepr_cvp_lpc_mat", (DL_FUNC) &_covarepr_cvp_lpc_mat, 2},
+    {"_covarepr_cvp_levinson", (DL_FUNC) &_covarepr_cvp_levinson, 2},
     {NULL, NULL, 0}
 };
 

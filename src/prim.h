@@ -43,4 +43,9 @@ arma::mat filtfilt(const arma::vec& b, const arma::vec& a, const arma::mat& x);
 arma::mat medfilt1(const arma::mat& x, int n);
 arma::vec smooth(const arma::vec& x, int span);
 
+// prim_lpc: rows of a are channels, as in MATLAB
+struct Lpc { arma::mat a; arma::rowvec e; };
+Lpc lpc(const arma::mat& x, int p);          // columns of x
+Lpc levinson(const arma::vec& r, int p);
+
 }

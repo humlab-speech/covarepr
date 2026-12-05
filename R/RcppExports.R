@@ -109,3 +109,11 @@ cvp_smooth <- function(x, span) {
     .Call(`_covarepr_cvp_smooth`, x, span)
 }
 
+cvp_lpc_mat <- function(x, p) {
+    .Call(`_covarepr_cvp_lpc_mat`, x, p)
+}
+
+cvp_levinson <- function(r, p) {
+    .Call(`_covarepr_cvp_levinson`, r, p)
+}
+

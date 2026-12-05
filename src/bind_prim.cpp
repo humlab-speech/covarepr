@@ -68,3 +68,11 @@ arma::mat cvp_filtfilt_mat(const arma::vec& b, const arma::vec& a, const arma::m
 arma::mat cvp_medfilt1_mat(const arma::mat& x, int n) { return cvp::medfilt1(x, n); }
 // [[Rcpp::export]]
 arma::vec cvp_smooth(const arma::vec& x, int span) { return cvp::smooth(x, span); }
+
+static Rcpp::List lpc_list(const cvp::Lpc& r) {
+  return Rcpp::List::create(Rcpp::Named("a") = r.a, Rcpp::Named("e") = r.e);
+}
+// [[Rcpp::export]]
+Rcpp::List cvp_lpc_mat(const arma::mat& x, int p) { return lpc_list(cvp::lpc(x, p)); }
+// [[Rcpp::export]]
+Rcpp::List cvp_levinson(const arma::vec& r, int p) { return lpc_list(cvp::levinson(r, p)); }
