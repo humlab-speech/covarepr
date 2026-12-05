@@ -461,6 +461,62 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_butter
+Rcpp::List cvp_butter(int n, const arma::vec& Wn, bool high);
+RcppExport SEXP _covarepr_cvp_butter(SEXP nSEXP, SEXP WnSEXP, SEXP highSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type Wn(WnSEXP);
+    Rcpp::traits::input_parameter< bool >::type high(highSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_butter(n, Wn, high));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_ellip
+Rcpp::List cvp_ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high);
+RcppExport SEXP _covarepr_cvp_ellip(SEXP nSEXP, SEXP RpSEXP, SEXP RsSEXP, SEXP WnSEXP, SEXP highSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< double >::type Rp(RpSEXP);
+    Rcpp::traits::input_parameter< double >::type Rs(RsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type Wn(WnSEXP);
+    Rcpp::traits::input_parameter< bool >::type high(highSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_ellip(n, Rp, Rs, Wn, high));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_ellipord
+Rcpp::List cvp_ellipord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);
+RcppExport SEXP _covarepr_cvp_ellipord(SEXP WpSEXP, SEXP WsSEXP, SEXP RpSEXP, SEXP RsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type Wp(WpSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type Ws(WsSEXP);
+    Rcpp::traits::input_parameter< double >::type Rp(RpSEXP);
+    Rcpp::traits::input_parameter< double >::type Rs(RsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_ellipord(Wp, Ws, Rp, Rs));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_buttord
+Rcpp::List cvp_buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);
+RcppExport SEXP _covarepr_cvp_buttord(SEXP WpSEXP, SEXP WsSEXP, SEXP RpSEXP, SEXP RsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type Wp(WpSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type Ws(WsSEXP);
+    Rcpp::traits::input_parameter< double >::type Rp(RpSEXP);
+    Rcpp::traits::input_parameter< double >::type Rs(RsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_buttord(Wp, Ws, Rp, Rs));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -500,6 +556,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_roots", (DL_FUNC) &_covarepr_cvp_roots, 1},
     {"_covarepr_cvp_fminbnd_test", (DL_FUNC) &_covarepr_cvp_fminbnd_test, 5},
     {"_covarepr_cvp_kmeans_start", (DL_FUNC) &_covarepr_cvp_kmeans_start, 2},
+    {"_covarepr_cvp_butter", (DL_FUNC) &_covarepr_cvp_butter, 3},
+    {"_covarepr_cvp_ellip", (DL_FUNC) &_covarepr_cvp_ellip, 5},
+    {"_covarepr_cvp_ellipord", (DL_FUNC) &_covarepr_cvp_ellipord, 4},
+    {"_covarepr_cvp_buttord", (DL_FUNC) &_covarepr_cvp_buttord, 4},
     {NULL, NULL, 0}
 };
 

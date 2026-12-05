@@ -5,3 +5,21 @@ Verified with `tools/matlab/check_quirks.m` (R2025b): without `F0max` a 303-row 
 for `arctic_a0007.wav`; with `options.F0max = 400` MATLAB errors with
 `Output argument "results" ... not assigned`. Cause: no `end` after the `F0max` default.
 Port (phase 7): reproduce as an error when `F0max` is supplied, with an opt-in fix.
+
+## High-order direct-form IIR filters are ill-conditioned
+COVAREP designs `ellip`/`butter` filters in `b, a` form with cut-offs near z = 1.
+- `ishi_creak_detection.m`: the 100-1500 Hz Butterworth band-pass is unstable in MATLAB itself from
+  22050 Hz (outputs from 1e52 to 1e289). `detect_creaky_voice` runs it at the input rate.
+- Filtered output depends on every rounding step. `filter` is compiled without fused multiply-add,
+  which makes `filtfilt` bit-exact with MATLAB for many designs when given MATLAB's coefficients.
+- Our coefficients match to about 1e-10 relative, and MATLAB computes `filtfilt`'s initial state
+  with a sparse solver we do not replicate; output then differs (relative to the output peak):
+
+| design (file) | 8 kHz | 16 kHz | 44.1 kHz | 96 kHz |
+|---|---|---|---|---|
+| 30/50 Hz high-pass (`gci_sedreams.m`) | 4e-9 | 7e-8 | 1e-5 | 4e-4 |
+| 480/500 Hz high-pass (`polarity_reskew.m`) | 7e-9 | 9e-6 | 2e-3 | diverges |
+| 4000/4100 Hz low-pass (`complex_cepstrum.m`) | n/a | 3e-12 | 3e-8 | 6e-5 |
+| 10/70 Hz high-pass (`get_MBS.m`) | 3e-12 | 1e-11 | 2e-10 | 2e-9 |
+| 20 Hz high-pass (`hmpd_analysis_harmonic.m` form) | 1e-4 | 5e-3 | 2 | 1 |
+| 100-1500 Hz band-pass (`ishi_creak_detection.m`) | 9e-7 | 2e-2 | unstable | unstable |

@@ -1,6 +1,10 @@
 test_that("filtering and smoothing match MATLAB", {
   for (case in fx_cases("filter")) {
     f <- fx_load("filter", case)
+    if (f$fn == "exact") {
+      expect_identical(cvp_filter(f$b, f$a, f$x), f$y)
+      next
+    }
     r <- switch(f$fn,
       filter = cvp_filter(f$b, f$a, f$x),
       filtfilt = cvp_filtfilt(f$b, f$a, f$x),

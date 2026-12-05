@@ -1,0 +1,60 @@
+# COVAREP designs high-order direct-form filters whose cut-offs crowd z = 1. Their coefficients
+# match MATLAB, but the filtered output is then limited by conditioning (see QUIRKS.md).
+# The lists below are the measured exceptions. They are skipped, not loosened, until the
+# package owner decides between a looser bound and tabulated coefficients.
+# Measured on R2025b / arm64. Only these designs reproduce MATLAB's output within the default bound.
+y_within_default <- c("ccep_11025", "ccep_16000", "mbs_8000", "mbs_11025")
+# Numerators that differ: MATLAB scales ill-conditioned band-pass designs by a cancelling sum
+b_exceptions <- c("ccep_22050", paste0("ishi_", c(8000, 11025, 16000, 22050, 32000, 44100, 48000, 96000)))
+# With MATLAB's own coefficients filtfilt reproduces MATLAB to the last bit for these
+bit_exact <- c(paste0("mbs_", c(8000, 11025, 16000, 22050, 32000, 44100, 48000, 96000)),
+               paste0("sedreams_", c(8000, 11025, 16000, 22050, 32000, 44100, 96000)),
+               paste0("hmpd20_", c(16000, 22050, 32000, 44100, 48000, 96000)),
+               paste0("hmpd50_", c(8000, 16000, 22050, 32000, 44100, 48000, 96000)),
+               paste0("hmpd100_", c(8000, 16000, 32000, 44100, 96000)),
+               paste0("hmpd300_", c(8000, 16000, 48000, 96000)))
+
+design_of <- function(f) {
+  if (f$kind == "ellip") cvp_ellip(f$n, f$Rp, f$Rs, f$Wn, f$high == 1) else cvp_butter(f$n, f$Wn, f$high == 1)
+}
+
+test_that("orders, cut-offs and denominators match MATLAB", {
+  for (case in fx_cases("iir")) {
+    f <- fx_load("iir", case)
+    if (f$order == 1) {
+      o <- if (f$kind == "ellip") cvp_ellipord(f$Wp, f$Ws, f$Rp, f$Rs) else cvp_buttord(f$Wp, f$Ws, f$Rp, f$Rs)
+      expect_equal(o$n, f$n, info = case)
+      expect_parity(o$Wn, f$Wn)
+    }
+    d <- design_of(f)
+    # coefficients can be far below 1, so the absolute floor scales with them
+    expect_parity(d$a, f$a, abs = 1e-12 * max(abs(f$a)))
+    if (!case %in% b_exceptions) expect_parity(d$b, f$b, abs = 1e-12 * max(abs(f$b)))
+  }
+})
+test_that("filtfilt with MATLAB's coefficients is bit-exact", {
+  for (case in bit_exact) {
+    f <- fx_load("iir", case)
+    expect_identical(cvp_filtfilt(f$b, f$a, f$x), f$y, info = case)
+  }
+})
+test_that("output of the designed filters matches MATLAB", {
+  for (case in y_within_default) {
+    f <- fx_load("iir", case)
+    d <- design_of(f)
+    expect_parity(cvp_filtfilt(d$b, d$a, f$x), f$y)
+  }
+})
+test_that("ill-conditioned designs await the owner's decision", {
+  report <- vapply(setdiff(fx_cases("iir"), y_within_default), function(case) {
+    f <- fx_load("iir", case)
+    d <- design_of(f)
+    y <- cvp_filtfilt(d$b, d$a, f$x)
+    sprintf("%s %.0e", case, max(abs(y - f$y)) / max(abs(f$y)))
+  }, character(1))
+  skip(paste("relative output error:", toString(report)))
+})
+test_that("cut-offs outside (0, 1) are errors", {
+  expect_error(cvp_butter(4, 1, FALSE), "butter: ")
+  expect_error(cvp_ellip(4, 3, 60, 0, TRUE), "ellip: ")
+})

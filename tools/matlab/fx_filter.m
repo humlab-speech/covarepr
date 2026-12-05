@@ -36,3 +36,6 @@ for i = 1:size(gaps,1)
             'y', smooth(gaps{i,2}, n)));
     end
 end
+% ill-conditioned recursion: only an operation-for-operation match reproduces this
+[n, Wn] = ellipord(480/22050, 500/22050, 3, 60); [b, a] = ellip(n, 3, 60, Wn, 'high');
+fx_save('filter', 'exact_illconditioned', struct('fn', 'exact', 'b', b, 'a', a, 'x', s.speech, 'y', filter(b, a, s.speech)));

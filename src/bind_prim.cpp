@@ -128,3 +128,20 @@ Rcpp::List cvp_fminbnd_test(const std::string& name, double lo, double hi, doubl
 }
 // [[Rcpp::export]]
 arma::mat cvp_kmeans_start(const arma::mat& X, const arma::mat& start) { return cvp::kmeans_start(X, start); }
+
+static Rcpp::List ba_list(const cvp::Ba& r) { return Rcpp::List::create(Rcpp::Named("b") = r.b, Rcpp::Named("a") = r.a); }
+static Rcpp::List ord_list(const cvp::Ord& r) { return Rcpp::List::create(Rcpp::Named("n") = r.n, Rcpp::Named("Wn") = r.Wn); }
+// [[Rcpp::export]]
+Rcpp::List cvp_butter(int n, const arma::vec& Wn, bool high = false) { return ba_list(cvp::butter(n, Wn, high)); }
+// [[Rcpp::export]]
+Rcpp::List cvp_ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high = false) {
+  return ba_list(cvp::ellip(n, Rp, Rs, Wn, high));
+}
+// [[Rcpp::export]]
+Rcpp::List cvp_ellipord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs) {
+  return ord_list(cvp::ellipord(Wp, Ws, Rp, Rs));
+}
+// [[Rcpp::export]]
+Rcpp::List cvp_buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs) {
+  return ord_list(cvp::buttord(Wp, Ws, Rp, Rs));
+}

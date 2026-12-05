@@ -2,6 +2,10 @@
 #include <algorithm>
 #include <vector>
 
+// MATLAB's filter() evaluates the recursion without fused multiply-add. Contracting it changes
+// results by up to 1e-2 for the high-order direct-form filters COVAREP designs.
+#pragma STDC FP_CONTRACT OFF
+
 namespace cvp {
 namespace {
 // b and a padded to a common length and normalised by a(0)
@@ -49,7 +53,10 @@ arma::mat filtfilt(const arma::vec& b, const arma::vec& a, const arma::mat& x) {
     arma::mat M(order, order, arma::fill::eye);
     M.col(0) += c.a.tail(order);
     for (arma::uword k = 0; k + 1 < order; ++k) M(k, k + 1) -= 1.0;
-    zi = arma::solve(M, c.b.tail(order) - c.b(0) * c.a.tail(order), arma::solve_opts::no_approx);
+    // like MATLAB, keep the solution of an ill-conditioned system
+    if (!arma::solve(zi, M, arma::vec(c.b.tail(order) - c.b(0) * c.a.tail(order)),
+                     arma::solve_opts::allow_ugly + arma::solve_opts::no_approx))
+      throw std::runtime_error("filtfilt: singular initial-state system");
   }
 
   const arma::uword n = x.n_rows, len = n + 2 * nfact;
