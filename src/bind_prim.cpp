@@ -97,3 +97,16 @@ arma::cx_vec cvp_interp1_cplx(const arma::vec& x, const arma::cx_vec& y, const a
 arma::vec cvp_interp1q(const arma::vec& x, const arma::vec& y, const arma::vec& xi) {
   return cvp::interp1q(x, y, xi);
 }
+
+// [[Rcpp::export]]
+Rcpp::NumericVector cvp_findpeaks(const arma::vec& x) {
+  const arma::uvec k = cvp::findpeaks(x);
+  Rcpp::NumericVector out(k.n_elem);
+  for (arma::uword i = 0; i < k.n_elem; ++i) out[i] = k(i) + 1.0;
+  return out;
+}
+// [[Rcpp::export]]
+Rcpp::List cvp_v_findpeaks(const arma::vec& x, bool quadratic = false, bool valleys = false, double w = -1) {
+  const cvp::Peaks r = cvp::v_findpeaks(x, quadratic, valleys, w);
+  return Rcpp::List::create(Rcpp::Named("k") = arma::vec(r.k + 1.0), Rcpp::Named("v") = r.v);
+}

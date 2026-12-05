@@ -129,3 +129,11 @@ cvp_interp1q <- function(x, y, xi) {
     .Call(`_covarepr_cvp_interp1q`, x, y, xi)
 }
 
+cvp_findpeaks <- function(x) {
+    .Call(`_covarepr_cvp_findpeaks`, x)
+}
+
+cvp_v_findpeaks <- function(x, quadratic = FALSE, valleys = FALSE, w = -1) {
+    .Call(`_covarepr_cvp_v_findpeaks`, x, quadratic, valleys, w)
+}
+

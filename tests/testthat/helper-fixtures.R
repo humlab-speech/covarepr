@@ -17,7 +17,8 @@ expect_parity <- function(actual, expected, rel = 1e-10, abs = 1e-12) {
     if (is.null(d) || (length(d) == 2 && any(d == 1))) length(x) else d
   }
   problem <- NULL
-  if (!identical(as.integer(shape(actual)), as.integer(shape(expected)))) {
+  both_empty <- length(actual) == 0 && length(expected) == 0  # MATLAB [] is 0x0
+  if (!both_empty && !identical(as.integer(shape(actual)), as.integer(shape(expected)))) {
     problem <- sprintf("shape %s != %s", toString(shape(actual)), toString(shape(expected)))
   } else if (!identical(as.vector(is.na(actual)), as.vector(is.na(expected)))) {
     problem <- sprintf("NaN positions differ (%d vs %d)", sum(is.na(actual)), sum(is.na(expected)))

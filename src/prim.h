@@ -56,4 +56,9 @@ arma::cx_vec interp1(const arma::vec& x, const arma::cx_vec& y, const arma::vec&
                      bool extrap, double fill);
 arma::vec interp1q(const arma::vec& x, const arma::vec& y, const arma::vec& xi);
 
+// prim_peaks
+arma::uvec findpeaks(const arma::vec& x);                   // 0-based
+struct Peaks { arma::vec k, v; };                           // k 0-based, fractional if quadratic
+Peaks v_findpeaks(const arma::vec& x, bool quadratic, bool valleys, double w);  // w < 0: no spacing
+
 }

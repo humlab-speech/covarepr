@@ -398,6 +398,31 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_findpeaks
+Rcpp::NumericVector cvp_findpeaks(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_findpeaks(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_findpeaks(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_v_findpeaks
+Rcpp::List cvp_v_findpeaks(const arma::vec& x, bool quadratic, bool valleys, double w);
+RcppExport SEXP _covarepr_cvp_v_findpeaks(SEXP xSEXP, SEXP quadraticSEXP, SEXP valleysSEXP, SEXP wSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< bool >::type quadratic(quadraticSEXP);
+    Rcpp::traits::input_parameter< bool >::type valleys(valleysSEXP);
+    Rcpp::traits::input_parameter< double >::type w(wSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_v_findpeaks(x, quadratic, valleys, w));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -432,6 +457,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_interp1_real", (DL_FUNC) &_covarepr_cvp_interp1_real, 6},
     {"_covarepr_cvp_interp1_cplx", (DL_FUNC) &_covarepr_cvp_interp1_cplx, 6},
     {"_covarepr_cvp_interp1q", (DL_FUNC) &_covarepr_cvp_interp1q, 3},
+    {"_covarepr_cvp_findpeaks", (DL_FUNC) &_covarepr_cvp_findpeaks, 1},
+    {"_covarepr_cvp_v_findpeaks", (DL_FUNC) &_covarepr_cvp_v_findpeaks, 4},
     {NULL, NULL, 0}
 };
 
