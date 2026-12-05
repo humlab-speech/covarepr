@@ -145,3 +145,12 @@ Rcpp::List cvp_ellipord(const arma::vec& Wp, const arma::vec& Ws, double Rp, dou
 Rcpp::List cvp_buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs) {
   return ord_list(cvp::buttord(Wp, Ws, Rp, Rs));
 }
+
+// [[Rcpp::export]]
+arma::vec cvp_kaiser(int n, double beta) { return cvp::kaiser(n, beta); }
+// [[Rcpp::export]]
+arma::vec cvp_firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& W) { return cvp::firls(N, F, A, W); }
+// [[Rcpp::export]]
+arma::vec cvp_resample_filter(double p, double q) { return cvp::resample_filter(long(p), long(q)); }
+// [[Rcpp::export]]
+arma::vec cvp_resample(const arma::vec& x, double p, double q) { return cvp::resample(x, long(p), long(q)); }

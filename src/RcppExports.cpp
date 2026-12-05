@@ -517,6 +517,57 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_kaiser
+arma::vec cvp_kaiser(int n, double beta);
+RcppExport SEXP _covarepr_cvp_kaiser(SEXP nSEXP, SEXP betaSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< double >::type beta(betaSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_kaiser(n, beta));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_firls
+arma::vec cvp_firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& W);
+RcppExport SEXP _covarepr_cvp_firls(SEXP NSEXP, SEXP FSEXP, SEXP ASEXP, SEXP WSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type N(NSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type F(FSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type A(ASEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type W(WSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_firls(N, F, A, W));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_resample_filter
+arma::vec cvp_resample_filter(double p, double q);
+RcppExport SEXP _covarepr_cvp_resample_filter(SEXP pSEXP, SEXP qSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type p(pSEXP);
+    Rcpp::traits::input_parameter< double >::type q(qSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_resample_filter(p, q));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_resample
+arma::vec cvp_resample(const arma::vec& x, double p, double q);
+RcppExport SEXP _covarepr_cvp_resample(SEXP xSEXP, SEXP pSEXP, SEXP qSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type p(pSEXP);
+    Rcpp::traits::input_parameter< double >::type q(qSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_resample(x, p, q));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -560,6 +611,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_ellip", (DL_FUNC) &_covarepr_cvp_ellip, 5},
     {"_covarepr_cvp_ellipord", (DL_FUNC) &_covarepr_cvp_ellipord, 4},
     {"_covarepr_cvp_buttord", (DL_FUNC) &_covarepr_cvp_buttord, 4},
+    {"_covarepr_cvp_kaiser", (DL_FUNC) &_covarepr_cvp_kaiser, 2},
+    {"_covarepr_cvp_firls", (DL_FUNC) &_covarepr_cvp_firls, 4},
+    {"_covarepr_cvp_resample_filter", (DL_FUNC) &_covarepr_cvp_resample_filter, 2},
+    {"_covarepr_cvp_resample", (DL_FUNC) &_covarepr_cvp_resample, 3},
     {NULL, NULL, 0}
 };
 

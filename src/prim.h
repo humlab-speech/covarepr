@@ -77,4 +77,10 @@ struct Ord { int n; arma::vec Wn; };
 Ord ellipord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);  // high pass if Wp > Ws
 Ord buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);
 
+// prim_resample
+arma::vec kaiser(int n, double beta);
+arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& W);
+arma::vec resample_filter(long p, long q);
+arma::vec resample(const arma::vec& x, long p, long q);      // MATLAB defaults n = 10, beta = 5
+
 }

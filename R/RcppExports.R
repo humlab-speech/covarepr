@@ -165,3 +165,19 @@ cvp_buttord <- function(Wp, Ws, Rp, Rs) {
     .Call(`_covarepr_cvp_buttord`, Wp, Ws, Rp, Rs)
 }
 
+cvp_kaiser <- function(n, beta) {
+    .Call(`_covarepr_cvp_kaiser`, n, beta)
+}
+
+cvp_firls <- function(N, F, A, W) {
+    .Call(`_covarepr_cvp_firls`, N, F, A, W)
+}
+
+cvp_resample_filter <- function(p, q) {
+    .Call(`_covarepr_cvp_resample_filter`, p, q)
+}
+
+cvp_resample <- function(x, p, q) {
+    .Call(`_covarepr_cvp_resample`, x, p, q)
+}
+
