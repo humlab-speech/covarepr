@@ -191,7 +191,7 @@ After approval: break phase 0 and phase 1 into a task-level implementation plan;
 - Owner approved (2026-12-05) per-output bounds just above the measured error for those values,
   listed exceptions for `syn_dc` and six forced-parameter GCI checks, discrete results otherwise
   exact (`tests/testthat/helper-bounds.R`).
-- `R CMD check`: 1 error (the intentionally failing parity tests), 3 warnings (undocumented
-  exports, including the `cvp_*_raw` internals; `-ffp-contract=off` flagged non-portable; fixture
-  `.bin` files flagged as executables), 1 note (hidden files).
+- Public API: only the eight phase 2 functions are exported and documented; primitives are internal.
+- `R CMD check`: OK. With `--as-cran`: 2 notes (new submission with a 31 MB tarball of fixtures;
+  local HTML Tidy too old).
 - Final review: no porting bug found behind the failing tests.
