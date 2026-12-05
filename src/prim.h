@@ -30,4 +30,11 @@ Frames enframe(const arma::vec& x, const arma::vec& win, int inc);
 arma::mat dct(const arma::mat& x);                  // columns, orthonormal DCT-II
 arma::mat idct(const arma::mat& y, int n);
 
+// prim_fft
+arma::cx_vec fft(const arma::vec& x, int n);        // truncate or zero-pad to n
+arma::cx_vec fft(const arma::cx_vec& x, int n);
+arma::cx_vec ifft(const arma::cx_vec& x);
+arma::vec ifft_symmetric(const arma::cx_vec& x);
+arma::vec xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff);  // maxlag < 0: full
+
 }

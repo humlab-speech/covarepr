@@ -219,6 +219,66 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_fft
+arma::cx_vec cvp_fft(const arma::vec& x, int n);
+RcppExport SEXP _covarepr_cvp_fft(SEXP xSEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fft(x, n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_cfft
+arma::cx_vec cvp_cfft(const arma::cx_vec& x, int n);
+RcppExport SEXP _covarepr_cvp_cfft(SEXP xSEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_cfft(x, n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_ifft
+arma::cx_vec cvp_ifft(const arma::cx_vec& x);
+RcppExport SEXP _covarepr_cvp_ifft(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_ifft(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_ifft_symmetric
+arma::vec cvp_ifft_symmetric(const arma::cx_vec& x);
+RcppExport SEXP _covarepr_cvp_ifft_symmetric(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_ifft_symmetric(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_xcorr
+arma::vec cvp_xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff);
+RcppExport SEXP _covarepr_cvp_xcorr(SEXP xSEXP, SEXP ySEXP, SEXP maxlagSEXP, SEXP coeffSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< int >::type maxlag(maxlagSEXP);
+    Rcpp::traits::input_parameter< bool >::type coeff(coeffSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_xcorr(x, y, maxlag, coeff));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -239,6 +299,11 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_enframe", (DL_FUNC) &_covarepr_cvp_enframe, 3},
     {"_covarepr_cvp_dct", (DL_FUNC) &_covarepr_cvp_dct, 1},
     {"_covarepr_cvp_idct", (DL_FUNC) &_covarepr_cvp_idct, 2},
+    {"_covarepr_cvp_fft", (DL_FUNC) &_covarepr_cvp_fft, 2},
+    {"_covarepr_cvp_cfft", (DL_FUNC) &_covarepr_cvp_cfft, 2},
+    {"_covarepr_cvp_ifft", (DL_FUNC) &_covarepr_cvp_ifft, 1},
+    {"_covarepr_cvp_ifft_symmetric", (DL_FUNC) &_covarepr_cvp_ifft_symmetric, 1},
+    {"_covarepr_cvp_xcorr", (DL_FUNC) &_covarepr_cvp_xcorr, 4},
     {NULL, NULL, 0}
 };
 

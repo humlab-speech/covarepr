@@ -73,3 +73,23 @@ cvp_idct <- function(y, n) {
     .Call(`_covarepr_cvp_idct`, y, n)
 }
 
+cvp_fft <- function(x, n) {
+    .Call(`_covarepr_cvp_fft`, x, n)
+}
+
+cvp_cfft <- function(x, n) {
+    .Call(`_covarepr_cvp_cfft`, x, n)
+}
+
+cvp_ifft <- function(x) {
+    .Call(`_covarepr_cvp_ifft`, x)
+}
+
+cvp_ifft_symmetric <- function(x) {
+    .Call(`_covarepr_cvp_ifft_symmetric`, x)
+}
+
+cvp_xcorr <- function(x, y, maxlag, coeff) {
+    .Call(`_covarepr_cvp_xcorr`, x, y, maxlag, coeff)
+}
+

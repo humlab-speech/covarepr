@@ -46,3 +46,16 @@ Rcpp::List cvp_enframe(const arma::vec& x, const arma::vec& win, int inc) {
 arma::mat cvp_dct(const arma::mat& x) { return cvp::dct(x); }
 // [[Rcpp::export]]
 arma::mat cvp_idct(const arma::mat& y, int n) { return cvp::idct(y, n); }
+
+// [[Rcpp::export]]
+arma::cx_vec cvp_fft(const arma::vec& x, int n) { return cvp::fft(x, n); }
+// [[Rcpp::export]]
+arma::cx_vec cvp_cfft(const arma::cx_vec& x, int n) { return cvp::fft(x, n); }
+// [[Rcpp::export]]
+arma::cx_vec cvp_ifft(const arma::cx_vec& x) { return cvp::ifft(x); }
+// [[Rcpp::export]]
+arma::vec cvp_ifft_symmetric(const arma::cx_vec& x) { return cvp::ifft_symmetric(x); }
+// [[Rcpp::export]]
+arma::vec cvp_xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff) {
+  return cvp::xcorr(x, y, maxlag, coeff);
+}
