@@ -175,3 +175,16 @@ After approval: break phase 0 and phase 1 into a task-level implementation plan;
 - 18 source files state no licence (`rpkg/LICENSES.md`).
 - `R CMD check`: 0 errors, 3 warnings (fixture `.bin` files flagged as executables; no Rd files;
   `-ffp-contract=off` reported as a non-portable flag).
+
+## Results of phase 2
+
+- All eight functions ported. `polarity_reskew` meets parity; the others have continuous outputs
+  above the 1e-10 bound.
+- Full-length chain, 13 files: polarity, F0, voicing and GCIs exact. Largest differences
+  (scaled to the signal): residual 4.2e-9, SRH value 1.6e-10, glottal flow 7e-11, except
+  `syn_dc` 7e-5 (ill-conditioned: 1-ulp input noise moves it by a similar amount).
+- Causes: MATLAB's FFT in `lpc`, its cosine and its FIR kernel cannot be reproduced bit for bit.
+  `levinson` and the tabulated IIR filtering are bit-exact.
+- Speed (`tools/matlab/reports/phase2.csv`): slower than multithreaded MATLAB, 0.4 to 0.9 of its
+  speed on pitch, GCI and IAIF. Not yet profiled.
+- **Open decision:** bounds for LPC-derived continuous values and for the mean-based signal.

@@ -1,9 +1,13 @@
 # Median of 5 timings (after one warm-up) against tools/matlab/reports/baseline.csv, same arguments
-devtools::load_all(quiet = TRUE)
+# load_all() compiles without optimisation, so time an installed copy
+lib <- file.path(tempdir(), "benchlib"); dir.create(lib, showWarnings = FALSE)
+utils::install.packages(".", lib = lib, repos = NULL, type = "source", INSTALL_opts = "--preclean", quiet = TRUE)
+library(covarepr, lib.loc = lib)
+for (n in c("cvp_median", "cvp_polarity_reskew")) stopifnot(exists(n))
 audio <- function(id) covarepr:::.read_case(file.path("tests/fixtures/audio", id))
 
-precise <- function(f) { f(); stats::median(replicate(5, { t0 <- bench::hires_time(); f(); bench::hires_time() - t0 })) }
-base <- utils::read.csv("tools/matlab/reports/baseline.csv")
+time_of <- function(f) { f(); stats::median(replicate(5, { t0 <- bench::hires_time(); f(); bench::hires_time() - t0 })) }
+base <- utils::read.csv("tools/matlab/reports/baseline.csv", check.names = FALSE)
 out <- NULL
 for (id in c("a1", "arctic_a0007")) {
   a <- audio(id); fs <- a$fs
@@ -20,7 +24,7 @@ for (id in c("a1", "arctic_a0007")) {
                  iaif_gci = function() cvp_iaif_gci(x, fs, gci / fs))
   for (n in names(stages)) {
     matlab <- base$seconds[base[["function"]] == n & base$file == id]
-    cpp <- precise(stages[[n]])
+    cpp <- time_of(stages[[n]])
     out <- rbind(out, data.frame(`function` = n, file = id, matlab_s = matlab, cpp_s = signif(cpp, 3),
                                  ratio = round(matlab / cpp, 1), check.names = FALSE))
   }

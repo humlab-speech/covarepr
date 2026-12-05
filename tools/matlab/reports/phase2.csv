@@ -1,0 +1,7 @@
+function,file,matlab_s,cpp_s,ratio
+pitch_srh,a1,0.10017,0.118,0.9
+gci_sedreams,a1,0.108628,0.194,0.6
+iaif_gci,a1,0.151381,0.399,0.4
+pitch_srh,arctic_a0007,0.070928,0.096,0.7
+gci_sedreams,arctic_a0007,0.032384,0.0439,0.7
+iaif_gci,arctic_a0007,0.049015,0.0908,0.5

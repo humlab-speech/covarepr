@@ -56,7 +56,9 @@ The frame shift is 10 ms although the comment says 5 ms.
   amplifies last-bit differences in its input. Those come from MATLAB's own cosine (windows are not
   bit-exact with libm or Accelerate) and its blocked SIMD FIR kernel (a 512-sample block model with
   fused multiply-add reduces differing samples from over 2000 to about 9 in 4000, not to zero).
-- GCIs are identical on the real-speech fixtures except one in `arctic_bdl1` (f0 = median, polarity
-  -1), and differ on `syn_pulse`, whose peaks are rounding noise on a flat signal. **Above the parity
-  bound; tests fail until the owner decides.**
+- Through the pipeline (median F0, corrected polarity) GCIs are identical on all 13 full-length
+  files that MATLAB can process. In forced-parameter cases they differ for: `syn_pulse` (peaks are
+  rounding noise on a flat signal), 1 of 50 in the `arctic_bdl1` half-second slice (near silence)
+  and 1 of 2667 in full `cresc` with f0 forced to 120. Both single cases also move under 1-ulp
+  noise added to the input. **Above the parity bound; tests fail until the owner decides.**
 - Trailing entries of `gci` that are never filled come out as `-1/fs`.
