@@ -7,8 +7,8 @@ Description: Re-implementation of the 'COVAREP' 'MATLAB' repository in C++,
 License: GPL (>= 3)
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: Rcpp
+Imports: Rcpp, jsonlite
 LinkingTo: Rcpp, RcppArmadillo
-Suggests: testthat (>= 3.0.0), jsonlite, av, bench
+Suggests: testthat (>= 3.0.0), av, bench
 SystemRequirements: C++17
 Config/testthat/edition: 3

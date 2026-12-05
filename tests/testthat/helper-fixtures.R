@@ -7,24 +7,7 @@ fx_cases <- function(group) {
   cases
 }
 
-fx_load <- function(group, case) {
-  dir <- file.path(fx_root(), group, case)
-  man <- jsonlite::fromJSON(file.path(dir, "manifest.json"))
-  read <- function(file, n) readBin(file.path(dir, file), "double", n, size = 8, endian = "little")
-  lapply(stats::setNames(names(man$fields), names(man$fields)), function(name) {
-    f <- man$fields[[name]]
-    if (f$type == "char") return(as.character(f$value))
-    size <- as.integer(f$size)
-    n <- prod(size)
-    v <- if (f$type == "complex") {
-      complex(real = read(paste0(name, ".re.bin"), n), imaginary = read(paste0(name, ".im.bin"), n))
-    } else read(paste0(name, ".bin"), n)
-    if (length(size) > 2 || !any(size == 1)) {
-      if (n > 0 || all(size != 1)) dim(v) <- size
-    }
-    v
-  })
-}
+fx_load <- function(group, case) covarepr:::.read_case(file.path(fx_root(), group, case))
 
 # |actual - expected| <= rel * |expected| + abs, with NaN/Inf in the same places
 expect_parity <- function(actual, expected, rel = 1e-10, abs = 1e-12) {
