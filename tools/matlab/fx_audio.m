@@ -1,5 +1,5 @@
 % Canonical samples. All later phases read these arrays and never decode audio themselves.
-% Run: CVP_NSP_WAV=$(Rscript rpkg/tools/convert_nsp.R) rpkg/tools/matlab/run.sh fx_audio
+% Run: CVP_NSP_WAV=$(Rscript tools/convert_nsp.R) tools/matlab/run.sh fx_audio
 sdir = getenv('CVP_SAMPLES');
 if isempty(sdir), sdir = '/Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/library/superassp/samples'; end
 nsp = getenv('CVP_NSP_WAV'); assert(~isempty(nsp), 'set CVP_NSP_WAV');
