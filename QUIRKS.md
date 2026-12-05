@@ -35,3 +35,12 @@ Computed (not tabulated) designs, error relative to the output peak:
 | 10/70 Hz high-pass (`get_MBS.m`) | 3e-12 | 1e-11 | 2e-10 | 2e-9 |
 | 20 Hz high-pass (`hmpd_analysis_harmonic.m` form) | 1e-4 | 5e-3 | 2 | 1 |
 | 100-1500 Hz band-pass (`ishi_creak_detection.m`) | 9e-7 | 2e-2 | unstable | unstable |
+
+## Linear prediction: parity gap at the FFT
+- `levinson` is bit-exact given MATLAB's autocorrelation (sum the products first, then add `r(m)`).
+- `lpc.m` computes the autocorrelation with MATLAB's FFTW 3.3.8. pocketfft, FFTW 3.3.10 and Apple
+  Accelerate reproduce at most 2 % of 200 test frames bit for bit; about half of the individual
+  values are identical and the rest differ by up to 5e-16 of r(0).
+- Ill-conditioned frames amplify that: `lpcresidual` differs from MATLAB by up to 4.8e-9 (residual
+  normalised to peak 1) and coefficients by up to 2.6e-7 relative. **Above the parity bound; the
+  tests fail until the owner decides.**

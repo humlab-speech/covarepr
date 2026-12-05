@@ -11,6 +11,20 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// cvp_lpcresidual
+Rcpp::List cvp_lpcresidual(const arma::vec& x, double L, double shift, double order);
+RcppExport SEXP _covarepr_cvp_lpcresidual(SEXP xSEXP, SEXP LSEXP, SEXP shiftSEXP, SEXP orderSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type L(LSEXP);
+    Rcpp::traits::input_parameter< double >::type shift(shiftSEXP);
+    Rcpp::traits::input_parameter< double >::type order(orderSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_lpcresidual(x, L, shift, order));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -585,6 +599,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_covarepr_cvp_lpcresidual", (DL_FUNC) &_covarepr_cvp_lpcresidual, 4},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},

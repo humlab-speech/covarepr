@@ -9,9 +9,10 @@ Lpc levinson(const arma::vec& r, int p) {
   a(0) = 1;
   double e = r(0);
   for (int m = 1; m <= p; ++m) {
-    double acc = r(m);
+    // MATLAB's order of operations, which makes the recursion bit-exact: sum first, then add r(m)
+    double acc = 0;
     for (int j = 1; j < m; ++j) acc += a(j) * r(m - j);
-    const double k = -acc / e;
+    const double k = -(r(m) + acc) / e;
     const arma::rowvec prev = a;
     for (int j = 1; j < m; ++j) a(j) = prev(j) + k * prev(m - j);
     a(m) = k;

@@ -23,3 +23,13 @@ test_that("digital silence gives NaN coefficients without crashing", {
   r <- cvp_lpc(numeric(400), 12)
   expect_true(all(is.nan(r$a[-1])))
 })
+test_that("levinson is bit-exact given MATLAB's autocorrelation", {
+  for (case in fx_cases("levinson_frames")) {
+    f <- fx_load("levinson_frames", case)
+    for (k in seq_len(ncol(f$r))) {
+      r <- cvp_levinson(f$r[, k], f$p)
+      expect_identical(as.vector(r$a), f$a[k, ], info = paste(case, k))
+      expect_identical(as.vector(r$e), f$e[k], info = paste(case, k))
+    }
+  }
+})

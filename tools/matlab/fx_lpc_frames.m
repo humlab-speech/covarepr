@@ -12,3 +12,16 @@ for order = [12 24 36 46]
     fx_save('lpc_frames', sprintf('order%d', order), struct('F', F, 'p', order, 'r', R, 'a', A, 'e', e(:), ...
         'a_from_r', A2, 'e_from_r', e2(:)), fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures-local'));   % 4 MB, investigation only
 end
+% committed subset for the bit-exact Levinson test
+for order = [12 46]
+    s = load_local(order); k = 1:10:200;
+    fx_save('levinson_frames', sprintf('order%d', order), struct('p', order, 'r', s.r(:,k), 'a', s.a(k,:), 'e', s.e(k)));
+end
+function s = load_local(order)
+d = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures-local', 'lpc_frames', sprintf('order%d', order));
+get = @(n) fread_all(fullfile(d, [n '.bin']));
+s.r = reshape(get('r'), order+1, []); s.a = reshape(get('a_from_r'), [], order+1); s.e = get('e_from_r');
+end
+function v = fread_all(f)
+fid = fopen(f); v = fread(fid, inf, 'double'); fclose(fid);
+end
