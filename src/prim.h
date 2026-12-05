@@ -19,4 +19,15 @@ arma::vec mag2db(const arma::vec& x);
 arma::vec frq2mel(const arma::vec& x);             // voicebox
 arma::vec zerocros_b(const arma::vec& x);          // 1-based fractional crossing times
 
+// prim_windows
+arma::vec blackman(int n);
+arma::vec hamming(int n);
+arma::vec hann(int n);
+arma::vec hanning(int n);
+arma::mat buffer_delay(const arma::vec& x, int p);  // buffer([x;zeros(p,1)],p+1,p)
+struct Frames { arma::mat f; arma::vec t; };
+Frames enframe(const arma::vec& x, const arma::vec& win, int inc);
+arma::mat dct(const arma::mat& x);                  // columns, orthonormal DCT-II
+arma::mat idct(const arma::mat& y, int n);
+
 }

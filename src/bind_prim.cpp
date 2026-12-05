@@ -26,3 +26,23 @@ arma::vec cvp_mag2db(const arma::vec& x) { return cvp::mag2db(x); }
 arma::vec cvp_frq2mel(const arma::vec& x) { return cvp::frq2mel(x); }
 // [[Rcpp::export]]
 arma::vec cvp_zerocros_b(const arma::vec& x) { return cvp::zerocros_b(x); }
+
+// [[Rcpp::export]]
+arma::vec cvp_blackman(int n) { return cvp::blackman(n); }
+// [[Rcpp::export]]
+arma::vec cvp_hamming(int n) { return cvp::hamming(n); }
+// [[Rcpp::export]]
+arma::vec cvp_hann(int n) { return cvp::hann(n); }
+// [[Rcpp::export]]
+arma::vec cvp_hanning(int n) { return cvp::hanning(n); }
+// [[Rcpp::export]]
+arma::mat cvp_buffer_delay(const arma::vec& x, int p) { return cvp::buffer_delay(x, p); }
+// [[Rcpp::export]]
+Rcpp::List cvp_enframe(const arma::vec& x, const arma::vec& win, int inc) {
+  const cvp::Frames r = cvp::enframe(x, win, inc);
+  return Rcpp::List::create(Rcpp::Named("f") = r.f, Rcpp::Named("t") = r.t);
+}
+// [[Rcpp::export]]
+arma::mat cvp_dct(const arma::mat& x) { return cvp::dct(x); }
+// [[Rcpp::export]]
+arma::mat cvp_idct(const arma::mat& y, int n) { return cvp::idct(y, n); }

@@ -41,3 +41,35 @@ cvp_zerocros_b <- function(x) {
     .Call(`_covarepr_cvp_zerocros_b`, x)
 }
 
+cvp_blackman <- function(n) {
+    .Call(`_covarepr_cvp_blackman`, n)
+}
+
+cvp_hamming <- function(n) {
+    .Call(`_covarepr_cvp_hamming`, n)
+}
+
+cvp_hann <- function(n) {
+    .Call(`_covarepr_cvp_hann`, n)
+}
+
+cvp_hanning <- function(n) {
+    .Call(`_covarepr_cvp_hanning`, n)
+}
+
+cvp_buffer_delay <- function(x, p) {
+    .Call(`_covarepr_cvp_buffer_delay`, x, p)
+}
+
+cvp_enframe <- function(x, win, inc) {
+    .Call(`_covarepr_cvp_enframe`, x, win, inc)
+}
+
+cvp_dct <- function(x) {
+    .Call(`_covarepr_cvp_dct`, x)
+}
+
+cvp_idct <- function(y, n) {
+    .Call(`_covarepr_cvp_idct`, y, n)
+}
+

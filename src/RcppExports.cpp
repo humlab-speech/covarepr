@@ -127,6 +127,98 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_blackman
+arma::vec cvp_blackman(int n);
+RcppExport SEXP _covarepr_cvp_blackman(SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_blackman(n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_hamming
+arma::vec cvp_hamming(int n);
+RcppExport SEXP _covarepr_cvp_hamming(SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hamming(n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_hann
+arma::vec cvp_hann(int n);
+RcppExport SEXP _covarepr_cvp_hann(SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hann(n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_hanning
+arma::vec cvp_hanning(int n);
+RcppExport SEXP _covarepr_cvp_hanning(SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hanning(n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_buffer_delay
+arma::mat cvp_buffer_delay(const arma::vec& x, int p);
+RcppExport SEXP _covarepr_cvp_buffer_delay(SEXP xSEXP, SEXP pSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type p(pSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_buffer_delay(x, p));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_enframe
+Rcpp::List cvp_enframe(const arma::vec& x, const arma::vec& win, int inc);
+RcppExport SEXP _covarepr_cvp_enframe(SEXP xSEXP, SEXP winSEXP, SEXP incSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type win(winSEXP);
+    Rcpp::traits::input_parameter< int >::type inc(incSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_enframe(x, win, inc));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_dct
+arma::mat cvp_dct(const arma::mat& x);
+RcppExport SEXP _covarepr_cvp_dct(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_dct(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_idct
+arma::mat cvp_idct(const arma::mat& y, int n);
+RcppExport SEXP _covarepr_cvp_idct(SEXP ySEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_idct(y, n));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -139,6 +231,14 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_mag2db", (DL_FUNC) &_covarepr_cvp_mag2db, 1},
     {"_covarepr_cvp_frq2mel", (DL_FUNC) &_covarepr_cvp_frq2mel, 1},
     {"_covarepr_cvp_zerocros_b", (DL_FUNC) &_covarepr_cvp_zerocros_b, 1},
+    {"_covarepr_cvp_blackman", (DL_FUNC) &_covarepr_cvp_blackman, 1},
+    {"_covarepr_cvp_hamming", (DL_FUNC) &_covarepr_cvp_hamming, 1},
+    {"_covarepr_cvp_hann", (DL_FUNC) &_covarepr_cvp_hann, 1},
+    {"_covarepr_cvp_hanning", (DL_FUNC) &_covarepr_cvp_hanning, 1},
+    {"_covarepr_cvp_buffer_delay", (DL_FUNC) &_covarepr_cvp_buffer_delay, 2},
+    {"_covarepr_cvp_enframe", (DL_FUNC) &_covarepr_cvp_enframe, 3},
+    {"_covarepr_cvp_dct", (DL_FUNC) &_covarepr_cvp_dct, 1},
+    {"_covarepr_cvp_idct", (DL_FUNC) &_covarepr_cvp_idct, 2},
     {NULL, NULL, 0}
 };
 
