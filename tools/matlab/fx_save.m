@@ -1,5 +1,5 @@
 function fx_save(group, caseid, s, root)
-% Save the fields of struct s as little-endian float64 (column-major) + manifest.json
+% Save the fields of struct s as gzipped little-endian float64 (column-major) + manifest.json
 if nargin < 4
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures');
 end
@@ -31,4 +31,6 @@ end
 function put(file, v)
 fid = fopen(file, 'w', 'ieee-le'); assert(fid > 0, 'cannot open %s', file);
 fwrite(fid, v, 'double'); fclose(fid);
+% gzipped: R CMD check takes some raw float files for executables. -n keeps regeneration diff-free
+[status, out] = system(['gzip -nf "' file '"']); assert(status == 0, 'gzip: %s', out);
 end

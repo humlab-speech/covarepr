@@ -19,9 +19,6 @@ for order = [12 46]
 end
 function s = load_local(order)
 d = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures-local', 'lpc_frames', sprintf('order%d', order));
-get = @(n) fread_all(fullfile(d, [n '.bin']));
+get = @(n) fx_read(fullfile(d, [n '.bin']));
 s.r = reshape(get('r'), order+1, []); s.a = reshape(get('a_from_r'), [], order+1); s.e = get('e_from_r');
-end
-function v = fread_all(f)
-fid = fopen(f); v = fread(fid, inf, 'double'); fclose(fid);
 end

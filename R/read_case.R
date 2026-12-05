@@ -1,7 +1,11 @@
-# Read one array bundle (manifest.json + little-endian float64 files) written by fx_save.m
+# Read one array bundle (manifest.json + gzipped little-endian float64 files) written by fx_save.m
 .read_case <- function(dir) {
   man <- jsonlite::fromJSON(file.path(dir, "manifest.json"))
-  read <- function(file, n) readBin(file.path(dir, file), "double", n, size = 8, endian = "little")
+  read <- function(file, n) {
+    con <- gzfile(file.path(dir, paste0(file, ".gz")), "rb")
+    on.exit(close(con))
+    readBin(con, "double", n, size = 8, endian = "little")
+  }
   lapply(stats::setNames(names(man$fields), names(man$fields)), function(name) {
     f <- man$fields[[name]]
     if (f$type == "char") return(as.character(f$value))

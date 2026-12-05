@@ -17,15 +17,11 @@ else
 end
 c = struct('id', {}, 'x', {}, 'fs', {});
 for i = 1:size(def, 1)
-    x = get(fullfile(audio, def{i,2}, 'x.bin')); fs = get(fullfile(audio, def{i,2}, 'fs.bin'));
+    x = fx_read(fullfile(audio, def{i,2}, 'x.bin')); fs = fx_read(fullfile(audio, def{i,2}, 'fs.bin'));
     start = round(def{i,4}*fs); len = numel(x) - start;
     if def{i,3} >= 0, len = min(len, round(def{i,3}*fs)); end
     x = x(start + (1:len)); x = x(:);
     fx_save('inputs', def{i,1}, struct('source', def{i,2}, 'start', start, 'len', len), fx_root());
     c(end+1) = struct('id', def{i,1}, 'x', x, 'fs', fs); %#ok<AGROW>
 end
-end
-
-function v = get(file)
-fid = fopen(file); assert(fid > 0, 'missing %s', file); v = fread(fid, inf, 'double'); fclose(fid);
 end

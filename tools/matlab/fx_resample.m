@@ -35,8 +35,8 @@ for c = {'one', 0.5; 'two', [1;-1]; 'short', s.speech(1:7); 'empty', zeros(0,1)}
 end
 d = dir(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures', 'audio'));
 for id = {'a1', 'a32b', 'a64b', 'arctic_bdl1', 'cresc', 'glottalized'}
-    fid = fopen(fullfile(d(1).folder, id{1}, 'x.bin')); x = fread(fid, inf, 'double'); fclose(fid);
+    x = fx_read(fullfile(d(1).folder, id{1}, 'x.bin'));
     m = jsondecode(fileread(fullfile(d(1).folder, id{1}, 'manifest.json')));
-    fid = fopen(fullfile(d(1).folder, id{1}, 'fs.bin')); fs = fread(fid, inf, 'double'); fclose(fid);
+    fs = fx_read(fullfile(d(1).folder, id{1}, 'fs.bin'));
     fx_save('resample', ['audio_' id{1}], struct('fn', 'audio', 'id', id{1}, 'y', resample(x, 16000, fs)));
 end
