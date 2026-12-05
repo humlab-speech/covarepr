@@ -117,3 +117,15 @@ cvp_levinson <- function(r, p) {
     .Call(`_covarepr_cvp_levinson`, r, p)
 }
 
+cvp_interp1_real <- function(x, y, xi, method, extrap, fill) {
+    .Call(`_covarepr_cvp_interp1_real`, x, y, xi, method, extrap, fill)
+}
+
+cvp_interp1_cplx <- function(x, y, xi, method, extrap, fill) {
+    .Call(`_covarepr_cvp_interp1_cplx`, x, y, xi, method, extrap, fill)
+}
+
+cvp_interp1q <- function(x, y, xi) {
+    .Call(`_covarepr_cvp_interp1q`, x, y, xi)
+}
+

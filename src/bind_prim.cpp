@@ -76,3 +76,24 @@ static Rcpp::List lpc_list(const cvp::Lpc& r) {
 Rcpp::List cvp_lpc_mat(const arma::mat& x, int p) { return lpc_list(cvp::lpc(x, p)); }
 // [[Rcpp::export]]
 Rcpp::List cvp_levinson(const arma::vec& r, int p) { return lpc_list(cvp::levinson(r, p)); }
+
+static cvp::Interp interp_method(const std::string& m) {
+  if (m == "linear") return cvp::Interp::linear;
+  if (m == "nearest") return cvp::Interp::nearest;
+  if (m == "spline") return cvp::Interp::spline;
+  throw std::invalid_argument("interp1: unknown method " + m);
+}
+// [[Rcpp::export]]
+arma::vec cvp_interp1_real(const arma::vec& x, const arma::vec& y, const arma::vec& xi,
+                           const std::string& method, bool extrap, double fill) {
+  return cvp::interp1(x, y, xi, interp_method(method), extrap, fill);
+}
+// [[Rcpp::export]]
+arma::cx_vec cvp_interp1_cplx(const arma::vec& x, const arma::cx_vec& y, const arma::vec& xi,
+                              const std::string& method, bool extrap, double fill) {
+  return cvp::interp1(x, y, xi, interp_method(method), extrap, fill);
+}
+// [[Rcpp::export]]
+arma::vec cvp_interp1q(const arma::vec& x, const arma::vec& y, const arma::vec& xi) {
+  return cvp::interp1q(x, y, xi);
+}

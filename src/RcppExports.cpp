@@ -353,6 +353,51 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_interp1_real
+arma::vec cvp_interp1_real(const arma::vec& x, const arma::vec& y, const arma::vec& xi, const std::string& method, bool extrap, double fill);
+RcppExport SEXP _covarepr_cvp_interp1_real(SEXP xSEXP, SEXP ySEXP, SEXP xiSEXP, SEXP methodSEXP, SEXP extrapSEXP, SEXP fillSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type xi(xiSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< bool >::type extrap(extrapSEXP);
+    Rcpp::traits::input_parameter< double >::type fill(fillSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_interp1_real(x, y, xi, method, extrap, fill));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_interp1_cplx
+arma::cx_vec cvp_interp1_cplx(const arma::vec& x, const arma::cx_vec& y, const arma::vec& xi, const std::string& method, bool extrap, double fill);
+RcppExport SEXP _covarepr_cvp_interp1_cplx(SEXP xSEXP, SEXP ySEXP, SEXP xiSEXP, SEXP methodSEXP, SEXP extrapSEXP, SEXP fillSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type xi(xiSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< bool >::type extrap(extrapSEXP);
+    Rcpp::traits::input_parameter< double >::type fill(fillSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_interp1_cplx(x, y, xi, method, extrap, fill));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_interp1q
+arma::vec cvp_interp1q(const arma::vec& x, const arma::vec& y, const arma::vec& xi);
+RcppExport SEXP _covarepr_cvp_interp1q(SEXP xSEXP, SEXP ySEXP, SEXP xiSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type xi(xiSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_interp1q(x, y, xi));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -384,6 +429,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_smooth", (DL_FUNC) &_covarepr_cvp_smooth, 2},
     {"_covarepr_cvp_lpc_mat", (DL_FUNC) &_covarepr_cvp_lpc_mat, 2},
     {"_covarepr_cvp_levinson", (DL_FUNC) &_covarepr_cvp_levinson, 2},
+    {"_covarepr_cvp_interp1_real", (DL_FUNC) &_covarepr_cvp_interp1_real, 6},
+    {"_covarepr_cvp_interp1_cplx", (DL_FUNC) &_covarepr_cvp_interp1_cplx, 6},
+    {"_covarepr_cvp_interp1q", (DL_FUNC) &_covarepr_cvp_interp1q, 3},
     {NULL, NULL, 0}
 };
 

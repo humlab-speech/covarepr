@@ -48,4 +48,12 @@ struct Lpc { arma::mat a; arma::rowvec e; };
 Lpc lpc(const arma::mat& x, int p);          // columns of x
 Lpc levinson(const arma::vec& r, int p);
 
+// prim_interp
+enum class Interp { linear, nearest, spline };
+arma::vec interp1(const arma::vec& x, const arma::vec& y, const arma::vec& xi, Interp m,
+                  bool extrap, double fill);
+arma::cx_vec interp1(const arma::vec& x, const arma::cx_vec& y, const arma::vec& xi, Interp m,
+                     bool extrap, double fill);
+arma::vec interp1q(const arma::vec& x, const arma::vec& y, const arma::vec& xi);
+
 }
