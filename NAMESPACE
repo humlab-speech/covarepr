@@ -1,0 +1,3 @@
+useDynLib(covarepr, .registration = TRUE)
+importFrom(Rcpp, evalCpp)
+exportPattern("^cvp_")

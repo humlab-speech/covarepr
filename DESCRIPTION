@@ -1,0 +1,14 @@
+Package: covarepr
+Title: C++ Port of the COVAREP Voice Analysis Algorithms
+Version: 0.0.0.9000
+Authors@R: person("Fredrik", "Nylén", email = "fredrik.nylen@umu.se", role = c("aut", "cre"))
+Description: Re-implementation of the 'COVAREP' 'MATLAB' repository in C++,
+    verified against reference output produced by the original code.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: Rcpp
+LinkingTo: Rcpp, RcppArmadillo
+Suggests: testthat (>= 3.0.0), jsonlite, av, bench
+SystemRequirements: C++17
+Config/testthat/edition: 3
