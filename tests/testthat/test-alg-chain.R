@@ -18,7 +18,7 @@ test_that("the phase 2 chain matches MATLAB", {
     f0 <- ifelse(s$F0s <= 50, 50, s$F0s)
     expect_parity(f0, f$F0, rel = 0, abs = 0)
     expect_parity(s$VUVDecisions, f$VUV, rel = 0, abs = 0)
-    expect_parity(s$SRHVal, f$SRH)
+    expect_bound(s$SRHVal, f$SRH, "srh", f$case)
     med <- cvp_median(f0[f0 > 50 & f0 < 500 & s$VUVDecisions == 1])
     expect_parity(med, f$F0med, rel = 0, abs = 0)
     raw <- cvp_gci_sedreams(x, fs, med, 1)$gci
@@ -32,9 +32,10 @@ test_that("the phase 2 chain matches MATLAB", {
     expect_parity(n, f$GCI, rel = 0, abs = 0)
     track <- cvp_iaif_gci(x, fs, n / fs, f$p_vt, f$p_gl, 0.99, 1)
     if (!is.null(f[["g"]])) {  # f$g would partially match gci_raw
-      expect_parity(track$g, f[["g"]])
-      expect_parity(track$gd, f$gd)
-      expect_parity(cvp_lpcresidual(x, 0.025 * fs, 0.005 * fs, fs / 1000 + 2)$res, f[["res"]])
+      expect_bound(track$g, f[["g"]], "gci_g", f$case)
+      expect_bound(track$gd, f$gd, "gci_gd", f$case)
+      res <- cvp_lpcresidual(x, 0.025 * fs, 0.005 * fs, fs / 1000 + 2)$res
+      expect_bound(res, f[["res"]], "res", f$case)
     }
   })
 })

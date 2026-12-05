@@ -1,0 +1,37 @@
+# Parity bounds for outputs that cannot be matched to the last digits (causes: QUIRKS.md).
+# max|actual - expected| <= bound * max|expected|, each bound just above the largest error
+# measured over the committed and full-length fixtures. Approved by the owner 2026-12-05.
+# Do not raise one without asking. Everything not named here keeps expect_parity's default.
+parity_bounds <- c(
+  res = 1e-8,         # LPC residual (lpcresidual, gci_sedreams, chain)
+  lpc_coeff = 3e-8,   # lpcresidual's coefficients
+  maxlp_res = 7e-10,
+  srh = 2e-9,
+  mbs = 1e-5,         # gci_sedreams MeanBasedSignal
+  iaif_g = 4e-9, iaif_dg = 4e-9, iaif_a = 4e-9, iaif_ag = 4e-9,
+  gci_g = 1e-9, gci_gd = 1e-9, gci_a = 1e-9, gci_ag = 1e-9,       # iaif_gci, chain
+  ola_g = 3e-8, ola_gd = 3e-8, ola_a = 3e-8, ola_ag = 3e-8
+)
+# A constant signal through iaif_gci is ill-conditioned: 1-ulp input noise moves our own output as much
+parity_exceptions <- list(
+  list(case = "^syn_dc__", bounds = c(gci_g = 3e-4, gci_gd = 1e-3, gci_a = 1e-3, gci_ag = 5e-4))
+)
+# GCIs that differ in forced-parameter cases: case, number of GCIs in MATLAB's answer, most that may differ
+gci_exceptions <- data.frame(
+  case = c("arctic_bdl1__med_p0_m1", "syn_pulse__f120_p0_m0", "syn_pulse__f120_p0_m0",
+           "syn_pulse__med_p0_m0", "syn_pulse__med_p0_m0", "cresc__f120_p0_m0"),
+  n = c(50, 59, 119, 59, 119, 2667),
+  differ = c(1, 39, 79, 39, 79, 1)
+)
+expect_bound <- function(actual, expected, output, case = "") {
+  tol <- parity_bounds[[output]]
+  for (x in parity_exceptions) if (grepl(x$case, case) && output %in% names(x$bounds)) tol <- x$bounds[[output]]
+  m <- Mod(as.vector(expected))
+  expect_parity(actual, expected, rel = 0, abs = tol * max(0, m[is.finite(m)]), label = paste(case, output))
+}
+expect_gci <- function(actual, expected, case) {
+  x <- gci_exceptions[gci_exceptions$case == case & gci_exceptions$n == length(expected), ]
+  if (!nrow(x)) return(expect_parity(actual, expected, rel = 0, abs = 0, label = paste(case, "gci")))
+  differ <- if (length(actual) == length(expected)) sum(actual != expected) else Inf
+  testthat::expect(isTRUE(differ <= x$differ), sprintf("%s: %s GCIs differ, %d allowed", case, differ, x$differ))
+}

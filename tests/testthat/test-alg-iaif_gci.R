@@ -6,6 +6,6 @@ test_that("iaif_gci matches MATLAB, hostile GCI lists included", {
       return(cvp_gci_sedreams(x, fs, cvp_median(f0[f0 > 50 & f0 < 500 & s$VUVDecisions == 1]), 1))
     }
     r <- cvp_iaif_gci(x, fs, as.numeric(f$GCI), f$p_vt, f$p_gl, 0.99, 1)
-    for (k in c("g", "gd", "a", "ag")) expect_parity(as.vector(r[[k]]), as.vector(f[[k]]))
+    for (k in c("g", "gd", "a", "ag")) expect_bound(as.vector(r[[k]]), as.vector(f[[k]]), paste0("gci_", k), f$case)
   })
 })

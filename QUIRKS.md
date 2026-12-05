@@ -42,8 +42,8 @@ Computed (not tabulated) designs, error relative to the output peak:
   Accelerate reproduce at most 2 % of 200 test frames bit for bit; about half of the individual
   values are identical and the rest differ by up to 5e-16 of r(0).
 - Ill-conditioned frames amplify that: `lpcresidual` differs from MATLAB by up to 4.8e-9 (residual
-  normalised to peak 1) and coefficients by up to 2.6e-7 relative. **Above the parity bound; the
-  tests fail until the owner decides.**
+  normalised to peak 1) and coefficients by up to 2.6e-7 relative per element (2e-8 of the largest
+  coefficient).
 
 ## Empty input to `lpcresidual` and `maxlpresidual` returns 0, not empty
 `res = res/max(abs(res))` divides two 1-by-0 arrays as matrices, which yields a scalar zero.
@@ -60,10 +60,15 @@ The frame shift is 10 ms although the comment says 5 ms.
   files that MATLAB can process. In forced-parameter cases they differ for: `syn_pulse` (peaks are
   rounding noise on a flat signal), 1 of 50 in the `arctic_bdl1` half-second slice (near silence)
   and 1 of 2667 in full `cresc` with f0 forced to 120. Both single cases also move under 1-ulp
-  noise added to the input. **Above the parity bound; tests fail until the owner decides.**
+  noise added to the input.
 - Trailing entries of `gci` that are never filled come out as `-1/fs`.
 
 ## Continuous parity gaps in `pitch_srh` and the IAIF functions
 `SRHVal` differs by up to 1.6e-10. `iaif`, `iaif_ola` and `iaif_gci` inherit the LPC noise (up to
 2.3e-8 in coefficients), except `syn_dc` through `iaif_gci` (flow 7e-5, coefficients 0.07), where
-1-ulp noise on the input moves our own output as much. **Above the parity bound; tests fail.**
+1-ulp noise on the input moves our own output as much.
+
+## Parity bounds
+Outputs above that cannot meet the default bound (rel 1e-10, abs 1e-12) are held to a fraction of
+the reference peak, one number per output, in `tests/testthat/helper-bounds.R`, together with the
+`syn_dc` and GCI exceptions. Pipeline polarity, F0, voicing and GCIs stay exact.

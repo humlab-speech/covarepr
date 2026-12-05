@@ -12,3 +12,20 @@ test_that("expect_parity rejects mismatches", {
   expect_failure(expect_parity(c(1, 2), c(1, 2, 3)))
   expect_success(expect_parity(c(1, NaN), c(1 + 1e-13, NaN)))
 })
+
+test_that("a parity bound is a fraction of the reference peak, and exceptions are per case", {
+  e <- c(0.001, -2)
+  expect_success(expect_bound(e + c(1.9e-8, 0), e, "res"))
+  expect_failure(expect_bound(e + c(2.1e-8, 0), e, "res"))
+  expect_failure(expect_bound(e + c(1e-5, 0), e, "gci_g", "syn_vowel__default"))
+  expect_success(expect_bound(e + c(1e-5, 0), e, "gci_g", "syn_dc__pipeline"))
+  expect_failure(expect_bound(c(e[1], NA), e, "res"))
+})
+test_that("GCIs are exact outside the listed cases, and listed cases cannot get worse", {
+  e <- as.numeric(1:50)
+  one <- replace(e, 3, 0); two <- replace(one, 4, 0)
+  expect_failure(expect_gci(one, e, "syn_vowel__med_p0_m1"))
+  expect_success(expect_gci(one, e, "arctic_bdl1__med_p0_m1"))
+  expect_failure(expect_gci(two, e, "arctic_bdl1__med_p0_m1"))
+  expect_failure(expect_gci(one[-1], e, "arctic_bdl1__med_p0_m1"))
+})

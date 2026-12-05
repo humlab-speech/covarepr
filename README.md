@@ -5,8 +5,8 @@ Goal: full numerical parity, including documented MATLAB behaviour (`QUIRKS.md`)
 
 State: primitives, and phase 2 ported: `lpcresidual`, `maxlpresidual`, `polarity_reskew`,
 `pitch_srh`, `gci_sedreams`, `iaif`, `iaif_gci`, `iaif_ola`. Discrete results of the pipeline
-(polarity, F0, voicing, GCIs) match MATLAB exactly on the test files; continuous values do not all
-meet the 1e-10 bound, and those tests fail on purpose (`QUIRKS.md`).
+(polarity, F0, voicing, GCIs) match MATLAB exactly on the test files; continuous values that cannot
+meet the 1e-10 bound are held to per-output bounds (`tests/testthat/helper-bounds.R`, `QUIRKS.md`).
 Filtering with the tabulated IIR designs is bit-exact; other rates and cut-offs are computed and
 are not exact where ill-conditioned (`QUIRKS.md`).
 

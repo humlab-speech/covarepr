@@ -10,8 +10,9 @@ fx_cases <- function(group) {
 fx_load <- function(group, case) covarepr:::.read_case(file.path(fx_root(), group, case))
 
 # |actual - expected| <= rel * |expected| + abs, with NaN/Inf in the same places
-expect_parity <- function(actual, expected, rel = 1e-10, abs = 1e-12) {
-  label <- deparse(substitute(actual), nlines = 1)
+expect_parity <- function(actual, expected, rel = 1e-10, abs = 1e-12,
+                          label = deparse(substitute(actual), nlines = 1)) {
+  force(label)
   shape <- function(x) {
     d <- dim(x)
     if (is.null(d) || (length(d) == 2 && any(d == 1))) length(x) else d
