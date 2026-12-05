@@ -1,4 +1,4 @@
-here = fileparts(mfilename('fullpath')); root = fullfile(here, '..', '..', '..'); cd(root); root = pwd;
+here = fileparts(mfilename('fullpath')); root = getenv('COVAREP_DIR'); cd(root); root = pwd;
 ents = {};
 for d = {'envelope','glottalsource','formant','sinusoidal','spectrum','vocoder','voiceactivity','misc','feature_extraction'}
     l = dir(fullfile(root, d{1}, '**', '*.m'));

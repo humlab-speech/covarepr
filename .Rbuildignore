@@ -1,3 +1,5 @@
 ^tools$
 ^LICENSES\.md$
 ^QUIRKS\.md$
+^docs$
+^README\.md$

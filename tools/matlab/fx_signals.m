@@ -1,6 +1,6 @@
 function s = fx_signals()
 % Standard inputs for primitive fixtures
-root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
+root = getenv('COVAREP_DIR');
 x = audioread(fullfile(root, 'howtos', 'arctic_a0007.wav'));
 rng(1); s.noise = randn(2000,1);
 s.speech = x(8001:12000);
