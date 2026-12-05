@@ -16,4 +16,13 @@ inline double max_abs(const arma::vec& x) {
 struct LpcResidual { arma::vec res; arma::mat coeff; };
 LpcResidual lpcresidual(const arma::vec& x, double L, double shift, double order);
 
+LpcResidual lpc_residual_from(const arma::vec& x, const arma::vec& analysis, double L, double shift, double order);
+
+// alg_maxlpresidual
+arma::vec maxlpresidual(const arma::vec& s, double fs, double order);
+
+// alg_polarity_reskew
+struct Polarity { double polarity; bool tabulated; };  // polarity: -1, 0, 1 or NaN
+Polarity polarity_reskew(const arma::vec& s, double fs, bool use_maxlpresidual = false);
+
 }

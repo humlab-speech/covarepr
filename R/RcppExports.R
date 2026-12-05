@@ -5,6 +5,14 @@ cvp_lpcresidual <- function(x, L, shift, order) {
     .Call(`_covarepr_cvp_lpcresidual`, x, L, shift, order)
 }
 
+cvp_maxlpresidual <- function(s, fs, order) {
+    .Call(`_covarepr_cvp_maxlpresidual`, s, fs, order)
+}
+
+cvp_polarity_reskew_raw <- function(s, fs, use_maxlpresidual) {
+    .Call(`_covarepr_cvp_polarity_reskew_raw`, s, fs, use_maxlpresidual)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }

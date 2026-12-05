@@ -44,3 +44,9 @@ Computed (not tabulated) designs, error relative to the output peak:
 - Ill-conditioned frames amplify that: `lpcresidual` differs from MATLAB by up to 4.8e-9 (residual
   normalised to peak 1) and coefficients by up to 2.6e-7 relative. **Above the parity bound; the
   tests fail until the owner decides.**
+
+## Empty input to `lpcresidual` and `maxlpresidual` returns 0, not empty
+`res = res/max(abs(res))` divides two 1-by-0 arrays as matrices, which yields a scalar zero.
+
+## `maxlpresidual`
+The frame shift is 10 ms although the comment says 5 ms.

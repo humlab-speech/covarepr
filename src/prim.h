@@ -80,6 +80,7 @@ struct Ba { arma::vec b, a; };
 Ba butter(int n, const arma::vec& Wn, bool high, bool tabulated = true);
 Ba ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high, bool tabulated = true);
 arma::vec tabulated_zi(const arma::vec& b, const arma::vec& a);  // empty if not recorded
+inline bool is_tabulated(const Ba& f) { return !tabulated_zi(f.b, f.a).is_empty(); }
 struct Ord { int n; arma::vec Wn; };
 Ord ellipord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);  // high pass if Wp > Ws
 Ord buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);
