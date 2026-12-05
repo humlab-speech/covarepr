@@ -1,0 +1,19 @@
+covarepr is distributed under the GNU General Public License, version 3 or later.
+
+Its algorithms are re-implementations of MATLAB code from COVAREP
+(https://github.com/covarep/covarep, commit 5a2be5d):
+
+  lpcresidual, maxlpresidual, polarity_reskew, pitch_srh, gci_sedreams
+    Copyright (c) 2011-2013 University of Mons, FNRS. Author: Thomas Drugman.
+    pitch_srh modified by John Kane. GPL (>= 3).
+
+  iaif, iaif_gci, iaif_ola
+    Copyright (c) 2013 Aalto University. Author: Tuomo Raitio; overlap and add
+    by John Kane. LGPL (>= 3).
+
+The neural networks in extdata/nets are exported from COVAREP and are not yet
+used by any exported function.
+
+src/pocketfft_hdronly.h
+  Copyright (C) 2010-2024 Max-Planck-Society, 2019-2020 Peter Bell.
+  BSD 3-clause; the full notice is in the file.

@@ -3,13 +3,13 @@
 #include "alg.h"
 
 // [[Rcpp::export]]
-Rcpp::List cvp_lpcresidual(const arma::vec& x, double L, double shift, double order) {
+Rcpp::List cvp_lpcresidual_raw(const arma::vec& x, double L, double shift, double order) {
   const cvp::LpcResidual r = cvp::lpcresidual(x, L, shift, order);
   return Rcpp::List::create(Rcpp::Named("res") = r.res, Rcpp::Named("LPCcoeff") = r.coeff);
 }
 
 // [[Rcpp::export]]
-arma::vec cvp_maxlpresidual(const arma::vec& s, double fs, double order) { return cvp::maxlpresidual(s, fs, order); }
+arma::vec cvp_maxlpresidual_raw(const arma::vec& s, double fs, double order) { return cvp::maxlpresidual(s, fs, order); }
 // [[Rcpp::export]]
 Rcpp::List cvp_polarity_reskew_raw(const arma::vec& s, double fs, bool use_maxlpresidual) {
   const cvp::Polarity r = cvp::polarity_reskew(s, fs, use_maxlpresidual);
@@ -17,7 +17,7 @@ Rcpp::List cvp_polarity_reskew_raw(const arma::vec& s, double fs, bool use_maxlp
 }
 
 // [[Rcpp::export]]
-Rcpp::List cvp_pitch_srh(const arma::vec& wave, double fs, double f0min, double f0max, double hopsize = 10) {
+Rcpp::List cvp_pitch_srh_raw(const arma::vec& wave, double fs, double f0min, double f0max, double hopsize) {
   const cvp::Srh r = cvp::pitch_srh(wave, fs, f0min, f0max, hopsize);
   return Rcpp::List::create(Rcpp::Named("F0s") = r.f0, Rcpp::Named("VUVDecisions") = r.vuv,
                             Rcpp::Named("SRHVal") = r.srh, Rcpp::Named("time") = r.time);

@@ -3,7 +3,8 @@
 lib <- file.path(tempdir(), "benchlib"); dir.create(lib, showWarnings = FALSE)
 utils::install.packages(".", lib = lib, repos = NULL, type = "source", INSTALL_opts = "--preclean", quiet = TRUE)
 library(covarepr, lib.loc = lib)
-for (n in c("cvp_median", "cvp_polarity_reskew")) stopifnot(exists(n))
+cvp_median <- covarepr:::cvp_median
+cvp_interp1 <- covarepr:::cvp_interp1
 audio <- function(id) covarepr:::.read_case(file.path("tests/fixtures/audio", id))
 
 time_of <- function(f) { f(); stats::median(replicate(5, { t0 <- bench::hires_time(); f(); bench::hires_time() - t0 })) }

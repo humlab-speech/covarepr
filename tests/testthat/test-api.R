@@ -1,0 +1,75 @@
+public <- c("cvp_lpcresidual", "cvp_maxlpresidual", "cvp_polarity_reskew", "cvp_pitch_srh",
+            "cvp_gci_sedreams", "cvp_iaif", "cvp_iaif_gci", "cvp_iaif_ola")
+
+# 0.5 s synthetic vowel at 120 Hz
+vowel <- function(fs = 16000) {
+  pulses <- as.numeric(seq_len(fs / 2) %% round(fs / 120) == 0)
+  resonate <- function(x, f, bw) {
+    r <- exp(-pi * bw / fs)
+    as.numeric(stats::filter(x, c(2 * r * cos(2 * pi * f / fs), -r^2), method = "recursive"))
+  }
+  resonate(resonate(pulses, 700, 80), 1200, 90)
+}
+
+test_that("only the eight algorithms are exported", {
+  expect_setequal(getNamespaceExports("covarepr"), public)
+})
+
+test_that("the documented pipeline recovers the pitch and closures of a synthetic vowel", {
+  x <- vowel(); fs <- 16000
+  polarity <- cvp_polarity_reskew(x, fs)
+  expect_true(polarity %in% c(-1, 1))
+  pitch <- cvp_pitch_srh(x, fs, 50, 500)
+  f0 <- stats::median(pitch$F0s[pitch$VUVDecisions == 1])
+  expect_equal(f0, 120, tolerance = 0.02)
+  gci <- cvp_gci_sedreams(x, fs, f0, 1)$gci
+  gci <- gci[gci > 0]
+  expect_equal(stats::median(diff(gci)), 1 / 120, tolerance = 0.02)
+  flow <- cvp_iaif_gci(x, fs, gci)
+  expect_length(flow$g, length(x))
+  expect_identical(dim(flow$a), c(21L, length(gci)))
+})
+
+test_that("results have the documented shapes", {
+  x <- vowel(); fs <- 16000
+  r <- cvp_lpcresidual(x, 400, 80, 18)
+  expect_length(r$res, length(x))
+  expect_identical(dim(r$LPCcoeff), c(19L, 100L))
+  expect_length(cvp_maxlpresidual(x, fs, 18), length(x))
+  frame <- cvp_iaif(x[1:400], fs)
+  expect_length(frame$g, 400)
+  expect_length(frame$a, 21)
+  expect_length(frame$ag, 9)
+  track <- cvp_iaif_ola(x, fs)
+  expect_length(track$g, length(x))
+  expect_identical(nrow(track$a), 21L)
+})
+
+test_that("a one-column or one-row matrix is the same signal as a vector", {
+  x <- vowel()
+  expect_identical(cvp_pitch_srh(matrix(x), 16000, 50, 500), cvp_pitch_srh(x, 16000, 50, 500))
+  expect_identical(cvp_maxlpresidual(t(x), 16000, 18), cvp_maxlpresidual(x, 16000, 18))
+})
+
+test_that("unusable arguments are refused by name instead of being silently reshaped", {
+  x <- vowel(); stereo <- cbind(x, x)
+  calls <- list(
+    lpcresidual = function(s, fs) cvp_lpcresidual(s, 400, 80, 18),
+    maxlpresidual = function(s, fs) cvp_maxlpresidual(s, fs, 18),
+    polarity_reskew = function(s, fs) cvp_polarity_reskew(s, fs),
+    pitch_srh = function(s, fs) cvp_pitch_srh(s, fs, 50, 500),
+    gci_sedreams = function(s, fs) cvp_gci_sedreams(s, fs, 120, 1),
+    iaif = function(s, fs) cvp_iaif(s, fs),
+    iaif_gci = function(s, fs) cvp_iaif_gci(s, fs, c(0.01, 0.02)),
+    iaif_ola = function(s, fs) cvp_iaif_ola(s, fs))
+  for (n in names(calls)) {
+    start <- paste0("^", n, ": ")
+    expect_error(calls[[n]](stereo, 16000), paste0(start, ".*one channel"))
+    expect_error(calls[[n]]("a.wav", 16000), paste0(start, ".*numeric"))
+    if (n != "lpcresidual") expect_error(calls[[n]](x, c(16000, 8000)), paste0(start, "fs "))
+  }
+  expect_error(cvp_iaif(x, 16000, p_vt = 20.5), "^iaif: p_vt ")
+  expect_error(cvp_iaif_ola(x, 16000, winLen = NA_real_, winShift = 80), "^iaif_ola: winLen ")
+  expect_error(cvp_pitch_srh(x, 16000, c(50, 60), 500), "^pitch_srh: f0min ")
+  expect_error(cvp_polarity_reskew(x, 16000, use_maxlpresidual = NA), "^polarity_reskew: use_maxlpresidual ")
+})

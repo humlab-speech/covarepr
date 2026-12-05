@@ -2,5 +2,6 @@
 ^LICENSES\.md$
 ^QUIRKS\.md$
 ^docs$
-^README\.md$
 ^tests/fixtures-local$
+^\.superpowers$
+^\.gitignore$

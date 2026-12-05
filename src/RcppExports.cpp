@@ -11,9 +11,9 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// cvp_lpcresidual
-Rcpp::List cvp_lpcresidual(const arma::vec& x, double L, double shift, double order);
-RcppExport SEXP _covarepr_cvp_lpcresidual(SEXP xSEXP, SEXP LSEXP, SEXP shiftSEXP, SEXP orderSEXP) {
+// cvp_lpcresidual_raw
+Rcpp::List cvp_lpcresidual_raw(const arma::vec& x, double L, double shift, double order);
+RcppExport SEXP _covarepr_cvp_lpcresidual_raw(SEXP xSEXP, SEXP LSEXP, SEXP shiftSEXP, SEXP orderSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -21,20 +21,20 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type L(LSEXP);
     Rcpp::traits::input_parameter< double >::type shift(shiftSEXP);
     Rcpp::traits::input_parameter< double >::type order(orderSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_lpcresidual(x, L, shift, order));
+    rcpp_result_gen = Rcpp::wrap(cvp_lpcresidual_raw(x, L, shift, order));
     return rcpp_result_gen;
 END_RCPP
 }
-// cvp_maxlpresidual
-arma::vec cvp_maxlpresidual(const arma::vec& s, double fs, double order);
-RcppExport SEXP _covarepr_cvp_maxlpresidual(SEXP sSEXP, SEXP fsSEXP, SEXP orderSEXP) {
+// cvp_maxlpresidual_raw
+arma::vec cvp_maxlpresidual_raw(const arma::vec& s, double fs, double order);
+RcppExport SEXP _covarepr_cvp_maxlpresidual_raw(SEXP sSEXP, SEXP fsSEXP, SEXP orderSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type s(sSEXP);
     Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
     Rcpp::traits::input_parameter< double >::type order(orderSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_maxlpresidual(s, fs, order));
+    rcpp_result_gen = Rcpp::wrap(cvp_maxlpresidual_raw(s, fs, order));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -51,9 +51,9 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// cvp_pitch_srh
-Rcpp::List cvp_pitch_srh(const arma::vec& wave, double fs, double f0min, double f0max, double hopsize);
-RcppExport SEXP _covarepr_cvp_pitch_srh(SEXP waveSEXP, SEXP fsSEXP, SEXP f0minSEXP, SEXP f0maxSEXP, SEXP hopsizeSEXP) {
+// cvp_pitch_srh_raw
+Rcpp::List cvp_pitch_srh_raw(const arma::vec& wave, double fs, double f0min, double f0max, double hopsize);
+RcppExport SEXP _covarepr_cvp_pitch_srh_raw(SEXP waveSEXP, SEXP fsSEXP, SEXP f0minSEXP, SEXP f0maxSEXP, SEXP hopsizeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -62,7 +62,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type f0min(f0minSEXP);
     Rcpp::traits::input_parameter< double >::type f0max(f0maxSEXP);
     Rcpp::traits::input_parameter< double >::type hopsize(hopsizeSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_pitch_srh(wave, fs, f0min, f0max, hopsize));
+    rcpp_result_gen = Rcpp::wrap(cvp_pitch_srh_raw(wave, fs, f0min, f0max, hopsize));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -707,10 +707,10 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_covarepr_cvp_lpcresidual", (DL_FUNC) &_covarepr_cvp_lpcresidual, 4},
-    {"_covarepr_cvp_maxlpresidual", (DL_FUNC) &_covarepr_cvp_maxlpresidual, 3},
+    {"_covarepr_cvp_lpcresidual_raw", (DL_FUNC) &_covarepr_cvp_lpcresidual_raw, 4},
+    {"_covarepr_cvp_maxlpresidual_raw", (DL_FUNC) &_covarepr_cvp_maxlpresidual_raw, 3},
     {"_covarepr_cvp_polarity_reskew_raw", (DL_FUNC) &_covarepr_cvp_polarity_reskew_raw, 3},
-    {"_covarepr_cvp_pitch_srh", (DL_FUNC) &_covarepr_cvp_pitch_srh, 5},
+    {"_covarepr_cvp_pitch_srh_raw", (DL_FUNC) &_covarepr_cvp_pitch_srh_raw, 5},
     {"_covarepr_cvp_gci_sedreams_raw", (DL_FUNC) &_covarepr_cvp_gci_sedreams_raw, 5},
     {"_covarepr_cvp_iaif_raw", (DL_FUNC) &_covarepr_cvp_iaif_raw, 7},
     {"_covarepr_cvp_iaif_gci_raw", (DL_FUNC) &_covarepr_cvp_iaif_gci_raw, 7},
