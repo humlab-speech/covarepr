@@ -3,3 +3,4 @@
 ^QUIRKS\.md$
 ^docs$
 ^README\.md$
+^tests/fixtures-local$

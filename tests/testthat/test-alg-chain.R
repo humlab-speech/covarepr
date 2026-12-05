@@ -1,0 +1,31 @@
+# The per-file pipeline up to IAIF, stage by stage, so the first divergence is named
+test_that("the phase 2 chain matches MATLAB", {
+  for_cases("chain", function(x, fs, f) {
+    at <- function(stage) paste(f$case, stage)
+    pol <- cvp_polarity_reskew(x, fs)
+    expect_identical(pol, as.numeric(f$polarity), info = at("polarity"))
+    x <- pol * x
+    s <- cvp_pitch_srh(x, fs, 50, 500, 10)
+    f0 <- ifelse(s$F0s <= 50, 50, s$F0s)
+    expect_parity(f0, f$F0, rel = 0, abs = 0)
+    expect_parity(s$VUVDecisions, f$VUV, rel = 0, abs = 0)
+    expect_parity(s$SRHVal, f$SRH)
+    med <- cvp_median(f0[f0 > 50 & f0 < 500 & s$VUVDecisions == 1])
+    expect_parity(med, f$F0med, rel = 0, abs = 0)
+    raw <- cvp_gci_sedreams(x, fs, med, 1)$gci
+    expect_parity(raw, f$gci_raw, rel = 0, abs = 0)
+    round_half_up <- function(v) sign(v) * floor(abs(v) + 0.5)  # MATLAB round
+    n <- round_half_up(raw * fs)
+    n <- n[is.finite(n) & n >= 1]
+    v <- cvp_interp1(round_half_up(s$time * fs), s$VUVDecisions, seq_along(x))
+    v[is.na(v)] <- 0
+    n <- sort(unique(n[v[n] >= 0.5]))
+    expect_parity(n, f$GCI, rel = 0, abs = 0)
+    track <- cvp_iaif_gci(x, fs, n / fs, f$p_vt, f$p_gl, 0.99, 1)
+    if (!is.null(f$g)) {
+      expect_parity(track$g, f$g)
+      expect_parity(track$gd, f$gd)
+      expect_parity(cvp_lpcresidual(x, 0.025 * fs, 0.005 * fs, fs / 1000 + 2)$res, f$res)
+    }
+  })
+})

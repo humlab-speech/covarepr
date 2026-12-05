@@ -10,4 +10,4 @@ cd "$COVAREP_DIR"
 # perl exits 0 when exec fails unless told otherwise, which would let a '&&' chain carry on
 [ -x "$matlab" ] || { echo "run.sh: MATLAB not found at $matlab (volume mounted? or set MATLAB=...)" >&2; exit 127; }
 exec perl -e 'alarm shift; exec @ARGV; die "run.sh: cannot start $ARGV[0]: $!\n"' "${2:-900}" "$matlab" -nodesktop -nojvm \
-  -batch "cd('$COVAREP_DIR'); run('startup.m'); addpath('$here'); $1" < /dev/null
+  -batch "cd('$COVAREP_DIR'); run('startup.m'); stale = strsplit(path, pathsep); stale = stale(startsWith(stale, fullfile('$COVAREP_DIR', 'rpkg'))); if ~isempty(stale), rmpath(stale{:}); end; addpath('$here'); $1" < /dev/null

@@ -1,0 +1,28 @@
+# Algorithm fixtures: committed ones, plus the full-length set if it was generated locally
+alg_roots <- function() {
+  roots <- c(fx_root(), file.path(dirname(fx_root()), "fixtures-local"))
+  roots[dir.exists(roots)]
+}
+alg_input <- function(root, id) {
+  d <- covarepr:::.read_case(file.path(root, "inputs", id))
+  a <- fx_load("audio", d$source)
+  list(x = a$x[seq_len(d$len)], fs = a$fs)
+}
+# fun(x, fs, expected); expected$fn == "error" means MATLAB raised an error and so must we
+for_cases <- function(group, fun) {
+  seen <- 0
+  for (root in alg_roots()) {
+    for (case in list.files(file.path(root, group))) {
+      f <- covarepr:::.read_case(file.path(root, group, case))
+      i <- alg_input(root, f$id)
+      f$case <- case
+      if (f$fn == "error" || isTRUE(f$failed == 1)) {
+        expect_error(fun(i$x, i$fs, f), paste0("^", group, ": "), info = case)
+      } else {
+        fun(i$x, i$fs, f)
+      }
+      seen <- seen + 1
+    }
+  }
+  if (!seen) fail(paste("no fixtures for group", group))
+}
