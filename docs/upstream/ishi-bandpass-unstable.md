@@ -77,3 +77,6 @@ Other high-order `b, a` designs in the repository have cut-offs close to DC and 
 at high rates. In particular the 480/500 Hz elliptic high-pass in `polarity_reskew.m` is also
 unstable at 96 kHz (largest `abs(roots(a))` 1.004; `filtfilt` output peak 3.6e4 for the same
 0.29-peak test signal).
+The optional high-pass in `hmpd_analysis_harmonic.m` (`opt.highpass`, empty by default) has the
+same problem for low cut-offs: at 20 Hz the largest root exceeds 1 from 32 kHz (1.0025 at 96 kHz,
+output peak 8.4e5).
