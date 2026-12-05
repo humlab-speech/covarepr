@@ -13,6 +13,26 @@ cvp_polarity_reskew_raw <- function(s, fs, use_maxlpresidual) {
     .Call(`_covarepr_cvp_polarity_reskew_raw`, s, fs, use_maxlpresidual)
 }
 
+cvp_pitch_srh <- function(wave, fs, f0min, f0max, hopsize = 10) {
+    .Call(`_covarepr_cvp_pitch_srh`, wave, fs, f0min, f0max, hopsize)
+}
+
+cvp_gci_sedreams_raw <- function(wave, fs, f0mean, polarity, use_maxlpresidual) {
+    .Call(`_covarepr_cvp_gci_sedreams_raw`, wave, fs, f0mean, polarity, use_maxlpresidual)
+}
+
+cvp_iaif_raw <- function(x, fs, p_vt, p_gl, d, hpfilt, hpfilter_in) {
+    .Call(`_covarepr_cvp_iaif_raw`, x, fs, p_vt, p_gl, d, hpfilt, hpfilter_in)
+}
+
+cvp_iaif_gci_raw <- function(x, fs, GCI, p_vt, p_gl, d, hpfilt) {
+    .Call(`_covarepr_cvp_iaif_gci_raw`, x, fs, GCI, p_vt, p_gl, d, hpfilt)
+}
+
+cvp_iaif_ola_raw <- function(x, fs, winLen, winShift, p_vt, p_gl, d, hpfilt) {
+    .Call(`_covarepr_cvp_iaif_ola_raw`, x, fs, winLen, winShift, p_vt, p_gl, d, hpfilt)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }

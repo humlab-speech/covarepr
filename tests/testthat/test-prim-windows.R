@@ -19,3 +19,6 @@ test_that("windows, framing and DCT match MATLAB", {
       fail("unknown fixture kind"))
   }
 })
+test_that("blackman ends are exactly zero, as MATLAB sets them", {
+  expect_identical(cvp_blackman(401)[c(1, 401)], c(0, 0))
+})

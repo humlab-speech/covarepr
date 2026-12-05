@@ -51,6 +51,88 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_pitch_srh
+Rcpp::List cvp_pitch_srh(const arma::vec& wave, double fs, double f0min, double f0max, double hopsize);
+RcppExport SEXP _covarepr_cvp_pitch_srh(SEXP waveSEXP, SEXP fsSEXP, SEXP f0minSEXP, SEXP f0maxSEXP, SEXP hopsizeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type f0min(f0minSEXP);
+    Rcpp::traits::input_parameter< double >::type f0max(f0maxSEXP);
+    Rcpp::traits::input_parameter< double >::type hopsize(hopsizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_pitch_srh(wave, fs, f0min, f0max, hopsize));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_gci_sedreams_raw
+Rcpp::List cvp_gci_sedreams_raw(const arma::vec& wave, double fs, double f0mean, double polarity, bool use_maxlpresidual);
+RcppExport SEXP _covarepr_cvp_gci_sedreams_raw(SEXP waveSEXP, SEXP fsSEXP, SEXP f0meanSEXP, SEXP polaritySEXP, SEXP use_maxlpresidualSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type f0mean(f0meanSEXP);
+    Rcpp::traits::input_parameter< double >::type polarity(polaritySEXP);
+    Rcpp::traits::input_parameter< bool >::type use_maxlpresidual(use_maxlpresidualSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_gci_sedreams_raw(wave, fs, f0mean, polarity, use_maxlpresidual));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_iaif_raw
+Rcpp::List cvp_iaif_raw(const arma::vec& x, double fs, int p_vt, int p_gl, double d, int hpfilt, const arma::vec& hpfilter_in);
+RcppExport SEXP _covarepr_cvp_iaif_raw(SEXP xSEXP, SEXP fsSEXP, SEXP p_vtSEXP, SEXP p_glSEXP, SEXP dSEXP, SEXP hpfiltSEXP, SEXP hpfilter_inSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< int >::type p_vt(p_vtSEXP);
+    Rcpp::traits::input_parameter< int >::type p_gl(p_glSEXP);
+    Rcpp::traits::input_parameter< double >::type d(dSEXP);
+    Rcpp::traits::input_parameter< int >::type hpfilt(hpfiltSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type hpfilter_in(hpfilter_inSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_iaif_raw(x, fs, p_vt, p_gl, d, hpfilt, hpfilter_in));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_iaif_gci_raw
+Rcpp::List cvp_iaif_gci_raw(const arma::vec& x, double fs, const arma::vec& GCI, int p_vt, int p_gl, double d, int hpfilt);
+RcppExport SEXP _covarepr_cvp_iaif_gci_raw(SEXP xSEXP, SEXP fsSEXP, SEXP GCISEXP, SEXP p_vtSEXP, SEXP p_glSEXP, SEXP dSEXP, SEXP hpfiltSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type GCI(GCISEXP);
+    Rcpp::traits::input_parameter< int >::type p_vt(p_vtSEXP);
+    Rcpp::traits::input_parameter< int >::type p_gl(p_glSEXP);
+    Rcpp::traits::input_parameter< double >::type d(dSEXP);
+    Rcpp::traits::input_parameter< int >::type hpfilt(hpfiltSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_iaif_gci_raw(x, fs, GCI, p_vt, p_gl, d, hpfilt));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_iaif_ola_raw
+Rcpp::List cvp_iaif_ola_raw(const arma::vec& x, double fs, int winLen, int winShift, int p_vt, int p_gl, double d, int hpfilt);
+RcppExport SEXP _covarepr_cvp_iaif_ola_raw(SEXP xSEXP, SEXP fsSEXP, SEXP winLenSEXP, SEXP winShiftSEXP, SEXP p_vtSEXP, SEXP p_glSEXP, SEXP dSEXP, SEXP hpfiltSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< int >::type winLen(winLenSEXP);
+    Rcpp::traits::input_parameter< int >::type winShift(winShiftSEXP);
+    Rcpp::traits::input_parameter< int >::type p_vt(p_vtSEXP);
+    Rcpp::traits::input_parameter< int >::type p_gl(p_glSEXP);
+    Rcpp::traits::input_parameter< double >::type d(dSEXP);
+    Rcpp::traits::input_parameter< int >::type hpfilt(hpfiltSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_iaif_ola_raw(x, fs, winLen, winShift, p_vt, p_gl, d, hpfilt));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -628,6 +710,11 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_lpcresidual", (DL_FUNC) &_covarepr_cvp_lpcresidual, 4},
     {"_covarepr_cvp_maxlpresidual", (DL_FUNC) &_covarepr_cvp_maxlpresidual, 3},
     {"_covarepr_cvp_polarity_reskew_raw", (DL_FUNC) &_covarepr_cvp_polarity_reskew_raw, 3},
+    {"_covarepr_cvp_pitch_srh", (DL_FUNC) &_covarepr_cvp_pitch_srh, 5},
+    {"_covarepr_cvp_gci_sedreams_raw", (DL_FUNC) &_covarepr_cvp_gci_sedreams_raw, 5},
+    {"_covarepr_cvp_iaif_raw", (DL_FUNC) &_covarepr_cvp_iaif_raw, 7},
+    {"_covarepr_cvp_iaif_gci_raw", (DL_FUNC) &_covarepr_cvp_iaif_gci_raw, 7},
+    {"_covarepr_cvp_iaif_ola_raw", (DL_FUNC) &_covarepr_cvp_iaif_ola_raw, 8},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},

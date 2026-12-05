@@ -50,3 +50,13 @@ Computed (not tabulated) designs, error relative to the output peak:
 
 ## `maxlpresidual`
 The frame shift is 10 ms although the comment says 5 ms.
+
+## `gci_sedreams`: parity gap in the mean-based signal
+- `MeanBasedSignal` differs from MATLAB by up to 9e-6 (44.1 kHz): the ill-conditioned high-pass
+  amplifies last-bit differences in its input. Those come from MATLAB's own cosine (windows are not
+  bit-exact with libm or Accelerate) and its blocked SIMD FIR kernel (a 512-sample block model with
+  fused multiply-add reduces differing samples from over 2000 to about 9 in 4000, not to zero).
+- GCIs are identical on the real-speech fixtures except one in `arctic_bdl1` (f0 = median, polarity
+  -1), and differ on `syn_pulse`, whose peaks are rounding noise on a flat signal. **Above the parity
+  bound; tests fail until the owner decides.**
+- Trailing entries of `gci` that are never filled come out as `-1/fs`.

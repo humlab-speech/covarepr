@@ -12,12 +12,15 @@ template <class F> arma::vec symmetric(int n, F value) {
 const double twopi = 2 * arma::datum::pi;
 }
 
+// Formulas and evaluation order as in MATLAB's gencoswin.m and hanning.m, so values are bit-exact
 arma::vec blackman(int n) {
   if (n == 1) return arma::vec{1.0};
-  return symmetric(n, [n](int k) {
-    const double t = double(k) / (n - 1);
-    return 0.42 - 0.5 * std::cos(twopi * t) + 0.08 * std::cos(2 * twopi * t);
+  arma::vec w = symmetric(n, [n](int k) {
+    const double x = double(k) / (n - 1);
+    return 0.42 - 0.5 * std::cos(twopi * x) + 0.08 * std::cos(2 * twopi * x);
   });
+  if (n > 1) w(0) = w(n - 1) = 0;
+  return w;
 }
 
 arma::vec hamming(int n) {
@@ -27,11 +30,11 @@ arma::vec hamming(int n) {
 
 arma::vec hann(int n) {
   if (n == 1) return arma::vec{1.0};
-  return symmetric(n, [n](int k) { return 0.5 * (1 - std::cos(twopi * (double(k) / (n - 1)))); });
+  return symmetric(n, [n](int k) { return 0.5 - 0.5 * std::cos(twopi * (double(k) / (n - 1))); });
 }
 
 arma::vec hanning(int n) {
-  return symmetric(n, [n](int k) { return 0.5 * (1 - std::cos(twopi * (double(k + 1) / (n + 1)))); });
+  return symmetric(n, [n](int k) { return 0.5 * (1 - std::cos(twopi * (k + 1) / (n + 1))); });
 }
 
 arma::mat buffer_delay(const arma::vec& x, int p) {

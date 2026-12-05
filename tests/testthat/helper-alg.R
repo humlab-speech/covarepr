@@ -9,7 +9,7 @@ alg_input <- function(root, id) {
   list(x = a$x[d$start + seq_len(d$len)], fs = a$fs)
 }
 # fun(x, fs, expected); expected$fn == "error" means MATLAB raised an error and so must we
-for_cases <- function(group, fun) {
+for_cases <- function(group, fun, error = paste0("^", group, ": ")) {
   seen <- 0
   for (root in alg_roots()) {
     for (case in list.files(file.path(root, group))) {
@@ -17,7 +17,7 @@ for_cases <- function(group, fun) {
       i <- alg_input(root, f$id)
       f$case <- case
       if (f$fn == "error" || isTRUE(f$failed == 1)) {
-        expect_error(fun(i$x, i$fs, f), paste0("^", group, ": "), info = case)
+        expect_error(fun(i$x, i$fs, f), error, info = case)
       } else {
         fun(i$x, i$fs, f)
       }
