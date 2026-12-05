@@ -1,4 +1,5 @@
 #include "prim.h"
+#include <cstdint>
 #include <numeric>
 #include <vector>
 
@@ -78,42 +79,42 @@ arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& 
 }
 
 namespace {
-void reduce(long& p, long& q) {
+void reduce(std::int64_t& p, std::int64_t& q) {
   if (p < 1 || q < 1) throw std::invalid_argument("resample: p and q must be positive integers");
-  const long g = std::gcd(p, q);
+  const std::int64_t g = std::gcd(p, q);
   p /= g;
   q /= g;
 }
 }
 
-arma::vec resample_filter(long p, long q) {
+arma::vec resample_filter(std::int64_t p, std::int64_t q) {
   reduce(p, q);
   if (p == 1 && q == 1) return arma::vec{1.0};
-  const long pqmax = std::max(p, q), L = 2 * 10 * pqmax + 1;
+  const std::int64_t pqmax = std::max(p, q), L = 2 * 10 * pqmax + 1;
   const double fc = 0.5 / pqmax;
   arma::vec h = firls(L - 1, arma::vec{0, 2 * fc, 2 * fc, 1}, arma::vec{1, 1, 0, 0}, arma::vec{1, 1}) % kaiser(L, 5);
   return double(p) * h / arma::accu(h);
 }
 
 // MATLAB's uniform resample(x, p, q) with n = 10, beta = 5
-arma::vec resample(const arma::vec& x, long p, long q) {
+arma::vec resample(const arma::vec& x, std::int64_t p, std::int64_t q) {
   reduce(p, q);
   if (x.is_empty()) throw std::invalid_argument("resample: x must not be empty");
   if (p == 1 && q == 1) return x;
   const arma::vec design = resample_filter(p, q);
-  const long Lx = x.n_elem, half = (long(design.n_elem) - 1) / 2;
-  const long lead = q - half % q;  // floor(q - mod(half, q))
-  const long delay = (half + lead) / q;
-  const long Ly = (Lx * p + q - 1) / q;
-  const long taps = lead + design.n_elem;  // trailing zeros contribute nothing
+  const std::int64_t Lx = x.n_elem, half = (std::int64_t(design.n_elem) - 1) / 2;
+  const std::int64_t lead = q - half % q;  // floor(q - mod(half, q))
+  const std::int64_t delay = (half + lead) / q;
+  const std::int64_t Ly = (Lx * p + q - 1) / q;
+  const std::int64_t taps = lead + design.n_elem;  // trailing zeros contribute nothing
   arma::vec y(Ly);
-  for (long n = 0; n < Ly; ++n) {
-    const long t = (n + delay) * q;  // position in the upsampled stream
-    const long first = t - taps + 1 > 0 ? (t - taps + 1 + p - 1) / p : 0;
-    const long last = std::min(t / p, Lx - 1);
+  for (std::int64_t n = 0; n < Ly; ++n) {
+    const std::int64_t t = (n + delay) * q;  // position in the upsampled stream
+    const std::int64_t first = t - taps + 1 > 0 ? (t - taps + 1 + p - 1) / p : 0;
+    const std::int64_t last = std::min<std::int64_t>(t / p, Lx - 1);
     double sum = 0;
-    for (long i = first; i <= last; ++i) {
-      const long j = t - i * p - lead;
+    for (std::int64_t i = first; i <= last; ++i) {
+      const std::int64_t j = t - i * p - lead;
       if (j >= 0) sum += design(j) * x(i);
     }
     y(n) = sum;

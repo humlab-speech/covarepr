@@ -32,6 +32,28 @@ test_that("orders, cut-offs and denominators match MATLAB", {
     if (!case %in% b_exceptions) expect_parity(d$b, f$b, abs = 1e-12 * max(abs(f$b)))
   }
 })
+test_that("band-pass numerators have MATLAB's shape, and its gain where conditioning allows", {
+  for (case in grep("^ishi_", fx_cases("iir"), value = TRUE)) {
+    f <- fx_load("iir", case)
+    b <- design_of(f)$b
+    k <- 0:f$n
+    shape <- numeric(2 * f$n + 1)  # (1 - z^-2)^n
+    shape[2 * k + 1] <- (-1)^k * choose(f$n, k)
+    expect_parity(b / b[1], shape)
+    gain_bound <- c(ishi_8000 = 5e-10, ishi_16000 = 1e-5)[case]  # measured 1.2e-10 and 2.8e-6
+    if (!is.na(gain_bound)) expect_lt(abs(b[1] / f$b[1] - 1), gain_bound)
+  }
+})
+# Not a parity criterion: it only stops the known disagreements from silently growing
+test_that("ill-conditioned designs have not drifted further from MATLAB", {
+  pinned <- utils::read.csv(testthat::test_path("iir-measured.csv"))
+  for (i in seq_len(nrow(pinned))) {
+    f <- fx_load("iir", pinned$case[i])
+    d <- design_of(f)
+    error <- max(abs(cvp_filtfilt(d$b, d$a, f$x) - f$y)) / max(abs(f$y))
+    expect_lt(error, 10 * pinned$relative_error[i], label = pinned$case[i])
+  }
+})
 test_that("filtfilt with MATLAB's coefficients is bit-exact", {
   for (case in bit_exact) {
     f <- fx_load("iir", case)

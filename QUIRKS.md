@@ -12,7 +12,10 @@ COVAREP designs `ellip`/`butter` filters in `b, a` form with cut-offs near z = 1
   22050 Hz (outputs from 1e52 to 1e289). `detect_creaky_voice` runs it at the input rate.
 - Filtered output depends on every rounding step. `filter` is compiled without fused multiply-add,
   which makes `filtfilt` bit-exact with MATLAB for many designs when given MATLAB's coefficients.
-- Our coefficients match to about 1e-10 relative, and MATLAB computes `filtfilt`'s initial state
+- Denominators match to 1e-10 relative; so do numerators except `ccep_22050` (1.1e-10) and the
+  band-pass of `ishi_creak_detection.m`, whose gain MATLAB scales by a cancelling sum: it differs
+  by 1.2e-10 at 8 kHz, 2.8e-6 at 16 kHz, 6e-4 at 22.05 kHz and by orders of magnitude above that.
+- MATLAB also computes `filtfilt`'s initial state
   with a sparse solver we do not replicate; output then differs (relative to the output peak):
 
 | design (file) | 8 kHz | 16 kHz | 44.1 kHz | 96 kHz |

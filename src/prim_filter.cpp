@@ -2,9 +2,7 @@
 #include <algorithm>
 #include <vector>
 
-// MATLAB's filter() evaluates the recursion without fused multiply-add. Contracting it changes
-// results by up to 1e-2 for the high-order direct-form filters COVAREP designs.
-#pragma STDC FP_CONTRACT OFF
+// MATLAB's filter() evaluates the recursion without fused multiply-add; see Makevars.
 
 namespace cvp {
 namespace {
@@ -34,6 +32,7 @@ void df2t(const Coef& c, const double* x, double* y, arma::uword len, arma::vec 
 }
 
 arma::mat filter(const arma::vec& b, const arma::vec& a, const arma::mat& x) {
+  if (is_row(x)) return filter(b, a, arma::mat(x.t())).t();
   const Coef c = normalise(b, a, "filter");
   arma::mat y(x.n_rows, x.n_cols);
   const arma::vec z(c.b.n_elem - 1, arma::fill::zeros);
@@ -42,6 +41,7 @@ arma::mat filter(const arma::vec& b, const arma::vec& a, const arma::mat& x) {
 }
 
 arma::mat filtfilt(const arma::vec& b, const arma::vec& a, const arma::mat& x) {
+  if (is_row(x)) return filtfilt(b, a, arma::mat(x.t())).t();
   const Coef c = normalise(b, a, "filtfilt");
   const arma::uword nfilt = c.b.n_elem, order = nfilt - 1;
   const arma::uword nfact = std::max<arma::uword>(1, 3 * order);
@@ -80,6 +80,7 @@ arma::mat filtfilt(const arma::vec& b, const arma::vec& a, const arma::mat& x) {
 
 // Zero-padded ends, NaN in the window gives NaN
 arma::mat medfilt1(const arma::mat& x, int n) {
+  if (is_row(x)) return medfilt1(arma::mat(x.t()), n).t();
   if (n < 1) throw std::invalid_argument("medfilt1: window must be positive");
   arma::mat y(x.n_rows, x.n_cols);
   std::vector<double> w(n);

@@ -22,6 +22,7 @@ Lpc levinson(const arma::vec& r, int p) {
 
 // Autocorrelation method with the biased estimate computed through the FFT, as MATLAB does
 Lpc lpc(const arma::mat& x, int p) {
+  if (is_row(x)) return lpc(arma::mat(x.t()), p);
   const arma::uword n = x.n_rows;
   if (p < 0 || !n || arma::uword(p) > n)
     throw std::invalid_argument("lpc: order must not exceed the signal length");

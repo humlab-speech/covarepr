@@ -1,9 +1,14 @@
 // Primitives reproducing MATLAB behaviour. Indices are 0-based here.
 #pragma once
 #include "cvp_arma.h"
+#include <cstdint>
 #include <functional>
 
 namespace cvp {
+
+// Functions taking a matrix work down the columns, except that a 1-by-N input is processed along
+// its row (MATLAB's first non-singleton dimension)
+inline bool is_row(const arma::mat& x) { return x.n_rows == 1 && x.n_cols > 1; }
 
 // prim_net: one tansig hidden layer into one logsig output
 struct Net { arma::mat IW, LW; arma::vec b1; double b2; };
@@ -80,7 +85,7 @@ Ord buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);
 // prim_resample
 arma::vec kaiser(int n, double beta);
 arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& W);
-arma::vec resample_filter(long p, long q);
-arma::vec resample(const arma::vec& x, long p, long q);      // MATLAB defaults n = 10, beta = 5
+arma::vec resample_filter(std::int64_t p, std::int64_t q);
+arma::vec resample(const arma::vec& x, std::int64_t p, std::int64_t q);      // MATLAB defaults n = 10, beta = 5
 
 }

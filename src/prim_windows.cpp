@@ -72,10 +72,14 @@ arma::mat dct_basis(arma::uword n) {
 }
 }
 
-arma::mat dct(const arma::mat& x) { return dct_basis(x.n_rows) * x; }
+arma::mat dct(const arma::mat& x) {
+  if (is_row(x)) return dct(arma::mat(x.t())).t();
+  return dct_basis(x.n_rows) * x;
+}
 
 arma::mat idct(const arma::mat& y, int n) {
   if (n < 1) throw std::invalid_argument("idct: n must be positive");
+  if (is_row(y)) return idct(arma::mat(y.t()), n).t();
   arma::mat p(n, y.n_cols, arma::fill::zeros);
   const arma::uword keep = std::min<arma::uword>(n, y.n_rows);
   if (keep) p.rows(0, keep - 1) = y.rows(0, keep - 1);
