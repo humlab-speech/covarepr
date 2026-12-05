@@ -110,3 +110,21 @@ Rcpp::List cvp_v_findpeaks(const arma::vec& x, bool quadratic = false, bool vall
   const cvp::Peaks r = cvp::v_findpeaks(x, quadratic, valleys, w);
   return Rcpp::List::create(Rcpp::Named("k") = arma::vec(r.k + 1.0), Rcpp::Named("v") = r.v);
 }
+
+// [[Rcpp::export]]
+arma::cx_vec cvp_roots(const arma::vec& c) { return cvp::roots(c); }
+// Fixed objectives matching tools/matlab/fx_opt.m
+// [[Rcpp::export]]
+Rcpp::List cvp_fminbnd_test(const std::string& name, double lo, double hi, double tolx, int maxiter) {
+  std::function<double(double)> f;
+  if (name == "quad") f = [](double x) { return (x - 1.3) * (x - 1.3); };
+  else if (name == "cos") f = [](double x) { return std::cos(x); };
+  else if (name == "abs") f = [](double x) { return std::abs(x - 0.2); };
+  else if (name == "edge") f = [](double x) { return x; };
+  else throw std::invalid_argument("fminbnd: unknown test objective");
+  const cvp::Min r = cvp::fminbnd(f, lo, hi, tolx, maxiter);
+  return Rcpp::List::create(Rcpp::Named("x") = r.x, Rcpp::Named("fval") = r.fval,
+                            Rcpp::Named("exitflag") = r.exitflag);
+}
+// [[Rcpp::export]]
+arma::mat cvp_kmeans_start(const arma::mat& X, const arma::mat& start) { return cvp::kmeans_start(X, start); }

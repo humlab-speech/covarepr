@@ -1,6 +1,7 @@
 // Primitives reproducing MATLAB behaviour. Indices are 0-based here.
 #pragma once
 #include "cvp_arma.h"
+#include <functional>
 
 namespace cvp {
 
@@ -60,5 +61,12 @@ arma::vec interp1q(const arma::vec& x, const arma::vec& y, const arma::vec& xi);
 arma::uvec findpeaks(const arma::vec& x);                   // 0-based
 struct Peaks { arma::vec k, v; };                           // k 0-based, fractional if quadratic
 Peaks v_findpeaks(const arma::vec& x, bool quadratic, bool valleys, double w);  // w < 0: no spacing
+
+// prim_opt
+arma::cx_vec roots(const arma::vec& c);
+struct Min { double x, fval; int exitflag; };
+Min fminbnd(const std::function<double(double)>& f, double lo, double hi, double tolx,
+            int maxiter, int maxfun = 500);
+arma::mat kmeans_start(const arma::mat& X, const arma::mat& start);  // returns centroids
 
 }

@@ -423,6 +423,44 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_roots
+arma::cx_vec cvp_roots(const arma::vec& c);
+RcppExport SEXP _covarepr_cvp_roots(SEXP cSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type c(cSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_roots(c));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_fminbnd_test
+Rcpp::List cvp_fminbnd_test(const std::string& name, double lo, double hi, double tolx, int maxiter);
+RcppExport SEXP _covarepr_cvp_fminbnd_test(SEXP nameSEXP, SEXP loSEXP, SEXP hiSEXP, SEXP tolxSEXP, SEXP maxiterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::string& >::type name(nameSEXP);
+    Rcpp::traits::input_parameter< double >::type lo(loSEXP);
+    Rcpp::traits::input_parameter< double >::type hi(hiSEXP);
+    Rcpp::traits::input_parameter< double >::type tolx(tolxSEXP);
+    Rcpp::traits::input_parameter< int >::type maxiter(maxiterSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fminbnd_test(name, lo, hi, tolx, maxiter));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_kmeans_start
+arma::mat cvp_kmeans_start(const arma::mat& X, const arma::mat& start);
+RcppExport SEXP _covarepr_cvp_kmeans_start(SEXP XSEXP, SEXP startSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type start(startSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_kmeans_start(X, start));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -459,6 +497,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_interp1q", (DL_FUNC) &_covarepr_cvp_interp1q, 3},
     {"_covarepr_cvp_findpeaks", (DL_FUNC) &_covarepr_cvp_findpeaks, 1},
     {"_covarepr_cvp_v_findpeaks", (DL_FUNC) &_covarepr_cvp_v_findpeaks, 4},
+    {"_covarepr_cvp_roots", (DL_FUNC) &_covarepr_cvp_roots, 1},
+    {"_covarepr_cvp_fminbnd_test", (DL_FUNC) &_covarepr_cvp_fminbnd_test, 5},
+    {"_covarepr_cvp_kmeans_start", (DL_FUNC) &_covarepr_cvp_kmeans_start, 2},
     {NULL, NULL, 0}
 };
 

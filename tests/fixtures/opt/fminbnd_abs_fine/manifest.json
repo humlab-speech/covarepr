@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"fminbnd"},"name":{"type":"char","value":"abs"},"lo":{"type":"real","size":[1,1]},"hi":{"type":"real","size":[1,1]},"tolx":{"type":"real","size":[1,1]},"maxiter":{"type":"real","size":[1,1]},"x":{"type":"real","size":[1,1]},"fval":{"type":"real","size":[1,1]},"flag":{"type":"real","size":[1,1]}}}

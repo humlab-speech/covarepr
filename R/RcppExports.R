@@ -137,3 +137,15 @@ cvp_v_findpeaks <- function(x, quadratic = FALSE, valleys = FALSE, w = -1) {
     .Call(`_covarepr_cvp_v_findpeaks`, x, quadratic, valleys, w)
 }
 
+cvp_roots <- function(c) {
+    .Call(`_covarepr_cvp_roots`, c)
+}
+
+cvp_fminbnd_test <- function(name, lo, hi, tolx, maxiter) {
+    .Call(`_covarepr_cvp_fminbnd_test`, name, lo, hi, tolx, maxiter)
+}
+
+cvp_kmeans_start <- function(X, start) {
+    .Call(`_covarepr_cvp_kmeans_start`, X, start)
+}
+
