@@ -10,5 +10,5 @@ for order = [12 24 36 46]
     [A, e] = lpc(F, order);
     [A2, e2] = levinson(R, order);
     fx_save('lpc_frames', sprintf('order%d', order), struct('F', F, 'p', order, 'r', R, 'a', A, 'e', e(:), ...
-        'a_from_r', A2, 'e_from_r', e2(:)));
+        'a_from_r', A2, 'e_from_r', e2(:)), fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures-local'));   % 4 MB, investigation only
 end

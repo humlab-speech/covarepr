@@ -6,7 +6,7 @@ alg_roots <- function() {
 alg_input <- function(root, id) {
   d <- covarepr:::.read_case(file.path(root, "inputs", id))
   a <- fx_load("audio", d$source)
-  list(x = a$x[seq_len(d$len)], fs = a$fs)
+  list(x = a$x[d$start + seq_len(d$len)], fs = a$fs)
 }
 # fun(x, fs, expected); expected$fn == "error" means MATLAB raised an error and so must we
 for_cases <- function(group, fun) {

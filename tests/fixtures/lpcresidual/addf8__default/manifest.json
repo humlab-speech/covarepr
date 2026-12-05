@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"L":{"type":"real","size":[1,1]},"shift":{"type":"real","size":[1,1]},"order":{"type":"real","size":[1,1]},"res":{"type":"real","size":[23808,1]},"LPCcoeff":{"type":"real","size":[11,595]},"fn":{"type":"char","value":"ok"},"id":{"type":"char","value":"addf8"}}}
