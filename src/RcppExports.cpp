@@ -26,9 +26,119 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_median
+double cvp_median(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_median(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_median(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_std
+double cvp_std(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_std(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_std(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_skewness
+double cvp_skewness(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_skewness(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_skewness(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_unwrap
+arma::vec cvp_unwrap(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_unwrap(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_unwrap(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_wrap
+arma::vec cvp_wrap(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_wrap(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_wrap(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_polyfit
+arma::vec cvp_polyfit(const arma::vec& x, const arma::vec& y, int n);
+RcppExport SEXP _covarepr_cvp_polyfit(SEXP xSEXP, SEXP ySEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_polyfit(x, y, n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_mag2db
+arma::vec cvp_mag2db(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_mag2db(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_mag2db(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_frq2mel
+arma::vec cvp_frq2mel(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_frq2mel(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_frq2mel(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_zerocros_b
+arma::vec cvp_zerocros_b(const arma::vec& x);
+RcppExport SEXP _covarepr_cvp_zerocros_b(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_zerocros_b(x));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
+    {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
+    {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},
+    {"_covarepr_cvp_skewness", (DL_FUNC) &_covarepr_cvp_skewness, 1},
+    {"_covarepr_cvp_unwrap", (DL_FUNC) &_covarepr_cvp_unwrap, 1},
+    {"_covarepr_cvp_wrap", (DL_FUNC) &_covarepr_cvp_wrap, 1},
+    {"_covarepr_cvp_polyfit", (DL_FUNC) &_covarepr_cvp_polyfit, 3},
+    {"_covarepr_cvp_mag2db", (DL_FUNC) &_covarepr_cvp_mag2db, 1},
+    {"_covarepr_cvp_frq2mel", (DL_FUNC) &_covarepr_cvp_frq2mel, 1},
+    {"_covarepr_cvp_zerocros_b", (DL_FUNC) &_covarepr_cvp_zerocros_b, 1},
     {NULL, NULL, 0}
 };
 

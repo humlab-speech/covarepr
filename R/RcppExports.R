@@ -5,3 +5,39 @@ cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }
 
+cvp_median <- function(x) {
+    .Call(`_covarepr_cvp_median`, x)
+}
+
+cvp_std <- function(x) {
+    .Call(`_covarepr_cvp_std`, x)
+}
+
+cvp_skewness <- function(x) {
+    .Call(`_covarepr_cvp_skewness`, x)
+}
+
+cvp_unwrap <- function(x) {
+    .Call(`_covarepr_cvp_unwrap`, x)
+}
+
+cvp_wrap <- function(x) {
+    .Call(`_covarepr_cvp_wrap`, x)
+}
+
+cvp_polyfit <- function(x, y, n) {
+    .Call(`_covarepr_cvp_polyfit`, x, y, n)
+}
+
+cvp_mag2db <- function(x) {
+    .Call(`_covarepr_cvp_mag2db`, x)
+}
+
+cvp_frq2mel <- function(x) {
+    .Call(`_covarepr_cvp_frq2mel`, x)
+}
+
+cvp_zerocros_b <- function(x) {
+    .Call(`_covarepr_cvp_zerocros_b`, x)
+}
+
