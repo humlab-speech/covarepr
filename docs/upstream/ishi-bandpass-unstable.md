@@ -27,20 +27,18 @@ features (inputs to the creak classifier) are not meaningful at these rates.
 MATLAB R2025b, Signal Processing Toolbox, macOS arm64. The test signal is samples 8001:12000 of
 `howtos/arctic_a0007.wav` (peak 0.29), filtered with the design for each `fs`.
 
-| fs (Hz) | largest `abs(roots(a))`* | `max(abs(filtfilt(b,a,x)))` | same design as second-order sections* |
+| fs (Hz) | largest `abs(roots(a))` | `max(abs(filtfilt(b,a,x)))` | `max(abs(filtfilt(sos,g,x)))` (see fix) |
 |---|---|---|---|
 | 8000 | 0.9853 | 0.245 | 0.245 |
 | 11025 | 0.9894 | 0.266 | 0.266 |
-| 16000 | 0.9928 | 0.267 | 0.267 |
-| 22050 | 1.025 | 3.0e52 | 0.245 |
-| 32000 | 1.026 | 1.2e63 | 0.224 |
-| 44100 | 1.066 | 1.8e220 | 0.221 |
-| 48000 | 1.080 | 1.7e178 | 0.221 |
-| 96000 | 1.091 | 1.1e289 | 0.089 |
+| 16000 | 0.9940 | 0.267 | 0.267 |
+| 22050 | 1.0158 | 3.0e52 | 0.272 |
+| 32000 | 1.0488 | 1.2e63 | 0.443 |
+| 44100 | 1.0762 | 1.8e220 | 0.229 |
+| 48000 | 1.0783 | 1.7e178 | 0.222 |
+| 96000 | 1.1189 | 1.1e289 | 0.991 (edge transient at sample 21; 0.188 over samples 1001:3000) |
 
-\* The filtered maxima in the third column are MATLAB output. Root radii (from MATLAB's `a`) and
-the last column were computed outside MATLAB with a re-implementation; the last column applies the
-sections forward and backward without `filtfilt`'s edge extension.
+MATLAB also warns "Matrix is close to singular or badly scaled" from `filtfilt` for some of these.
 
 ## To reproduce
 
@@ -66,17 +64,20 @@ Design in zero-pole-gain form and filter with second-order sections:
 x_filt = filtfilt(sos,g,x);
 ```
 
-This changes results slightly at 8-16 kHz as well (rounding differs from the `b, a` form), and the
+With this change the filter is stable at all the rates above (largest pole radius 0.9988). It also
+changes results where the current filter is stable: over samples 1001:3000 the two forms differ by
+at most 1.9e-7 at 8 kHz, 3.1e-5 at 11025 Hz and 2.9e-3 (about 1 % of the peak) at 16 kHz, and by up
+to 0.022 including the edges, where `filtfilt` also treats the two forms differently. The
 bundled creak network was applied with the existing code, so detection output should be compared
 before and after. Resampling the input to 16 kHz inside `detect_creaky_voice` would be an
-alternative. I have not run either change in MATLAB.
+alternative; I have not tried it.
 
 ## Related
 
 Other high-order `b, a` designs in the repository have cut-offs close to DC and are ill-conditioned
 at high rates. In particular the 480/500 Hz elliptic high-pass in `polarity_reskew.m` is also
-unstable at 96 kHz (largest `abs(roots(a))` 1.004; `filtfilt` output peak 3.6e4 for the same
+unstable at 96 kHz (largest `abs(roots(a))` 1.0034; `filtfilt` output peak 3.6e4 for the same
 0.29-peak test signal).
 The optional high-pass in `hmpd_analysis_harmonic.m` (`opt.highpass`, empty by default) has the
-same problem for low cut-offs: at 20 Hz the largest root exceeds 1 from 32 kHz (1.0025 at 96 kHz,
-output peak 8.4e5).
+same problem for low cut-offs: at 20 Hz the largest root exceeds 1 at 44.1 kHz (1.0014), 48 kHz
+(1.0003) and 96 kHz (1.0042, output peak 8.4e5).

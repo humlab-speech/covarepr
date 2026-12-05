@@ -21,11 +21,15 @@ Coef normalise(const arma::vec& b, const arma::vec& a, const char* fn) {
 // Direct form II transposed; z holds the initial state
 void df2t(const Coef& c, const double* x, double* y, arma::uword len, arma::vec z) {
   const arma::uword order = c.b.n_elem - 1;
+  // raw pointers: element access through operator() is bounds-checked and keeps the state loop scalar
+  const double* b = c.b.memptr();
+  const double* a = c.a.memptr();
+  double* s = z.memptr();
   for (arma::uword i = 0; i < len; ++i) {
     const double in = x[i];
-    const double out = c.b(0) * in + (order ? z(0) : 0.0);
-    for (arma::uword k = 1; k < order; ++k) z(k - 1) = c.b(k) * in + z(k) - c.a(k) * out;
-    if (order) z(order - 1) = c.b(order) * in - c.a(order) * out;
+    const double out = b[0] * in + (order ? s[0] : 0.0);
+    for (arma::uword k = 1; k < order; ++k) s[k - 1] = b[k] * in + s[k] - a[k] * out;
+    if (order) s[order - 1] = b[order] * in - a[order] * out;
     y[i] = out;
   }
 }

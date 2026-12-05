@@ -185,8 +185,9 @@ After approval: break phase 0 and phase 1 into a task-level implementation plan;
   `syn_dc` 7e-5 (ill-conditioned: 1-ulp input noise moves it by a similar amount).
 - Causes: MATLAB's FFT in `lpc`, its cosine and its FIR kernel cannot be reproduced bit for bit.
   `levinson` and the tabulated IIR filtering are bit-exact.
-- Speed (`tools/matlab/reports/phase2.csv`): slower than multithreaded MATLAB, 0.4 to 0.9 of its
-  speed on pitch, GCI and IAIF. Not yet profiled.
+- Speed (`tools/matlab/reports/phase2.csv`): 1.0 to 2.3 times multithreaded MATLAB on pitch, GCI
+  and IAIF, after dropping Armadillo's OpenMP, reusing `iaif_ola`'s high-pass and using raw
+  pointers in the filter loop. All outputs bit-identical to the slower build.
 - **Open decision:** bounds for LPC-derived continuous values and for the mean-based signal.
 - `R CMD check`: 1 error (the intentionally failing parity tests), 3 warnings (undocumented
   exports, including the `cvp_*_raw` internals; `-ffp-contract=off` flagged non-portable; fixture

@@ -11,9 +11,11 @@ IaifTrack iaif_ola(const arma::vec& x, double fs, int winLen, int winShift, int 
   arma::vec g(length, arma::fill::zeros), gd(length, arma::fill::zeros), weight(length, arma::fill::zeros);
   const arma::vec window = hanning(winLen);
   std::vector<arma::vec> a, ag;
+  arma::vec highpass;  // depends on fs only: designed by the first frame, reused by the rest
   for (long start = 0; start + winLen <= length; start += winShift - 1) {  // sic: winShift - 1
     const long stop = start + winLen - 1;
-    const Iaif r = iaif(arma::vec(x.subvec(start, stop)), fs, p_vt, p_gl, d, hpfilt);
+    const Iaif r = iaif(arma::vec(x.subvec(start, stop)), fs, p_vt, p_gl, d, hpfilt, highpass);
+    highpass = r.hpfilter;
     if (r.g.is_empty()) throw std::invalid_argument("iaif_ola: frames shorter than the vocal tract order");
     a.push_back(r.a.t());
     ag.push_back(r.ag.t());
