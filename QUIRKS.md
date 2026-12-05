@@ -19,9 +19,10 @@ COVAREP designs `ellip`/`butter` filters in `b, a` form with cut-offs near z = 1
   with a sparse solver we do not replicate; output then differs (relative to the output peak):
 
 **Parity approach:** `ellip`/`butter` return MATLAB's own coefficients for the designs in
-`src/iir_tables.h` (the rates 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz). `filtfilt` is then
-bit-exact for 37 of the 71 designs; the other 34 need MATLAB's initial states, which
-`tools/matlab/fx_iir.m` now records. After running it: `Rscript tools/gen_iir_tables.R`.
+`src/iir_tables.h` (the rates 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz), and `filtfilt` uses
+MATLAB's recorded initial states for them. Output is bit-exact with MATLAB R2025b (arm64 macOS)
+for all 71 designs on two signals. Regenerate: `tools/matlab/run.sh fx_iir`, then
+`Rscript tools/gen_iir_tables.R`.
 Other rates and cut-offs are computed (`tabulated = FALSE` behaviour), with the errors below.
 
 Computed (not tabulated) designs, error relative to the output peak:

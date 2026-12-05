@@ -1,7 +1,6 @@
-# COVAREP designs high-order direct-form filters whose cut-offs crowd z = 1. Their coefficients
-# match MATLAB, but the filtered output is then limited by conditioning (see QUIRKS.md).
-# The lists below are the measured exceptions. They are skipped, not loosened, until the
-# package owner decides between a looser bound and tabulated coefficients.
+# COVAREP designs high-order direct-form filters whose cut-offs crowd z = 1, so filtered output is
+# limited by conditioning (QUIRKS.md). Parity comes from MATLAB's tabulated coefficients and initial
+# states; our own designs (tabulated = FALSE) are held to the measured bounds below.
 # Measured on R2025b / arm64. Only these designs reproduce MATLAB's output within the default bound.
 y_within_default <- c("ccep_11025", "ccep_16000", "mbs_8000", "mbs_11025")
 # Numerators that differ: MATLAB scales ill-conditioned band-pass designs by a cancelling sum
@@ -46,9 +45,7 @@ test_that("designs with a recorded MATLAB initial state are bit-exact on two sig
     expect_identical(cvp_filtfilt(d$b, d$a, f$x), f$y, info = case)
     expect_identical(cvp_filtfilt(d$b, d$a, f$x2), f$y2, info = case)
   }
-  pending <- setdiff(fx_cases("iir"), c(recorded, bit_exact))
-  if (length(pending))
-    skip(paste(length(pending), "designs await MATLAB initial states (tools/matlab/fx_iir.m):", toString(pending)))
+  expect_setequal(recorded, fx_cases("iir"))
 })
 test_that("designs outside the table are computed", {
   expect_identical(cvp_butter(4, 0.1), cvp_butter(4, 0.1, FALSE, FALSE))
@@ -102,15 +99,6 @@ test_that("output of the designed filters matches MATLAB", {
     d <- design_of(f)
     expect_parity(cvp_filtfilt(d$b, d$a, f$x), f$y)
   }
-})
-test_that("ill-conditioned designs await the owner's decision", {
-  report <- vapply(setdiff(fx_cases("iir"), y_within_default), function(case) {
-    f <- fx_load("iir", case)
-    d <- design_of(f)
-    y <- cvp_filtfilt(d$b, d$a, f$x)
-    sprintf("%s %.0e", case, max(abs(y - f$y)) / max(abs(f$y)))
-  }, character(1))
-  skip(paste("relative output error:", toString(report)))
 })
 test_that("cut-offs outside (0, 1) are errors", {
   expect_error(cvp_butter(4, 1, FALSE), "butter: ")
