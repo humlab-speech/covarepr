@@ -160,3 +160,16 @@ Any exception is recorded in the test with the reason.
 File-level C++ design, fixture manifest details, optimisation techniques.
 
 After approval: break phase 0 and phase 1 into a task-level implementation plan; plan later phases as each predecessor lands.
+
+## Results of phases 0 and 1
+
+- Package `rpkg/` (`covarepr`): MATLAB fixture harness, canonical audio, networks, primitive layer.
+- Baseline timings: `rpkg/tools/matlab/reports/baseline.csv`.
+- Looser than default, with reason in the test: LPC coefficients at order 20 and above; roots.
+- **Open decision:** high-order direct-form IIR designs match in coefficients but not in filtered
+  output (table in `rpkg/QUIRKS.md`). Options: accept a per-design bound; tabulate MATLAB's
+  `b`, `a` and initial states for supported rates (the recursion is already bit-exact); or both.
+  Phase 2 uses two of these designs (`gci_sedreams`, `polarity_reskew`).
+- Added beyond the plan: `buttord`, band-pass `butter`, the lowess path `smooth` takes on NaN data.
+- 18 source files state no licence (`rpkg/LICENSES.md`).
+- `R CMD check`: 0 errors, 2 warnings (fixture `.bin` files flagged as executables; no Rd files).
