@@ -181,3 +181,7 @@ cvp_resample <- function(x, p, q) {
     .Call(`_covarepr_cvp_resample`, x, p, q)
 }
 
+cvp_linspace <- function(a, b, n) {
+    .Call(`_covarepr_cvp_linspace`, a, b, n)
+}
+

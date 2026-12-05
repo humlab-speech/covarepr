@@ -570,6 +570,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_linspace
+arma::vec cvp_linspace(double a, double b, int n);
+RcppExport SEXP _covarepr_cvp_linspace(SEXP aSEXP, SEXP bSEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type a(aSEXP);
+    Rcpp::traits::input_parameter< double >::type b(bSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_linspace(a, b, n));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
@@ -617,6 +630,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_firls", (DL_FUNC) &_covarepr_cvp_firls, 4},
     {"_covarepr_cvp_resample_filter", (DL_FUNC) &_covarepr_cvp_resample_filter, 2},
     {"_covarepr_cvp_resample", (DL_FUNC) &_covarepr_cvp_resample, 3},
+    {"_covarepr_cvp_linspace", (DL_FUNC) &_covarepr_cvp_linspace, 3},
     {NULL, NULL, 0}
 };
 

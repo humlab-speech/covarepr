@@ -90,4 +90,7 @@ arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& 
 arma::vec resample_filter(std::int64_t p, std::int64_t q);
 arma::vec resample(const arma::vec& x, std::int64_t p, std::int64_t q);      // MATLAB defaults n = 10, beta = 5
 
+// prim_linspace
+arma::vec linspace(double a, double b, int n);
+
 }

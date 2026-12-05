@@ -157,3 +157,6 @@ arma::vec cvp_firls(int N, const arma::vec& F, const arma::vec& A, const arma::v
 arma::vec cvp_resample_filter(double p, double q) { return cvp::resample_filter(std::int64_t(p), std::int64_t(q)); }
 // [[Rcpp::export]]
 arma::vec cvp_resample(const arma::vec& x, double p, double q) { return cvp::resample(x, std::int64_t(p), std::int64_t(q)); }
+
+// [[Rcpp::export]]
+arma::vec cvp_linspace(double a, double b, int n) { return cvp::linspace(a, b, n); }
