@@ -1,11 +1,13 @@
 // IIR design: analog prototype in zero/pole/gain form, frequency transform, bilinear transform.
 // The elliptic prototype follows Orfanidis, "Lecture Notes on Elliptic Filter Design".
 #include "prim.h"
+#include <algorithm>
 #include <complex>
 #include <vector>
 
 namespace cvp {
 namespace {
+#include "iir_tables.h"
 using cd = std::complex<double>;
 const double pi = arma::datum::pi;
 
@@ -188,10 +190,34 @@ double selectivity(const arma::vec& Wp, const arma::vec& Ws, arma::vec& P, const
 }
 }
 
-Ba butter(int n, const arma::vec& Wn, bool high) {
+namespace {
+const IirEntry* find_design(bool elliptic, int n, double Rp, double Rs, const arma::vec& Wn, bool high) {
+  for (const IirEntry& e : iir_table) {
+    if (e.elliptic != elliptic || e.n != n || e.high != high || e.nw != int(Wn.n_elem)) continue;
+    if (elliptic && (e.Rp != Rp || e.Rs != Rs)) continue;
+    bool same = true;
+    for (int i = 0; i < e.nw; ++i) same = same && std::abs(Wn(i) - e.Wn[i]) <= 1e-12 * e.Wn[i];
+    if (same) return &e;
+  }
+  return nullptr;
+}
+Ba entry_ba(const IirEntry& e) { return Ba{arma::vec(e.b, e.nc), arma::vec(e.a, e.nc)}; }
+}
+
+arma::vec tabulated_zi(const arma::vec& b, const arma::vec& a) {
+  for (const IirEntry& e : iir_table)
+    if (e.zi && int(b.n_elem) == e.nc && int(a.n_elem) == e.nc &&
+        std::equal(b.begin(), b.end(), e.b) && std::equal(a.begin(), a.end(), e.a))
+      return arma::vec(e.zi, e.nc - 1);
+  return arma::vec();
+}
+
+Ba butter(int n, const arma::vec& Wn, bool high, bool tabulated) {
   if (n < 1) throw std::invalid_argument("butter: order must be positive");
   if (high && Wn.n_elem != 1) throw std::invalid_argument("butter: band-stop is not supported");
   const arma::vec u = prewarp(Wn, "butter");
+  if (tabulated)
+    if (const IirEntry* e = find_design(false, n, 0, 0, Wn, high)) return entry_ba(*e);
   const Zpk d = bilinear(transform(butter_prototype(n), u, high));
   Ba out{poly(d.z), poly(d.p)};
   // MATLAB scales b for unit gain at DC, Nyquist or the band centre
@@ -206,9 +232,11 @@ Ba butter(int n, const arma::vec& Wn, bool high) {
   return out;
 }
 
-Ba ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high) {
+Ba ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high, bool tabulated) {
   if (n < 1 || Rp <= 0 || Rs <= Rp) throw std::invalid_argument("ellip: need n >= 1 and 0 < Rp < Rs");
   if (high && Wn.n_elem != 1) throw std::invalid_argument("ellip: band-stop is not supported");
+  if (tabulated)
+    if (const IirEntry* e = find_design(true, n, Rp, Rs, Wn, high)) return entry_ba(*e);
   return design(ellip_prototype(n, Rp, Rs), Wn, high, "ellip");
 }
 

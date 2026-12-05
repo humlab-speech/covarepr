@@ -76,8 +76,10 @@ arma::mat kmeans_start(const arma::mat& X, const arma::mat& start);  // returns 
 
 // prim_iir: Wn has one element (low/high pass) or two (band pass)
 struct Ba { arma::vec b, a; };
-Ba butter(int n, const arma::vec& Wn, bool high);
-Ba ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high);
+// With tabulated = true, designs listed in iir_tables.h return MATLAB's coefficients exactly
+Ba butter(int n, const arma::vec& Wn, bool high, bool tabulated = true);
+Ba ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high, bool tabulated = true);
+arma::vec tabulated_zi(const arma::vec& b, const arma::vec& a);  // empty if not recorded
 struct Ord { int n; arma::vec Wn; };
 Ord ellipord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);  // high pass if Wp > Ws
 Ord buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);

@@ -132,10 +132,13 @@ arma::mat cvp_kmeans_start(const arma::mat& X, const arma::mat& start) { return 
 static Rcpp::List ba_list(const cvp::Ba& r) { return Rcpp::List::create(Rcpp::Named("b") = r.b, Rcpp::Named("a") = r.a); }
 static Rcpp::List ord_list(const cvp::Ord& r) { return Rcpp::List::create(Rcpp::Named("n") = r.n, Rcpp::Named("Wn") = r.Wn); }
 // [[Rcpp::export]]
-Rcpp::List cvp_butter(int n, const arma::vec& Wn, bool high = false) { return ba_list(cvp::butter(n, Wn, high)); }
+Rcpp::List cvp_butter(int n, const arma::vec& Wn, bool high = false, bool tabulated = true) {
+  return ba_list(cvp::butter(n, Wn, high, tabulated));
+}
 // [[Rcpp::export]]
-Rcpp::List cvp_ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high = false) {
-  return ba_list(cvp::ellip(n, Rp, Rs, Wn, high));
+Rcpp::List cvp_ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high = false,
+                     bool tabulated = true) {
+  return ba_list(cvp::ellip(n, Rp, Rs, Wn, high, tabulated));
 }
 // [[Rcpp::export]]
 Rcpp::List cvp_ellipord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs) {

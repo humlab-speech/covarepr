@@ -48,8 +48,9 @@ arma::mat filtfilt(const arma::vec& b, const arma::vec& a, const arma::mat& x) {
   if (x.n_rows <= nfact)
     throw std::invalid_argument("filtfilt: data length must exceed " + std::to_string(nfact));
 
-  arma::vec zi(order, arma::fill::zeros);
-  if (order) {
+  // MATLAB's own initial state for tabulated designs: its sparse solve is not reproducible otherwise
+  arma::vec zi = tabulated_zi(b, a);
+  if (zi.is_empty() && order) {
     arma::mat M(order, order, arma::fill::eye);
     M.col(0) += c.a.tail(order);
     for (arma::uword k = 0; k + 1 < order; ++k) M(k, k + 1) -= 1.0;

@@ -14,9 +14,45 @@ bit_exact <- c(paste0("mbs_", c(8000, 11025, 16000, 22050, 32000, 44100, 48000, 
                paste0("hmpd100_", c(8000, 16000, 32000, 44100, 96000)),
                paste0("hmpd300_", c(8000, 16000, 48000, 96000)))
 
-design_of <- function(f) {
-  if (f$kind == "ellip") cvp_ellip(f$n, f$Rp, f$Rs, f$Wn, f$high == 1) else cvp_butter(f$n, f$Wn, f$high == 1)
+# tabulated = FALSE gives our own design; TRUE returns MATLAB's coefficients for tabulated designs
+design_of <- function(f, tabulated = FALSE) {
+  if (f$kind == "ellip") cvp_ellip(f$n, f$Rp, f$Rs, f$Wn, f$high == 1, tabulated)
+  else cvp_butter(f$n, f$Wn, f$high == 1, tabulated)
 }
+
+test_that("tabulated designs return MATLAB's coefficients bit for bit", {
+  for (case in fx_cases("iir")) {
+    f <- fx_load("iir", case)
+    d <- design_of(f, tabulated = TRUE)
+    expect_identical(d$b, as.vector(f$b), info = case)
+    expect_identical(d$a, as.vector(f$a), info = case)
+  }
+})
+test_that("filtering with a tabulated design is bit-exact where MATLAB's initial state is reproduced", {
+  for (case in bit_exact) {
+    f <- fx_load("iir", case)
+    d <- design_of(f, tabulated = TRUE)
+    expect_identical(cvp_filtfilt(d$b, d$a, f$x), f$y, info = case)
+  }
+  e <- fx_load("filter", "exact_illconditioned")  # polarity high-pass at 44.1 kHz
+  d <- cvp_ellip(9, 3, 60, cvp_ellipord(480 / 22050, 500 / 22050, 3, 60)$Wn, TRUE)
+  expect_identical(cvp_filter(d$b, d$a, e$x), e$y)
+})
+test_that("designs with a recorded MATLAB initial state are bit-exact on two signals", {
+  recorded <- Filter(function(case) !is.null(fx_load("iir", case)$zi), fx_cases("iir"))
+  for (case in recorded) {
+    f <- fx_load("iir", case)
+    d <- design_of(f, tabulated = TRUE)
+    expect_identical(cvp_filtfilt(d$b, d$a, f$x), f$y, info = case)
+    expect_identical(cvp_filtfilt(d$b, d$a, f$x2), f$y2, info = case)
+  }
+  pending <- setdiff(fx_cases("iir"), c(recorded, bit_exact))
+  if (length(pending))
+    skip(paste(length(pending), "designs await MATLAB initial states (tools/matlab/fx_iir.m):", toString(pending)))
+})
+test_that("designs outside the table are computed", {
+  expect_identical(cvp_butter(4, 0.1), cvp_butter(4, 0.1, FALSE, FALSE))
+})
 
 test_that("orders, cut-offs and denominators match MATLAB", {
   for (case in fx_cases("iir")) {

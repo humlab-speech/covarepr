@@ -149,12 +149,12 @@ cvp_kmeans_start <- function(X, start) {
     .Call(`_covarepr_cvp_kmeans_start`, X, start)
 }
 
-cvp_butter <- function(n, Wn, high = FALSE) {
-    .Call(`_covarepr_cvp_butter`, n, Wn, high)
+cvp_butter <- function(n, Wn, high = FALSE, tabulated = TRUE) {
+    .Call(`_covarepr_cvp_butter`, n, Wn, high, tabulated)
 }
 
-cvp_ellip <- function(n, Rp, Rs, Wn, high = FALSE) {
-    .Call(`_covarepr_cvp_ellip`, n, Rp, Rs, Wn, high)
+cvp_ellip <- function(n, Rp, Rs, Wn, high = FALSE, tabulated = TRUE) {
+    .Call(`_covarepr_cvp_ellip`, n, Rp, Rs, Wn, high, tabulated)
 }
 
 cvp_ellipord <- function(Wp, Ws, Rp, Rs) {

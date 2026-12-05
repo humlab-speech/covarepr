@@ -462,21 +462,22 @@ BEGIN_RCPP
 END_RCPP
 }
 // cvp_butter
-Rcpp::List cvp_butter(int n, const arma::vec& Wn, bool high);
-RcppExport SEXP _covarepr_cvp_butter(SEXP nSEXP, SEXP WnSEXP, SEXP highSEXP) {
+Rcpp::List cvp_butter(int n, const arma::vec& Wn, bool high, bool tabulated);
+RcppExport SEXP _covarepr_cvp_butter(SEXP nSEXP, SEXP WnSEXP, SEXP highSEXP, SEXP tabulatedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< int >::type n(nSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type Wn(WnSEXP);
     Rcpp::traits::input_parameter< bool >::type high(highSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_butter(n, Wn, high));
+    Rcpp::traits::input_parameter< bool >::type tabulated(tabulatedSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_butter(n, Wn, high, tabulated));
     return rcpp_result_gen;
 END_RCPP
 }
 // cvp_ellip
-Rcpp::List cvp_ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high);
-RcppExport SEXP _covarepr_cvp_ellip(SEXP nSEXP, SEXP RpSEXP, SEXP RsSEXP, SEXP WnSEXP, SEXP highSEXP) {
+Rcpp::List cvp_ellip(int n, double Rp, double Rs, const arma::vec& Wn, bool high, bool tabulated);
+RcppExport SEXP _covarepr_cvp_ellip(SEXP nSEXP, SEXP RpSEXP, SEXP RsSEXP, SEXP WnSEXP, SEXP highSEXP, SEXP tabulatedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -485,7 +486,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type Rs(RsSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type Wn(WnSEXP);
     Rcpp::traits::input_parameter< bool >::type high(highSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_ellip(n, Rp, Rs, Wn, high));
+    Rcpp::traits::input_parameter< bool >::type tabulated(tabulatedSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_ellip(n, Rp, Rs, Wn, high, tabulated));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -607,8 +609,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_roots", (DL_FUNC) &_covarepr_cvp_roots, 1},
     {"_covarepr_cvp_fminbnd_test", (DL_FUNC) &_covarepr_cvp_fminbnd_test, 5},
     {"_covarepr_cvp_kmeans_start", (DL_FUNC) &_covarepr_cvp_kmeans_start, 2},
-    {"_covarepr_cvp_butter", (DL_FUNC) &_covarepr_cvp_butter, 3},
-    {"_covarepr_cvp_ellip", (DL_FUNC) &_covarepr_cvp_ellip, 5},
+    {"_covarepr_cvp_butter", (DL_FUNC) &_covarepr_cvp_butter, 4},
+    {"_covarepr_cvp_ellip", (DL_FUNC) &_covarepr_cvp_ellip, 6},
     {"_covarepr_cvp_ellipord", (DL_FUNC) &_covarepr_cvp_ellipord, 4},
     {"_covarepr_cvp_buttord", (DL_FUNC) &_covarepr_cvp_buttord, 4},
     {"_covarepr_cvp_kaiser", (DL_FUNC) &_covarepr_cvp_kaiser, 2},
