@@ -62,6 +62,8 @@ The frame shift is 10 ms although the comment says 5 ms.
   and 1 of 2667 in full `cresc` with f0 forced to 120. Both single cases also move under 1-ulp
   noise added to the input.
 - Trailing entries of `gci` that are never filled come out as `-1/fs`.
+- `gci` is not always increasing: on a 1 s synthetic vowel (120 Hz, 700 Hz resonance, 16 kHz) the last
+  closure precedes the one before it, in MATLAB R2025b and here alike. Sort before using it as a time axis.
 
 ## Continuous parity gaps in `pitch_srh` and the IAIF functions
 `SRHVal` differs by up to 1.6e-10. `iaif`, `iaif_ola` and `iaif_gci` inherit the LPC noise (up to
