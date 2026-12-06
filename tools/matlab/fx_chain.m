@@ -11,7 +11,7 @@ p_gl = 2*round(c.fs/4000); p_vt = 2*round(c.fs/2000) + 4;
 res = lpcresidual(x, 0.025*c.fs, 0.005*c.fs, c.fs/1000+2);
 s = struct('polarity', polarity, 'F0', f0(:), 'VUV', vuv(:), 'SRH', srh(:), 'F0med', F0med, ...
     'gci_raw', raw(:), 'GCI', n(:), 'p_vt', p_vt, 'p_gl', p_gl);
-if any(strcmp(c.id, {'arctic_a0007', 'addf8', 'syn_vowel'})) || strcmp(getenv('CVP_FULL'), '1')
+if any(strcmp(c.id, {'arctic_a0007', 'addf8', 'syn_vowel'})) || strcmp(getenv('CVP_FULL'), '1') || strcmp(getenv('CVP_SVD'), '1')
     s.g = g(:); s.gd = gd(:); s.res = res(:);
 end
 end

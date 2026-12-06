@@ -4,6 +4,7 @@ function c = fx_inputs()
 here = fileparts(mfilename('fullpath'));
 audio = fullfile(here, '..', '..', 'tests', 'fixtures', 'audio');
 full = strcmp(getenv('CVP_FULL'), '1');
+if strcmp(getenv('CVP_SVD'), '1'), c = svd_inputs(here); return; end
 if full
     l = dir(audio); names = setdiff({l([l.isdir]).name}, {'.', '..'});
     def = [names(:), names(:), num2cell(-ones(numel(names), 1)), num2cell(zeros(numel(names), 1))];
@@ -23,5 +24,22 @@ for i = 1:size(def, 1)
     x = x(start + (1:len)); x = x(:);
     fx_save('inputs', def{i,1}, struct('source', def{i,2}, 'start', start, 'len', len), fx_root());
     c(end+1) = struct('id', def{i,1}, 'x', x, 'fs', fs); %#ok<AGROW>
+end
+end
+
+function c = svd_inputs(here)
+% CVP_SVD=1: the excerpts of tools/eval/svd_excerpts.csv (made by tools/eval/prep_svd.R), speech channel
+% at 50 kHz and resampled to 16 kHz. The signal itself is saved in group 'inputs' (field x, source empty).
+base = fullfile(here, '..', '..', 'tests', 'fixtures-local', 'svd');
+l = dir(base); names = setdiff({l([l.isdir]).name}, {'.', '..'});
+c = struct('id', {}, 'x', {}, 'fs', {});
+for i = 1:numel(names)
+    x = fx_read(fullfile(base, names{i}, 'x.bin')); x = x(:); fs = fx_read(fullfile(base, names{i}, 'fs.bin'));
+    for r = [fs 16000]
+        y = x; if r ~= fs, y = resample(x, r, fs); end
+        id = sprintf('%s_%dk', names{i}, round(r/1000));
+        fx_save('inputs', id, struct('source', '', 'start', 0, 'len', numel(y), 'x', y, 'fs', r), fx_root());
+        c(end+1) = struct('id', id, 'x', y, 'fs', r); %#ok<AGROW>
+    end
 end
 end
