@@ -2,7 +2,8 @@
 #   Rscript tools/eval/run_eval.R      writes tools/reports/truth_svd.csv
 # run_eval(): one row per excerpt and sampling rate (50 kHz as recorded; 16 kHz as MATLAB-resampled by
 # tools/matlab/fx_inputs.m, so the speech is what the parity fixtures use).
-source("tools/eval/egg_reference.R"); source("tools/eval/metrics.R")
+here <- if (file.exists("egg_reference.R")) "." else "tools/eval"   # also sourced with chdir = TRUE
+source(file.path(here, "egg_reference.R")); source(file.path(here, "metrics.R"))
 run_eval <- function(svd = "tests/fixtures-local/svd", parity = "tests/fixtures-local/svd_parity", ids = NULL) {
   read <- covarepr:::.read_case
   ids <- if (is.null(ids)) list.files(svd) else ids
