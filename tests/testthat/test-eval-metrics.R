@@ -1,5 +1,7 @@
-source(testthat::test_path("..", "..", "tools", "eval", "egg_reference.R"), local = TRUE)
-source(testthat::test_path("..", "..", "tools", "eval", "metrics.R"), local = TRUE)
+eval_dir <- testthat::test_path("..", "..", "tools", "eval")   # tools/ is not part of the built package
+skip_if_not(dir.exists(eval_dir), "tools/eval not available")
+source(file.path(eval_dir, "egg_reference.R"), local = TRUE)
+source(file.path(eval_dir, "metrics.R"), local = TRUE)
 
 ref <- seq(0.1, 1.1, by = 1 / 120)
 test_that("a perfect estimate identifies every closure", {
