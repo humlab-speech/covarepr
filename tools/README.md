@@ -11,3 +11,19 @@
 - Every C++ file must reach `src/cvp_fp.h` before other headers (no fused multiply-add).
 - Design and plans: `../docs/superpowers/` (written when the package lived in `rpkg/` of a COVAREP
   checkout).
+
+## Ground truth, parity on SVD excerpts, benchmarks
+Excerpts come from the Saarbruecken Voice Database (50 kHz stereo FLAC: speech, EGG). They are clinical data
+and stay out of git (`tests/fixtures-local/`); tests skip when they are absent.
+- Prepare: `Rscript tools/eval/prep_svd.R` (list in `tools/eval/svd_excerpts.csv`, `SVD_SIGNALS` = FLAC root).
+- MATLAB parity fixtures on them (needs MATLAB): `CVP_SVD=1 tools/matlab/run.sh fx_phase2 3000`; the usual
+  `devtools::test()` then includes them. 50 kHz has no tabulated filters: its bounds are the proposed entries
+  in `tests/testthat/helper-bounds.R`.
+- Accuracy against the EGG: `Rscript tools/eval/run_eval.R` -> `tools/reports/truth_svd.csv`
+  (GCI identification/miss/false alarm/accuracy, F0 gross and fine error, voicing error, speech-EGG lag).
+  `tests/testthat/test-truth-svd.R` holds loose floors.
+- Timing: `tools/matlab/run.sh bench_svd 3000` (MATLAB, `reports/baseline_svd.csv`), then
+  `R CMD INSTALL --library=<lib> . && R_LIBS=<lib> Rscript tools/bench/bench_svd.R` -> `tools/reports/bench_svd.csv`.
+- C++ coverage: `tools/coverage.sh`.
+- A new port stage adds: a truth metric in `tools/eval/metrics.R` + a row in `run_eval.R`, a stage in both
+  `bench_svd` scripts, and `fx_*` groups that run under `CVP_SVD=1`.
