@@ -1,0 +1,5 @@
+id,file,start_s,len_s,group,note
+h1029_a,healthy/1029/vowels/1029-a_n.flac,0,-1,healthy,sustained /a/ normal pitch
+h1029_phrase,healthy/1029/sentences/1029-phrase.flac,0,-1,healthy,sentence
+d449_a,Dysphonie/449/vowels/449-a_n.flac,0,-1,Dysphonie,sustained /a/ normal pitch
+d449_phrase,Dysphonie/449/sentences/449-phrase.flac,0,-1,Dysphonie,sentence
