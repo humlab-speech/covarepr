@@ -35,7 +35,6 @@ COVAREP - a collaborative voice analysis repository for speech technologies.
 
 Authors:
 \itemize{
-  \item Fredrik Nylén \email{fredrik.nylen@umu.se}
   \item Thomas Drugman (original COVAREP algorithms)
   \item Tuomo Raitio (original IAIF)
   \item John Kane (original COVAREP algorithms)

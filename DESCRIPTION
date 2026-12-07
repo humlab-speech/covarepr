@@ -2,7 +2,7 @@ Package: covarepr
 Title: C++ Port of the COVAREP Voice Analysis Algorithms
 Version: 0.1.0
 Authors@R: c(
-    person("Fredrik", "Nylén", email = "fredrik.nylen@umu.se", role = c("aut", "cre")),
+    person("Fredrik", "Nylén", email = "fredrik.nylen@umu.se", role = "cre"),
     person("Thomas", "Drugman", role = c("aut"), comment = "original COVAREP algorithms"),
     person("Tuomo", "Raitio", role = c("aut"), comment = "original IAIF"),
     person("John", "Kane", role = c("aut"), comment = "original COVAREP algorithms"),
