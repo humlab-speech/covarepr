@@ -17,7 +17,7 @@ Excerpts come from the Saarbruecken Voice Database (50 kHz stereo FLAC: speech, 
 and stay out of git (`tests/fixtures-local/`); tests skip when they are absent.
 - Prepare: `Rscript tools/eval/prep_svd.R` (list in `tools/eval/svd_excerpts.csv`, `SVD_SIGNALS` = FLAC root).
 - MATLAB parity fixtures on them (needs MATLAB): `CVP_SVD=1 tools/matlab/run.sh fx_phase2 3000`; the usual
-  `devtools::test()` then includes them. 50 kHz has no tabulated filters: its bounds are the proposed entries
+  `devtools::test()` then includes them. 50 kHz has no tabulated filters: its bounds are the entries (approved 2026-12-07)
   in `tests/testthat/helper-bounds.R`.
 - Accuracy against the EGG: `Rscript tools/eval/run_eval.R` -> `tools/reports/truth_svd.csv`
   (GCI identification/miss/false alarm/accuracy, F0 gross and fine error, voicing error, speech-EGG lag).

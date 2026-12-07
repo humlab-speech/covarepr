@@ -15,7 +15,7 @@ parity_bounds <- c(
 # A constant signal through iaif_gci is ill-conditioned: 1-ulp input noise moves our own output as much
 parity_exceptions <- list(
   list(case = "^syn_dc__", bounds = c(gci_g = 3e-4, gci_gd = 1e-3, gci_a = 1e-3, gci_ag = 5e-4)),
-  # PROPOSED 2026-12-06, awaiting owner approval: SVD excerpts at 50 kHz, a rate with no tabulated filter
+  # Approved by owner 2026-12-07: SVD excerpts at 50 kHz, a rate with no tabulated filter
   # design (computed designs, QUIRKS.md). Measured worst: mbs 5.7e-5, gci_ag 8.7e-9 of the reference peak.
   list(case = "_50k__", bounds = c(mbs = 1e-4, gci_ag = 1e-8))
 )
@@ -23,7 +23,7 @@ parity_exceptions <- list(
 gci_exceptions <- data.frame(
   case = c("arctic_bdl1__med_p0_m1", "syn_pulse__f120_p0_m0", "syn_pulse__f120_p0_m0",
            "syn_pulse__med_p0_m0", "syn_pulse__med_p0_m0", "cresc__f120_p0_m0",
-           # PROPOSED 2026-12-06, awaiting owner approval: forced F0 on SVD excerpts at 50 kHz (untabulated rate)
+           # Approved by owner 2026-12-07: forced F0 on SVD excerpts at 50 kHz (untabulated rate)
            "h1029_a_50k__f120_p0_m1", "h1029_a_50k__f120_p1_m1", "h1029_phrase_50k__f120_p0_m0",
            "h1029_phrase_50k__f120_p1_m0", "h1029_phrase_50k__f120_p1_m1"),
   n = c(50, 59, 119, 59, 119, 2667, 565, 565, 483, 484, 484),
