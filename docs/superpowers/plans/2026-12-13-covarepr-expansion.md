@@ -72,7 +72,7 @@ New:
 | F5 | IIR design register | **Already satisfied by phase 1** (checked 2026-12-13): `tools/matlab/fx_iir.m` covers `ccep`, `ishi`, `mbs` (`get_MBS`, 70/10 Hz), `hmpd` 20/50/100/300 Hz and the phase 2 designs at 8 rates; 71 designs tabulated; per-design error table in `QUIRKS.md`. The remaining filters are FIR `filtfilt(win,1,...)` (HMPD) and the 2nd-order resonator in `RCVD_reson_GCI`, both handled by the general `filtfilt`. Add a design only if a later port finds one not listed. |
 | F6 | Fixture budget | `tests/fixtures` is 53 MB now (target < 50 MB; tarball 31 MB). Each new family <= 3 MB: a small input set (`fx_inputs('small')`: `syn_vowel`, 1 s each of `arctic_a0007` and `addf8`, `syn_silence`, `tiny`, `empty`), full set only under `CVP_FULL=1`. Decision D1 on where the rest lives. |
 | F7 | Risk spike | Before M3-M5 are sized: run the conditioning twin on `sin_analysis`, `phase_rpspd`, `hmpd_analysis_harmonic`, `drugmanunwrapping`, `maximum_voiced_frequency`, `complex_cepstrum`. Report achievable bounds and flip rates; the owner decides D4 with numbers. |
-| F8 | Licence gate | Ask the owner/maintainers about the 18 unlicensed files (D3). Port dependents last or leave them out. |
+| F8 | Licence gate | **Done 2026-12-13** (D3): the 18 unlicensed files are treated as MIT, recorded in `LICENSES.md`; each ported file is named in `inst/COPYRIGHTS`. Confirmation from the authors stays open. |
 
 F1, F2, F5, F6, F8 are independent; F3 follows F2; F4 follows F2; F7 needs MATLAB only.
 

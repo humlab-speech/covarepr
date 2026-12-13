@@ -2,6 +2,11 @@
 
 Generated from the comment headers; "none stated" needs the owner's decision before the file is ported.
 
+**Owner decision 2026-12-13:** the 18 files that state no licence are treated as MIT licensed, which is compatible
+with distributing covarepr under GPL (>= 3). This is the maintainer's assumption, not a grant from the original
+authors (named in the table below where the header gives one); it should be confirmed with them when possible, and
+`inst/COPYRIGHTS` must name each such file when it is ported.
+
 | Statement | Files |
 |---|---|
 | LGPL (>= 3) | 101 |
