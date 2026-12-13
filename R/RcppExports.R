@@ -33,6 +33,30 @@ cvp_iaif_ola_raw <- function(x, fs, winLen, winShift, p_vt, p_gl, d, hpfilt) {
     .Call(`_covarepr_cvp_iaif_ola_raw`, x, fs, winLen, winShift, p_vt, p_gl, d, hpfilt)
 }
 
+cvp_conv <- function(a, b) {
+    .Call(`_covarepr_cvp_conv`, a, b)
+}
+
+cvp_unique <- function(x) {
+    .Call(`_covarepr_cvp_unique`, x)
+}
+
+cvp_nextpow2 <- function(n) {
+    .Call(`_covarepr_cvp_nextpow2`, n)
+}
+
+cvp_toeplitz <- function(r) {
+    .Call(`_covarepr_cvp_toeplitz`, r)
+}
+
+cvp_poly <- function(roots) {
+    .Call(`_covarepr_cvp_poly`, roots)
+}
+
+cvp_corrcoef2 <- function(x, y) {
+    .Call(`_covarepr_cvp_corrcoef2`, x, y)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }

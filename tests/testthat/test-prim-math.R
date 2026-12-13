@@ -1,0 +1,25 @@
+test_that("conv, unique, nextpow2, toeplitz, poly, corrcoef match MATLAB", {
+  for (case in fx_cases("math")) {
+    f <- fx_load("math", case)
+    switch(f$fn,
+      conv = expect_parity(cvp_conv(f$a, f$b), f$y),
+      unique = {
+        u <- cvp_unique(f$x)
+        expect_parity(u$c, f$c)
+        expect_parity(u$ia, f$ia)
+      },
+      nextpow2 = expect_identical(as.numeric(cvp_nextpow2(f$n)), f$y),
+      toeplitz = expect_parity(cvp_toeplitz(f$r), f$y),
+      poly = expect_parity(cvp_poly(as.complex(f$r)), f$y),
+      corrcoef = expect_parity(cvp_corrcoef2(f$x, f$y), f$r),
+      fail("unknown fixture kind"))
+  }
+})
+test_that("edge cases do not crash", {
+  expect_length(cvp_conv(numeric(0), 1), 0)
+  expect_length(cvp_unique(numeric(0))$c, 0)
+  expect_equal(dim(cvp_toeplitz(numeric(0))), c(0, 0))
+  expect_error(cvp_corrcoef2(1:3 + 0, 1:2 + 0), "corrcoef")
+  expect_true(is.nan(cvp_corrcoef2(1, 1)))
+  expect_equal(cvp_poly(complex(0)), 1 + 0i)
+})
