@@ -801,6 +801,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_rng_test
+Rcpp::List cvp_rng_test(int n, const std::vector<double>& u, const std::vector<double>& nrm);
+RcppExport SEXP _covarepr_cvp_rng_test(SEXP nSEXP, SEXP uSEXP, SEXP nrmSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< const std::vector<double>& >::type u(uSEXP);
+    Rcpp::traits::input_parameter< const std::vector<double>& >::type nrm(nrmSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_rng_test(n, u, nrm));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_lpcresidual_raw", (DL_FUNC) &_covarepr_cvp_lpcresidual_raw, 4},
@@ -865,6 +878,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_resample_filter", (DL_FUNC) &_covarepr_cvp_resample_filter, 2},
     {"_covarepr_cvp_resample", (DL_FUNC) &_covarepr_cvp_resample, 3},
     {"_covarepr_cvp_linspace", (DL_FUNC) &_covarepr_cvp_linspace, 3},
+    {"_covarepr_cvp_rng_test", (DL_FUNC) &_covarepr_cvp_rng_test, 3},
     {NULL, NULL, 0}
 };
 

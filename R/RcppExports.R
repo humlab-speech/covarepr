@@ -249,3 +249,7 @@ cvp_linspace <- function(a, b, n) {
     .Call(`_covarepr_cvp_linspace`, a, b, n)
 }
 
+cvp_rng_test <- function(n, u, nrm) {
+    .Call(`_covarepr_cvp_rng_test`, n, u, nrm)
+}
+
