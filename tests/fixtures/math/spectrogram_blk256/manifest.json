@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"spectrogram"},"x":{"type":"real","size":[4000,1]},"w":{"type":"real","size":[256,1]},"nov":{"type":"real","size":[1,1]},"nfft":{"type":"real","size":[1,1]},"fs":{"type":"real","size":[1,1]},"S":{"type":"complex","size":[257,145]},"F":{"type":"real","size":[257,1]},"T":{"type":"real","size":[1,145]}}}

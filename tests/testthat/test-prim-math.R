@@ -13,6 +13,7 @@ test_that("conv, unique, nextpow2, toeplitz, poly, corrcoef match MATLAB", {
       poly = expect_parity(cvp_poly(as.complex(f$r)), f$y),
       corrcoef = expect_parity(cvp_corrcoef2(f$x, f$y), f$r),
       fzero = NULL,  # own test below
+      spectrogram = NULL,  # own test below
       fail("unknown fixture kind"))
   }
 })
@@ -35,4 +36,16 @@ test_that("fzero follows MATLAB step for step", {
   }
   expect_error(cvp_fzero_test("cubic", c(0, 1), 0), "fzero: .*sign")
   expect_error(cvp_fzero_test("cos", c(1, 2, 3), 0), "fzero: ")
+})
+
+test_that("spectrogram matches MATLAB", {
+  for (case in grep("^spectrogram_", fx_cases("math"), value = TRUE)) {
+    f <- fx_load("math", case)
+    r <- cvp_spectrogram(f$x, f$w, f$nov, f$nfft, f$fs)
+    scale <- max(Mod(f$S))
+    expect_parity(r$S, f$S, rel = 0, abs = 1e-12 * scale, label = paste(case, "S"))
+    expect_parity(r$f, f$F, label = paste(case, "F"))
+    expect_parity(r$t, f$T, label = paste(case, "T"))
+  }
+  expect_error(cvp_spectrogram(rep(0, 10), rep(1, 20), 10, 32, 1), "spectrogram: ")
 })

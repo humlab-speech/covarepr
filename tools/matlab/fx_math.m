@@ -41,3 +41,18 @@ for i = 1:size(fz,1)
         'par', [fz{i,4} zeros(1, isempty(fz{i,4}))], 'x', x, 'fval', fval, 'flag', flag));
 end
 try, fzero(@(x) x.^2+1, [0 1]); catch, end
+
+% spectrogram
+cfg = {'blk256', blackman(256), 'x'; 'blk255', blackman(255), 'x'; 'hann128', hann(128), 'x'; 'blk64_short', blackman(64), 'short'};
+nff = [512 1024 512 64];
+for i = 1:size(cfg,1)
+    w = cfg{i,2}; nw = numel(w); x = s.speech(1:4000); fs = 16000;
+    if strcmp(cfg{i,3}, 'short'), x = s.speech(1:64); end
+    nov = round(0.9*nw);
+    [S, F, T] = spectrogram(x, w, nov, nff(i), fs);
+    fx_save('math', ['spectrogram_' cfg{i,1}], struct('fn', 'spectrogram', 'x', x, 'w', w, 'nov', nov, 'nfft', nff(i), 'fs', fs, 'S', S, 'F', F, 'T', T));
+end
+[S, F, T] = spectrogram(s.speech(1:1000), hann(100), 50, 99, 8000);
+fx_save('math', 'spectrogram_oddnfft', struct('fn', 'spectrogram', 'x', s.speech(1:1000), 'w', hann(100), 'nov', 50, 'nfft', 99, 'fs', 8000, 'S', S, 'F', F, 'T', T));
+[S, F, T] = spectrogram(s.speech(1:1000), hann(100), 50, 64, 8000);
+fx_save('math', 'spectrogram_wrap', struct('fn', 'spectrogram', 'x', s.speech(1:1000), 'w', hann(100), 'nov', 50, 'nfft', 64, 'fs', 8000, 'S', S, 'F', F, 'T', T));

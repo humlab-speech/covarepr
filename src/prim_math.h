@@ -12,6 +12,11 @@ arma::mat toeplitz(const arma::vec& r);                            // symmetric
 arma::cx_vec poly(const arma::cx_vec& roots);
 double corrcoef2(const arma::vec& x, const arma::vec& y);          // corrcoef(x,y)(1,2)
 
+struct Spectrogram { arma::cx_mat S; arma::vec f, t; };
+// MATLAB spectrogram(x, window, noverlap, nfft, fs) for real x: one-sided STFT, no scaling.
+// Frames start at 0, 1*(nwin-noverlap), ...; t = frame centres in s.
+Spectrogram spectrogram(const arma::vec& x, const arma::vec& window, int noverlap, int nfft, double fs);
+
 struct Zero { double x, fval; int exitflag; };                     // exitflag as MATLAB: 1, -3 (NaN/Inf), -5, -6
 // MATLAB fzero (R2025b, default options, TolX = eps). x0: one starting guess (bracket search) or [a b].
 // A bracket without a sign change throws "fzero: ...".

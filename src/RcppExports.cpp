@@ -214,6 +214,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_spectrogram
+Rcpp::List cvp_spectrogram(const arma::vec& x, const arma::vec& window, int noverlap, int nfft, double fs);
+RcppExport SEXP _covarepr_cvp_spectrogram(SEXP xSEXP, SEXP windowSEXP, SEXP noverlapSEXP, SEXP nfftSEXP, SEXP fsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type window(windowSEXP);
+    Rcpp::traits::input_parameter< int >::type noverlap(noverlapSEXP);
+    Rcpp::traits::input_parameter< int >::type nfft(nfftSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_spectrogram(x, window, noverlap, nfft, fs));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -803,6 +818,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_poly", (DL_FUNC) &_covarepr_cvp_poly, 1},
     {"_covarepr_cvp_corrcoef2", (DL_FUNC) &_covarepr_cvp_corrcoef2, 2},
     {"_covarepr_cvp_fzero_test", (DL_FUNC) &_covarepr_cvp_fzero_test, 3},
+    {"_covarepr_cvp_spectrogram", (DL_FUNC) &_covarepr_cvp_spectrogram, 5},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},

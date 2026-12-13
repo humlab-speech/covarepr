@@ -33,3 +33,9 @@ Rcpp::List cvp_fzero_test(const std::string& name, const arma::vec& x0, const ar
   const cvp::Zero z = cvp::fzero(f, x0);
   return Rcpp::List::create(Rcpp::Named("x") = z.x, Rcpp::Named("fval") = z.fval, Rcpp::Named("flag") = z.exitflag);
 }
+
+// [[Rcpp::export]]
+Rcpp::List cvp_spectrogram(const arma::vec& x, const arma::vec& window, int noverlap, int nfft, double fs) {
+  const cvp::Spectrogram r = cvp::spectrogram(x, window, noverlap, nfft, fs);
+  return Rcpp::List::create(Rcpp::Named("S") = r.S, Rcpp::Named("f") = r.f, Rcpp::Named("t") = r.t);
+}

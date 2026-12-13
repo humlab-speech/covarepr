@@ -61,6 +61,10 @@ cvp_fzero_test <- function(name, x0, par) {
     .Call(`_covarepr_cvp_fzero_test`, name, x0, par)
 }
 
+cvp_spectrogram <- function(x, window, noverlap, nfft, fs) {
+    .Call(`_covarepr_cvp_spectrogram`, x, window, noverlap, nfft, fs)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }
