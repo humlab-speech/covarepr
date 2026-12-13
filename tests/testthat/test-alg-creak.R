@@ -36,3 +36,17 @@ test_that("get_kd_creak_features matches MATLAB", {
     expect_parity(r$res_p, f$res_p, rel = 0, abs = 1e-9, label = paste(f$case, "res_p"))   # PROPOSED absolute bound, awaiting owner approval
   }, error = "^creak: ")
 })
+
+test_that("detect_creaky_voice matches MATLAB", {
+  for_cases("creak", function(x, fs, f) {
+    x <- x[seq_len(min(length(x), 9999))]   # fixtures stop where filtfilt changes algorithm (QUIRKS.md)
+    r <- suppressWarnings(cvp_detect_creaky_voice(x, fs))
+    expect_parity(r$creak_pp[, 2], f$pp[, 2], rel = 0, abs = 0, label = paste(f$case, "sample"))
+    expect_parity(r$creak_bin, f$bin, rel = 0, abs = 0, label = paste(f$case, "decision"))
+    # PROPOSED 2026-12-13, awaiting owner approval: absolute bounds on the network output. Decisions are exact.
+    # Below 22.05 kHz the worst measured gap is 5.2e-10 (syn_dc; the residual's 1e-8 gap passes through the features);
+    # at 22.05 kHz and above the Ishi band-pass is unstable in MATLAB (QUIRKS.md): 1.2e-5 (arctic_bdl1, 32 kHz).
+    expect_parity(r$creak_pp[, 1], f$pp[, 1], rel = 0, abs = if (fs >= 22050) 2e-5 else 1e-9,
+                  label = paste(f$case, "probability"))
+  }, error = "^creak: ")
+})

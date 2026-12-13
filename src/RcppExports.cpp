@@ -169,6 +169,24 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_detect_creaky_voice_raw
+Rcpp::List cvp_detect_creaky_voice_raw(const arma::vec& x, double fs, const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::vec& minis, const arma::vec& maxis);
+RcppExport SEXP _covarepr_cvp_detect_creaky_voice_raw(SEXP xSEXP, SEXP fsSEXP, SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP minisSEXP, SEXP maxisSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type IW(IWSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type LW(LWSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type b1(b1SEXP);
+    Rcpp::traits::input_parameter< double >::type b2(b2SEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type minis(minisSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type maxis(maxisSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_detect_creaky_voice_raw(x, fs, IW, LW, b1, b2, minis, maxis));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_conv
 arma::vec cvp_conv(const arma::vec& a, const arma::vec& b);
 RcppExport SEXP _covarepr_cvp_conv(SEXP aSEXP, SEXP bSEXP) {
@@ -955,6 +973,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_ishi_creak_detection_raw", (DL_FUNC) &_covarepr_cvp_ishi_creak_detection_raw, 2},
     {"_covarepr_cvp_get_ishi_params_inter_raw", (DL_FUNC) &_covarepr_cvp_get_ishi_params_inter_raw, 2},
     {"_covarepr_cvp_get_kd_creak_features_raw", (DL_FUNC) &_covarepr_cvp_get_kd_creak_features_raw, 2},
+    {"_covarepr_cvp_detect_creaky_voice_raw", (DL_FUNC) &_covarepr_cvp_detect_creaky_voice_raw, 8},
     {"_covarepr_cvp_conv", (DL_FUNC) &_covarepr_cvp_conv, 2},
     {"_covarepr_cvp_unique", (DL_FUNC) &_covarepr_cvp_unique, 1},
     {"_covarepr_cvp_nextpow2", (DL_FUNC) &_covarepr_cvp_nextpow2, 1},

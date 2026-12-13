@@ -39,6 +39,10 @@ Ishi ishi_creak_detection(const arma::vec& x, double fs);   // the binary decisi
 struct KdFeatures { arma::vec H2H1, res_p, ZCR, F0, F0mean, enerN, pow_std, creakF0; };   // one value per 10 ms
 KdFeatures get_kd_creak_features(const arma::vec& x, double fs);
 
+struct Creak { arma::vec pp, bin, sample; bool tabulated; };    // per 10 ms: network output, decision, sample number
+// detect_creaky_voice.m. The network is given (inst/extdata/nets/creak): the 36-column feature scaling minis/maxis too.
+Creak detect_creaky_voice(const arma::vec& x, double fs, const Net& net, const arma::vec& minis, const arma::vec& maxis);
+
 struct IshiInter { arma::vec rise, fall, IFP, IPS; bool tabulated; };   // one value per sample
 IshiInter get_ishi_params_inter(const arma::vec& x, double fs);
 

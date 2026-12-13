@@ -45,6 +45,10 @@ cvp_get_kd_creak_features_raw <- function(x, fs) {
     .Call(`_covarepr_cvp_get_kd_creak_features_raw`, x, fs)
 }
 
+cvp_detect_creaky_voice_raw <- function(x, fs, IW, LW, b1, b2, minis, maxis) {
+    .Call(`_covarepr_cvp_detect_creaky_voice_raw`, x, fs, IW, LW, b1, b2, minis, maxis)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }

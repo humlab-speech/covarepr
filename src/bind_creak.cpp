@@ -21,3 +21,10 @@ Rcpp::List cvp_get_kd_creak_features_raw(const arma::vec& x, double fs) {
                             Rcpp::Named("F0") = r.F0, Rcpp::Named("F0mean") = r.F0mean, Rcpp::Named("enerN") = r.enerN,
                             Rcpp::Named("pow_std") = r.pow_std, Rcpp::Named("creakF0") = r.creakF0);
 }
+// [[Rcpp::export]]
+Rcpp::List cvp_detect_creaky_voice_raw(const arma::vec& x, double fs, const arma::mat& IW, const arma::mat& LW,
+                                       const arma::vec& b1, double b2, const arma::vec& minis, const arma::vec& maxis) {
+  const cvp::Creak r = cvp::detect_creaky_voice(x, fs, cvp::Net{IW, LW, b1, b2}, minis, maxis);
+  return Rcpp::List::create(Rcpp::Named("pp") = r.pp, Rcpp::Named("bin") = r.bin, Rcpp::Named("sample") = r.sample,
+                            Rcpp::Named("tabulated") = r.tabulated);
+}
