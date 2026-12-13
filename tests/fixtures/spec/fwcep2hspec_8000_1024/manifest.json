@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"fwcep2hspec"},"fs":{"type":"real","size":[1,1]},"dftlen":{"type":"real","size":[1,1]},"fwcep":{"type":"real","size":[25,1]},"H":{"type":"real","size":[513,1]}}}

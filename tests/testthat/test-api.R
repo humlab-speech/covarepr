@@ -1,7 +1,9 @@
 public <- c("cvp_lpcresidual", "cvp_maxlpresidual", "cvp_polarity_reskew", "cvp_pitch_srh",
             "cvp_gci_sedreams", "cvp_iaif", "cvp_iaif_gci", "cvp_iaif_ola",
             # voice quality (milestone M1)
-            "cvp_peakslope", "cvp_mdq", "cvp_cpp", "cvp_get_vq_params", "cvp_se_vq", "cvp_detect_creaky_voice")
+            "cvp_peakslope", "cvp_mdq", "cvp_cpp", "cvp_get_vq_params", "cvp_se_vq", "cvp_detect_creaky_voice",
+            # voice activity (milestone M2)
+            "cvp_vad_srh", "cvp_vad_mfcc")
 
 # 0.5 s synthetic vowel at 120 Hz
 vowel <- function(fs = 16000) {

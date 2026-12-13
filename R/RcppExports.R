@@ -277,6 +277,26 @@ cvp_se_vq_raw <- function(x, fs, F0mean, creak) {
     .Call(`_covarepr_cvp_se_vq_raw`, x, fs, F0mean, creak)
 }
 
+cvp_hspec2spec_raw <- function(hS, has_nyquist) {
+    .Call(`_covarepr_cvp_hspec2spec_raw`, hS, has_nyquist)
+}
+
+cvp_hspec2fwcep_raw <- function(C, fs, order) {
+    .Call(`_covarepr_cvp_hspec2fwcep_raw`, C, fs, order)
+}
+
+cvp_fwcep2hspec_raw <- function(fwcep, fs, dftlen) {
+    .Call(`_covarepr_cvp_fwcep2hspec_raw`, fwcep, fs, dftlen)
+}
+
+cvp_vad_srh_raw <- function(res, fs, F0min, F0max) {
+    .Call(`_covarepr_cvp_vad_srh_raw`, res, fs, F0min, F0max)
+}
+
+cvp_vad_mfcc_raw <- function(wave, fs) {
+    .Call(`_covarepr_cvp_vad_mfcc_raw`, wave, fs)
+}
+
 cvp_peakslope_raw <- function(s, fs) {
     .Call(`_covarepr_cvp_peakslope_raw`, s, fs)
 }

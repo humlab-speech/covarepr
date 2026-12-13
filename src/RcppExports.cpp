@@ -894,6 +894,70 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_hspec2spec_raw
+arma::cx_mat cvp_hspec2spec_raw(const arma::cx_mat& hS, bool has_nyquist);
+RcppExport SEXP _covarepr_cvp_hspec2spec_raw(SEXP hSSEXP, SEXP has_nyquistSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_mat& >::type hS(hSSEXP);
+    Rcpp::traits::input_parameter< bool >::type has_nyquist(has_nyquistSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hspec2spec_raw(hS, has_nyquist));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_hspec2fwcep_raw
+arma::vec cvp_hspec2fwcep_raw(const arma::cx_vec& C, double fs, double order);
+RcppExport SEXP _covarepr_cvp_hspec2fwcep_raw(SEXP CSEXP, SEXP fsSEXP, SEXP orderSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type C(CSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type order(orderSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hspec2fwcep_raw(C, fs, order));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_fwcep2hspec_raw
+arma::vec cvp_fwcep2hspec_raw(const arma::vec& fwcep, double fs, double dftlen);
+RcppExport SEXP _covarepr_cvp_fwcep2hspec_raw(SEXP fwcepSEXP, SEXP fsSEXP, SEXP dftlenSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type fwcep(fwcepSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type dftlen(dftlenSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fwcep2hspec_raw(fwcep, fs, dftlen));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_vad_srh_raw
+Rcpp::List cvp_vad_srh_raw(const arma::vec& res, double fs, double F0min, double F0max);
+RcppExport SEXP _covarepr_cvp_vad_srh_raw(SEXP resSEXP, SEXP fsSEXP, SEXP F0minSEXP, SEXP F0maxSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type res(resSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type F0min(F0minSEXP);
+    Rcpp::traits::input_parameter< double >::type F0max(F0maxSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_vad_srh_raw(res, fs, F0min, F0max));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_vad_mfcc_raw
+arma::mat cvp_vad_mfcc_raw(const arma::vec& wave, double fs);
+RcppExport SEXP _covarepr_cvp_vad_mfcc_raw(SEXP waveSEXP, SEXP fsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_vad_mfcc_raw(wave, fs));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_peakslope_raw
 arma::mat cvp_peakslope_raw(const arma::vec& s, double fs);
 RcppExport SEXP _covarepr_cvp_peakslope_raw(SEXP sSEXP, SEXP fsSEXP) {
@@ -1031,6 +1095,11 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_linspace", (DL_FUNC) &_covarepr_cvp_linspace, 3},
     {"_covarepr_cvp_rng_test", (DL_FUNC) &_covarepr_cvp_rng_test, 3},
     {"_covarepr_cvp_se_vq_raw", (DL_FUNC) &_covarepr_cvp_se_vq_raw, 4},
+    {"_covarepr_cvp_hspec2spec_raw", (DL_FUNC) &_covarepr_cvp_hspec2spec_raw, 2},
+    {"_covarepr_cvp_hspec2fwcep_raw", (DL_FUNC) &_covarepr_cvp_hspec2fwcep_raw, 3},
+    {"_covarepr_cvp_fwcep2hspec_raw", (DL_FUNC) &_covarepr_cvp_fwcep2hspec_raw, 3},
+    {"_covarepr_cvp_vad_srh_raw", (DL_FUNC) &_covarepr_cvp_vad_srh_raw, 4},
+    {"_covarepr_cvp_vad_mfcc_raw", (DL_FUNC) &_covarepr_cvp_vad_mfcc_raw, 2},
     {"_covarepr_cvp_peakslope_raw", (DL_FUNC) &_covarepr_cvp_peakslope_raw, 2},
     {"_covarepr_cvp_mdq_raw", (DL_FUNC) &_covarepr_cvp_mdq_raw, 3},
     {"_covarepr_cvp_do_daless_decomp_raw", (DL_FUNC) &_covarepr_cvp_do_daless_decomp_raw, 3},

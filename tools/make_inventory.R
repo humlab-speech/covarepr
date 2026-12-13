@@ -5,7 +5,7 @@ f <- sub("^\\./", "", list.files(root, pattern = "\\.m$", recursive = TRUE))
 skip <- "^(howtos|rpkg|distribution|documentation|external/(octave_only|backcompatibility_2015|freezeColors)|startup\\.m)"
 vb_used <- c("enframe", "frq2mel", "v_findpeaks", "zerocros")
 done <- c("lpcresidual", "maxlpresidual", "polarity_reskew", "pitch_srh", "gci_sedreams", "iaif", "iaif_gci", "iaif_ola",
-          "daless_MW", "do_daless_filt", "do_daless_decomp", "peakslope", "mdq", "cpp", "get_vq_params", "se_vq", "detect_creaky_voice", "creaky_voice_do_detection", "get_all_creak_features", "get_delta_mat", "get_kd_creak_features", "get_short_pow", "get_zero_x_rate", "sil_unv_features", "res_peak", "get_res_peak_prom", "get_creak_h2h1", "get_ifp", "get_ishi_params_inter", "ishi_creak_detection", "get_MBS", "GCI_creak_postproc", "RCVD_reson_GCI", "RESON_dyProg_mat", "get_MBS_GCI_intervals", "search_res_interval_peaks")
+          "daless_MW", "do_daless_filt", "do_daless_decomp", "peakslope", "mdq", "cpp", "get_vq_params", "se_vq", "VAD_SRH", "VAD_MFCC", "hspec2spec", "hspec2fwcep", "fwcep2hspec", "detect_creaky_voice", "creaky_voice_do_detection", "get_all_creak_features", "get_delta_mat", "get_kd_creak_features", "get_short_pow", "get_zero_x_rate", "sil_unv_features", "res_peak", "get_res_peak_prom", "get_creak_h2h1", "get_ifp", "get_ishi_params_inter", "ishi_creak_detection", "get_MBS", "GCI_creak_postproc", "RCVD_reson_GCI", "RESON_dyProg_mat", "get_MBS_GCI_intervals", "search_res_interval_peaks")
 name <- sub("\\.m$", "", basename(f))
 ms <- function(p, n) {
   if (grepl("^feature_extraction/filterbanks", p)) return(c("out", "filterbanks out of scope"))
@@ -15,7 +15,7 @@ ms <- function(p, n) {
   if (n == "wrap") return(c("done", "primitive"))
   if (n == "se_vq_varf0") return(c("out", "calls create_continuous_smooth_f0, which is not in COVAREP: cannot run"))
   if (n %in% done) return(c("done", ""))
-  if (n %in% c("hspec2fwcep", "fwcep2hspec", "gba2hspec", "hspec2spec")) return(c("M2", ""))
+  if (n %in% c("gba2hspec")) return(c("M2", ""))
   if (grepl("^glottalsource/egg", p)) return(c("M7", ""))
   if (grepl("^glottalsource/(daless|se_vq|creaky)|^glottalsource/(peakslope|mdq|get_vq_params|cpp)\\.m", p)) return(c("M1", ""))
   if (grepl("^(voiceactivity|formant|spectrum)/|complex_cepstrum|maximum_voiced_frequency|modified_group_delay", p)) return(c("M2", ""))
