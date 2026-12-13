@@ -265,3 +265,7 @@ cvp_do_daless_decomp_raw <- function(s, fs, i) {
     .Call(`_covarepr_cvp_do_daless_decomp_raw`, s, fs, i)
 }
 
+cvp_cpp_raw <- function(x, fs, smooth, norm) {
+    .Call(`_covarepr_cvp_cpp_raw`, x, fs, smooth, norm)
+}
+

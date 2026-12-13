@@ -81,3 +81,11 @@ number of array elements" in MATLAB. covarepr raises `mdq: at least two distinct
 
 ## `peakslope`: silence
 An all-zero band gives `log10(0) = -Inf`; MATLAB's `polyfit` then returns NaN and the slope is set to 0. Same here.
+
+## `cpp`: the high-pass is the scalar 0.03
+`cpp.m` has `HPfilt_b = [1 - 0.97]`, which MATLAB reads as one number (0.03), not the pre-emphasis `[1 -0.97]`.
+The signal is only scaled; reproduced. The second output column is a sample number, not seconds.
+
+## `cpp`: ill-conditioned, parity bound 1e-9 of the peak (proposed)
+The cepstrum of a log spectrum amplifies rounding: 1e-15 relative noise in the input moves MATLAB's own result by up
+to 1.1e-8 (`tools/matlab/probe_cpp.m`). Frame positions are exact; values agree within 9.4e-10 of the peak.

@@ -1,5 +1,8 @@
 % Voice quality family (plan M1): peakslope, mdq. mdq's residual input is the speech itself (any signal is
 % accepted), so no residual is stored.
+cv = {'std', struct('smooth', 0, 'norm', 'mean'); 'smooth', struct('smooth', 1, 'norm', 'mean'); ...
+      'line', struct('smooth', 0, 'norm', 'line'); 'nonorm', struct('smooth', 0, 'norm', 'nonorm')};
+fx_each('cpp', cv, @run_cpp);
 fx_each('peakslope', {'std', struct()}, @run_ps);
 kinds = {'sed', 'reg', 'dups', 'one', 'two', 'none'};
 v = [kinds; cellfun(@(k) struct('kind', k), kinds, 'UniformOutput', false)]';
@@ -33,4 +36,8 @@ switch p.kind
 end
 gci = gci(:);
 s = struct('GCI', gci, 'M', mdq(x, fs, gci));
+end
+
+function s = run_cpp(c, p)
+s = struct('C', cpp(c.x, c.fs, p.smooth, p.norm));
 end

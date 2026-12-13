@@ -5,7 +5,7 @@ f <- sub("^\\./", "", list.files(root, pattern = "\\.m$", recursive = TRUE))
 skip <- "^(howtos|rpkg|distribution|documentation|external/(octave_only|backcompatibility_2015|freezeColors)|startup\\.m)"
 vb_used <- c("enframe", "frq2mel", "v_findpeaks", "zerocros")
 done <- c("lpcresidual", "maxlpresidual", "polarity_reskew", "pitch_srh", "gci_sedreams", "iaif", "iaif_gci", "iaif_ola",
-          "daless_MW", "do_daless_filt", "do_daless_decomp", "peakslope", "mdq")
+          "daless_MW", "do_daless_filt", "do_daless_decomp", "peakslope", "mdq", "cpp")
 name <- sub("\\.m$", "", basename(f))
 ms <- function(p, n) {
   if (grepl("^feature_extraction/filterbanks", p)) return(c("out", "filterbanks out of scope"))

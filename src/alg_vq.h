@@ -11,4 +11,8 @@ Daless do_daless_decomp(const arma::vec& s, double fs, const arma::vec& i);
 arma::mat peakslope(const arma::vec& s, double fs);                // [time, slope] per 10 ms frame
 arma::mat mdq(const arma::vec& res, double fs, const arma::vec& gci);  // [time, mdq] per unique GCI
 
+// cpp.m: cepstral peak prominence per frame; columns [CPP, centre sample (1-based)]. norm: "mean" (also any
+// unrecognised string), "line" or "nonorm".
+arma::mat cpp(const arma::vec& x, double fs, bool smooth, const std::string& norm);
+
 }

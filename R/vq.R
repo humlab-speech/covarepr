@@ -52,3 +52,32 @@ cvp_mdq <- function(res, fs, GCI) {
   colnames(r) <- c("time", "mdq")
   r
 }
+
+#' Cepstral peak prominence
+#'
+#' Prominence of the cepstral peak in the F0 range 50-500 Hz, a measure of
+#' voicing strength and breathiness, in 40 ms frames.
+#'
+#' @param x Speech signal, a numeric vector.
+#' @param fs Sampling rate in Hz.
+#' @param smoothOpt Smooth the cepstrogram over time and quefrency (10 point
+#'   moving averages) and use a 2 ms frame shift instead of 10 ms.
+#' @param normOpt Reference level subtracted from the peak: `"mean"` (default),
+#'   `"line"` (regression line, as Hillenbrand et al.) or `"nonorm"`.
+#'
+#' @return A matrix with one row per frame and two columns: the prominence and
+#'   the sample number (1-based) of the frame centre. Note that COVAREP's own
+#'   `cpp.m` first multiplies the signal by 0.03 (`[1 - 0.97]`, evidently meant
+#'   as a pre-emphasis filter); this is reproduced.
+#'
+#' @references Hillenbrand, J., Cleveland, R. A. and Erickson, R. L. (1994).
+#'   Acoustic correlates of breathy vocal quality. *J. Speech Hear. Res.*, 37,
+#'   769-778.
+#' @export
+cvp_cpp <- function(x, fs, smoothOpt = FALSE, normOpt = c("mean", "line", "nonorm")) {
+  fn <- "cpp"
+  r <- cvp_cpp_raw(.signal(x, fn, "x"), .rate(fs, fn), .flag(smoothOpt, fn, "smoothOpt"),
+                   match.arg(normOpt))
+  colnames(r) <- c("CPP", "sample")
+  r
+}

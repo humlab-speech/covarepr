@@ -17,3 +17,11 @@ test_that("argument errors are named", {
   expect_error(cvp_mdq(rnorm(100), 16000, c(0.1, NA)), "^mdq: ")
   expect_error(cvp_peakslope(rnorm(100), 10), "^peakslope: sampling rate too low")
 })
+
+test_that("cpp matches MATLAB", {
+  for_cases("cpp", function(x, fs, f) {
+    r <- cvp_cpp(x, fs, f$smooth == 1, f$norm)
+    expect_parity(r[, 2], f$C[, 2], rel = 0, abs = 0, label = paste(f$case, "sample"))
+    expect_bound(r[, 1], f$C[, 1], "cpp", f$case)
+  })
+})
