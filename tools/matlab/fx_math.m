@@ -46,7 +46,7 @@ try, fzero(@(x) x.^2+1, [0 1]); catch, end
 cfg = {'blk256', blackman(256), 'x'; 'blk255', blackman(255), 'x'; 'hann128', hann(128), 'x'; 'blk64_short', blackman(64), 'short'};
 nff = [512 1024 512 64];
 for i = 1:size(cfg,1)
-    w = cfg{i,2}; nw = numel(w); x = s.speech(1:4000); fs = 16000;
+    w = cfg{i,2}; nw = numel(w); x = s.speech(1:2000); fs = 16000;
     if strcmp(cfg{i,3}, 'short'), x = s.speech(1:64); end
     nov = round(0.9*nw);
     [S, F, T] = spectrogram(x, w, nov, nff(i), fs);
