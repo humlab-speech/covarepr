@@ -8,8 +8,14 @@ namespace cvp {
 arma::vec conv(const arma::vec& a, const arma::vec& b) {
   if (a.is_empty() || b.is_empty()) return arma::vec();
   arma::vec y(a.n_elem + b.n_elem - 1, arma::fill::zeros);
-  for (arma::uword i = 0; i < a.n_elem; ++i)
-    for (arma::uword j = 0; j < b.n_elem; ++j) y(i + j) += a(i) * b(j);
+  double* yp = y.memptr();
+  const double* bp = b.memptr();
+  const arma::uword nb = b.n_elem;
+  for (arma::uword i = 0; i < a.n_elem; ++i) {   // raw pointers: no bounds checks, vectorisable
+    const double ai = a[i];
+    double* out = yp + i;
+    for (arma::uword j = 0; j < nb; ++j) out[j] += ai * bp[j];
+  }
   return y;
 }
 
