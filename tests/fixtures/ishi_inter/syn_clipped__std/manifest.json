@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"rise":{"type":"real","size":[8000,1]},"fall":{"type":"real","size":[8000,1]},"IFP":{"type":"real","size":[8000,1]},"IPS":{"type":"real","size":[8000,1]},"fn":{"type":"char","value":"ok"},"id":{"type":"char","value":"syn_clipped"}}}

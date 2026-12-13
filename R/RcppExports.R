@@ -33,6 +33,14 @@ cvp_iaif_ola_raw <- function(x, fs, winLen, winShift, p_vt, p_gl, d, hpfilt) {
     .Call(`_covarepr_cvp_iaif_ola_raw`, x, fs, winLen, winShift, p_vt, p_gl, d, hpfilt)
 }
 
+cvp_ishi_creak_detection_raw <- function(x, fs) {
+    .Call(`_covarepr_cvp_ishi_creak_detection_raw`, x, fs)
+}
+
+cvp_get_ishi_params_inter_raw <- function(x, fs) {
+    .Call(`_covarepr_cvp_get_ishi_params_inter_raw`, x, fs)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }

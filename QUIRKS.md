@@ -101,3 +101,14 @@ spacing rule keeps the first of two equal peaks). `cvp::fft_real` restores exact
   errors ("Unrecognized function or variable"). covarepr raises an error as well.
 - `RESON_dyProg_mat.m`: an empty candidate list (NaN rows) with two or more intervals makes MATLAB index with NaN, an error;
   reproduced. `se_vq` also needs a column vector `x` in MATLAB (a row gives a matrix in `get_MBS`).
+
+## `filtfilt` is a different algorithm from 10000 samples (and for matrices): not reproducible
+MATLAB's `filtfilt` filters a column shorter than 10000 samples as one padded sequence; longer columns (and every
+column of a matrix) piecewise, carrying the filter state over between pad, signal and pad. In exact arithmetic the same,
+but MATLAB's final filter state (second output of `filter`) differs from the plain direct-form-II-transposed state in the
+last bits of some entries (3 of 14 for the Ishi band-pass, up to 96 ulp; `filter`'s own output is bit-identical to the
+plain recursion at every length). Neither FMA, the other summation orders nor an exactly rounded unrolled sum reproduce it.
+Through ill-conditioned designs (the Ishi band-pass) this moves results visibly: 2e-7 of the peak at 8 kHz, and decisions
+(`IFP`, power peaks) at 16 kHz. covarepr therefore matches `filtfilt` bit for bit only below 10000 samples;
+the creak parity tests use signals of up to 9999 samples. Longer recordings follow MATLAB only approximately.
+Filter in segments below 10000 samples to compare with MATLAB exactly.

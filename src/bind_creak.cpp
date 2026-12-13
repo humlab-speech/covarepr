@@ -1,0 +1,16 @@
+// [[Rcpp::depends(RcppArmadillo)]]
+#include "alg_creak.h"
+
+// [[Rcpp::export]]
+Rcpp::List cvp_ishi_creak_detection_raw(const arma::vec& x, double fs) {
+  const cvp::Ishi r = cvp::ishi_creak_detection(x, fs);
+  return Rcpp::List::create(Rcpp::Named("t_IFP") = r.t_IFP, Rcpp::Named("IFP") = r.IFP, Rcpp::Named("rise") = r.rise,
+                            Rcpp::Named("fall") = r.fall, Rcpp::Named("peak_idx") = r.peak_idx, Rcpp::Named("IPS") = r.IPS,
+                            Rcpp::Named("t_pow") = r.t_pow, Rcpp::Named("tabulated") = r.tabulated);
+}
+// [[Rcpp::export]]
+Rcpp::List cvp_get_ishi_params_inter_raw(const arma::vec& x, double fs) {
+  const cvp::IshiInter r = cvp::get_ishi_params_inter(x, fs);
+  return Rcpp::List::create(Rcpp::Named("rise") = r.rise, Rcpp::Named("fall") = r.fall, Rcpp::Named("IFP") = r.IFP,
+                            Rcpp::Named("IPS") = r.IPS, Rcpp::Named("tabulated") = r.tabulated);
+}

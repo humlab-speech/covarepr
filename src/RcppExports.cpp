@@ -133,6 +133,30 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_ishi_creak_detection_raw
+Rcpp::List cvp_ishi_creak_detection_raw(const arma::vec& x, double fs);
+RcppExport SEXP _covarepr_cvp_ishi_creak_detection_raw(SEXP xSEXP, SEXP fsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_ishi_creak_detection_raw(x, fs));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_get_ishi_params_inter_raw
+Rcpp::List cvp_get_ishi_params_inter_raw(const arma::vec& x, double fs);
+RcppExport SEXP _covarepr_cvp_get_ishi_params_inter_raw(SEXP xSEXP, SEXP fsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_get_ishi_params_inter_raw(x, fs));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_conv
 arma::vec cvp_conv(const arma::vec& a, const arma::vec& b);
 RcppExport SEXP _covarepr_cvp_conv(SEXP aSEXP, SEXP bSEXP) {
@@ -916,6 +940,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_iaif_raw", (DL_FUNC) &_covarepr_cvp_iaif_raw, 7},
     {"_covarepr_cvp_iaif_gci_raw", (DL_FUNC) &_covarepr_cvp_iaif_gci_raw, 7},
     {"_covarepr_cvp_iaif_ola_raw", (DL_FUNC) &_covarepr_cvp_iaif_ola_raw, 8},
+    {"_covarepr_cvp_ishi_creak_detection_raw", (DL_FUNC) &_covarepr_cvp_ishi_creak_detection_raw, 2},
+    {"_covarepr_cvp_get_ishi_params_inter_raw", (DL_FUNC) &_covarepr_cvp_get_ishi_params_inter_raw, 2},
     {"_covarepr_cvp_conv", (DL_FUNC) &_covarepr_cvp_conv, 2},
     {"_covarepr_cvp_unique", (DL_FUNC) &_covarepr_cvp_unique, 1},
     {"_covarepr_cvp_nextpow2", (DL_FUNC) &_covarepr_cvp_nextpow2, 1},
