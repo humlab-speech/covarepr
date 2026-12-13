@@ -113,3 +113,31 @@ cvp_get_vq_params <- function(gf, gfd, fs, GCI) {
   r <- cvp_get_vq_params_raw(gf, gfd, .rate(fs, fn), .signal(GCI, fn, "GCI"))
   lapply(r, function(m) { colnames(m) <- c("time", "value"); m })
 }
+
+#' Glottal closure instants by SE-VQ
+#'
+#' Locates glottal closure instants by dynamic programming over peaks of the
+#' linear prediction residual inside intervals set by a mean-based signal. Designed
+#' for a roughly constant F0; creaky voice can be handled with a post-processing
+#' step. (COVAREP's variable-F0 version `se_vq_varf0` calls a function that is not
+#' part of COVAREP and cannot run, so it is not included.)
+#'
+#' @param x Speech signal, a numeric vector.
+#' @param fs Sampling rate in Hz.
+#' @param F0mean Mean F0 of the voiced speech in Hz, for example from [cvp_pitch_srh()].
+#' @param creak Optional: a vector as long as `x` that is 1 where creaky voice was
+#'   detected, to clean up closure instants in those regions.
+#'
+#' @return Closure instants in seconds. Warns when no MATLAB-tabulated filter
+#'   exists for `fs` (see [covarepr]).
+#' @references Kane, J. and Gobl, C. (2013). Evaluation of glottal closure instant
+#'   detection in a range of voice qualities. *Speech Communication*, 55(2), 295-314.
+#' @seealso [cvp_gci_sedreams()]
+#' @export
+cvp_se_vq <- function(x, fs, F0mean, creak = NULL) {
+  fn <- "se_vq"
+  x <- .signal(x, fn, "x")
+  creak <- if (is.null(creak)) numeric(0) else .signal(creak, fn, "creak")
+  r <- cvp_se_vq_raw(x, .rate(fs, fn), .number(F0mean, fn, "F0mean"), creak)
+  .parity_warning(r, fn, fs)$GCI
+}

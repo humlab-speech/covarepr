@@ -6,6 +6,9 @@ fx_each('cpp', cv, @run_cpp);
 gk = {'sed', 'reg', 'low', 'high', 'dups', 'one'};
 gv = [gk; cellfun(@(k) struct('kind', k), gk, 'UniformOutput', false)]';
 fx_each('get_vq_params', gv, @run_vq);
+sk = {'est', 0, 0; 'f120', 120, 0; 'f200', 200, 0; 'f80', 80, 0; 'creak', 0, 1};
+sv = [sk(:,1) cellfun(@(f, c) struct('f0', f, 'creak', c), sk(:,2), sk(:,3), 'UniformOutput', false)];
+fx_each('se_vq', sv, @run_sevq);
 fx_each('peakslope', {'std', struct()}, @run_ps);
 kinds = {'sed', 'reg', 'dups', 'one', 'two', 'none'};
 v = [kinds; cellfun(@(k) struct('kind', k), kinds, 'UniformOutput', false)]';
@@ -72,4 +75,25 @@ gci = gci(:);
 gf = filter(1, [1 -0.99], x);
 [NAQ, QOQ, H1H2, HRF, PSP] = get_vq_params(gf, x, fs, gci);
 s = struct('GCI', gci, 'gfhead', gf(1:min(end, 64)), 'NAQ', NAQ, 'QOQ', QOQ, 'H1H2', H1H2, 'HRF', HRF, 'PSP', PSP);
+end
+
+function s = run_sevq(c, p)
+x = c.x; fs = c.fs; s = struct();
+f0 = p.f0;
+if f0 == 0
+    try
+        [f0v, vuv] = pitch_srh(x, fs, 50, 500, 10);
+        f0 = median(f0v(vuv == 1));
+    catch
+        return
+    end
+    if isnan(f0), return; end
+end
+if p.creak
+    e = min(numel(x), round(0.8*fs)); creak = zeros(size(x)); creak(min(round(0.2*fs), e):e) = 1;
+    gci = se_vq(x, fs, f0, creak);
+else
+    gci = se_vq(x, fs, f0);
+end
+s = struct('F0mean', f0, 'GCI', gci(:));
 end

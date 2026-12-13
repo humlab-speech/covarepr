@@ -257,6 +257,10 @@ cvp_rng_test <- function(n, u, nrm) {
     .Call(`_covarepr_cvp_rng_test`, n, u, nrm)
 }
 
+cvp_se_vq_raw <- function(x, fs, F0mean, creak) {
+    .Call(`_covarepr_cvp_se_vq_raw`, x, fs, F0mean, creak)
+}
+
 cvp_peakslope_raw <- function(s, fs) {
     .Call(`_covarepr_cvp_peakslope_raw`, s, fs)
 }

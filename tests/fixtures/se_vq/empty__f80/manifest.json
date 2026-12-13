@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"error"},"message":{"type":"char","value":"Data length must be greater than 6, which is the maximum between three times the filter order 2 and 1."},"f0":{"type":"real","size":[1,1]},"creak":{"type":"real","size":[1,1]},"id":{"type":"char","value":"empty"}}}

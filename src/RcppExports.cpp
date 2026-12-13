@@ -826,6 +826,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_se_vq_raw
+Rcpp::List cvp_se_vq_raw(const arma::vec& x, double fs, double F0mean, const arma::vec& creak);
+RcppExport SEXP _covarepr_cvp_se_vq_raw(SEXP xSEXP, SEXP fsSEXP, SEXP F0meanSEXP, SEXP creakSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type F0mean(F0meanSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type creak(creakSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_se_vq_raw(x, fs, F0mean, creak));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_peakslope_raw
 arma::mat cvp_peakslope_raw(const arma::vec& s, double fs);
 RcppExport SEXP _covarepr_cvp_peakslope_raw(SEXP sSEXP, SEXP fsSEXP) {
@@ -958,6 +972,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_resample", (DL_FUNC) &_covarepr_cvp_resample, 3},
     {"_covarepr_cvp_linspace", (DL_FUNC) &_covarepr_cvp_linspace, 3},
     {"_covarepr_cvp_rng_test", (DL_FUNC) &_covarepr_cvp_rng_test, 3},
+    {"_covarepr_cvp_se_vq_raw", (DL_FUNC) &_covarepr_cvp_se_vq_raw, 4},
     {"_covarepr_cvp_peakslope_raw", (DL_FUNC) &_covarepr_cvp_peakslope_raw, 2},
     {"_covarepr_cvp_mdq_raw", (DL_FUNC) &_covarepr_cvp_mdq_raw, 3},
     {"_covarepr_cvp_do_daless_decomp_raw", (DL_FUNC) &_covarepr_cvp_do_daless_decomp_raw, 3},

@@ -5,7 +5,7 @@ f <- sub("^\\./", "", list.files(root, pattern = "\\.m$", recursive = TRUE))
 skip <- "^(howtos|rpkg|distribution|documentation|external/(octave_only|backcompatibility_2015|freezeColors)|startup\\.m)"
 vb_used <- c("enframe", "frq2mel", "v_findpeaks", "zerocros")
 done <- c("lpcresidual", "maxlpresidual", "polarity_reskew", "pitch_srh", "gci_sedreams", "iaif", "iaif_gci", "iaif_ola",
-          "daless_MW", "do_daless_filt", "do_daless_decomp", "peakslope", "mdq", "cpp", "get_vq_params")
+          "daless_MW", "do_daless_filt", "do_daless_decomp", "peakslope", "mdq", "cpp", "get_vq_params", "se_vq", "get_MBS", "GCI_creak_postproc", "RCVD_reson_GCI", "RESON_dyProg_mat", "get_MBS_GCI_intervals", "search_res_interval_peaks")
 name <- sub("\\.m$", "", basename(f))
 ms <- function(p, n) {
   if (grepl("^feature_extraction/filterbanks", p)) return(c("out", "filterbanks out of scope"))
@@ -13,6 +13,7 @@ ms <- function(p, n) {
   if (grepl("^external/voicebox", p)) return(if (n %in% vb_used) c("done", "") else c("out", "voicebox: not used"))
   if (n == "progressbar") return(c("out", "progress bar"))
   if (n == "wrap") return(c("done", "primitive"))
+  if (n == "se_vq_varf0") return(c("out", "calls create_continuous_smooth_f0, which is not in COVAREP: cannot run"))
   if (n %in% done) return(c("done", ""))
   if (n %in% c("hspec2fwcep", "fwcep2hspec", "gba2hspec", "hspec2spec")) return(c("M2", ""))
   if (grepl("^glottalsource/egg", p)) return(c("M7", ""))

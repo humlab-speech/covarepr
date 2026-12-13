@@ -94,3 +94,10 @@ to 1.1e-8 (`tools/matlab/probe_cpp.m`). Frame positions are exact; values agree 
 MATLAB's `fft` of a real signal returns bins `k` and `n-k` as exact conjugates. A complex FFT of the same data differs
 in the last bits, which matters where mirror-image spectral peaks of equal height compete (`get_vq_params`: the
 spacing rule keeps the first of two equal peaks). `cvp::fft_real` restores exact symmetry; used where peaks are picked.
+
+## `se_vq_varf0` cannot run; `se_vq` has a latent bug
+- `se_vq_varf0.m` calls `create_continuous_smooth_f0`, which is not defined anywhere in COVAREP. Not ported.
+- `search_res_interval_peaks.m`: for a search interval of 1-4 samples it uses `GCI_cur` before assigning it, so MATLAB
+  errors ("Unrecognized function or variable"). covarepr raises an error as well.
+- `RESON_dyProg_mat.m`: an empty candidate list (NaN rows) with two or more intervals makes MATLAB index with NaN, an error;
+  reproduced. `se_vq` also needs a column vector `x` in MATLAB (a row gives a matrix in `get_MBS`).

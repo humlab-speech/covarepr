@@ -37,3 +37,15 @@ test_that("get_vq_params matches MATLAB", {
     }
   })
 })
+
+test_that("se_vq matches MATLAB", {
+  for_cases("se_vq", function(x, fs, f) {
+    creak <- NULL
+    if (f$creak == 1) {
+      e <- min(length(x), .mround(0.8 * fs)); creak <- numeric(length(x))
+      creak[min(.mround(0.2 * fs), e):e] <- 1
+    }
+    r <- suppressWarnings(cvp_se_vq(x, fs, f$F0mean, creak))
+    expect_parity(r, f$GCI, rel = 0, abs = 0, label = f$case)
+  })
+})
