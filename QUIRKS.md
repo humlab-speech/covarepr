@@ -74,3 +74,10 @@ The frame shift is 10 ms although the comment says 5 ms.
 Outputs above that cannot meet the default bound (rel 1e-10, abs 1e-12) are held to a fraction of
 the reference peak, one number per output, in `tests/testthat/helper-bounds.R`, together with the
 `syn_dc` and GCI exceptions. Pipeline polarity, F0, voicing and GCIs stay exact.
+
+## `mdq`: a single GCI is an error
+`mdq.m` reads `GCI(2)` for the first instant, so fewer than two distinct (rounded) instants raise "Index exceeds the
+number of array elements" in MATLAB. covarepr raises `mdq: at least two distinct GCIs are needed`. No GCIs gives an empty result.
+
+## `peakslope`: silence
+An all-zero band gives `log10(0) = -Inf`; MATLAB's `polyfit` then returns NaN and the slope is set to 0. Same here.

@@ -253,3 +253,15 @@ cvp_rng_test <- function(n, u, nrm) {
     .Call(`_covarepr_cvp_rng_test`, n, u, nrm)
 }
 
+cvp_peakslope_raw <- function(s, fs) {
+    .Call(`_covarepr_cvp_peakslope_raw`, s, fs)
+}
+
+cvp_mdq_raw <- function(res, fs, GCI) {
+    .Call(`_covarepr_cvp_mdq_raw`, res, fs, GCI)
+}
+
+cvp_do_daless_decomp_raw <- function(s, fs, i) {
+    .Call(`_covarepr_cvp_do_daless_decomp_raw`, s, fs, i)
+}
+

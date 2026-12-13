@@ -814,6 +814,44 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_peakslope_raw
+arma::mat cvp_peakslope_raw(const arma::vec& s, double fs);
+RcppExport SEXP _covarepr_cvp_peakslope_raw(SEXP sSEXP, SEXP fsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type s(sSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_peakslope_raw(s, fs));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_mdq_raw
+arma::mat cvp_mdq_raw(const arma::vec& res, double fs, const arma::vec& GCI);
+RcppExport SEXP _covarepr_cvp_mdq_raw(SEXP resSEXP, SEXP fsSEXP, SEXP GCISEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type res(resSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type GCI(GCISEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_mdq_raw(res, fs, GCI));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_do_daless_decomp_raw
+Rcpp::List cvp_do_daless_decomp_raw(const arma::vec& s, double fs, const arma::vec& i);
+RcppExport SEXP _covarepr_cvp_do_daless_decomp_raw(SEXP sSEXP, SEXP fsSEXP, SEXP iSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type s(sSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type i(iSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_do_daless_decomp_raw(s, fs, i));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_lpcresidual_raw", (DL_FUNC) &_covarepr_cvp_lpcresidual_raw, 4},
@@ -879,6 +917,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_resample", (DL_FUNC) &_covarepr_cvp_resample, 3},
     {"_covarepr_cvp_linspace", (DL_FUNC) &_covarepr_cvp_linspace, 3},
     {"_covarepr_cvp_rng_test", (DL_FUNC) &_covarepr_cvp_rng_test, 3},
+    {"_covarepr_cvp_peakslope_raw", (DL_FUNC) &_covarepr_cvp_peakslope_raw, 2},
+    {"_covarepr_cvp_mdq_raw", (DL_FUNC) &_covarepr_cvp_mdq_raw, 3},
+    {"_covarepr_cvp_do_daless_decomp_raw", (DL_FUNC) &_covarepr_cvp_do_daless_decomp_raw, 3},
     {NULL, NULL, 0}
 };
 

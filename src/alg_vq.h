@@ -1,0 +1,14 @@
+// Voice quality family (plan M1): daless wavelet decomposition, peakslope, mdq.
+#pragma once
+#include "alg_core.h"
+
+namespace cvp {
+
+arma::vec daless_mw(const arma::vec& i, int n, double fs);          // n: 1-based scale index into i
+arma::vec do_daless_filt(const arma::vec& s, const arma::vec& h);
+struct Daless { arma::mat y, y_norm; };                            // one row per scale
+Daless do_daless_decomp(const arma::vec& s, double fs, const arma::vec& i);
+arma::mat peakslope(const arma::vec& s, double fs);                // [time, slope] per 10 ms frame
+arma::mat mdq(const arma::vec& res, double fs, const arma::vec& gci);  // [time, mdq] per unique GCI
+
+}
