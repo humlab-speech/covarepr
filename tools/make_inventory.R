@@ -1,0 +1,32 @@
+# Writes tools/inventory.csv: every COVAREP .m file, its kind, milestone and port status.
+# Run from the package root: Rscript tools/make_inventory.R   (COVAREP_DIR, default ../covarep)
+root <- normalizePath(Sys.getenv("COVAREP_DIR", "../covarep"))
+f <- sub("^\\./", "", list.files(root, pattern = "\\.m$", recursive = TRUE))
+skip <- "^(howtos|rpkg|distribution|documentation|external/(octave_only|backcompatibility_2015|freezeColors)|startup\\.m)"
+vb_used <- c("enframe", "frq2mel", "v_findpeaks", "zerocros")
+done <- c("lpcresidual", "maxlpresidual", "polarity_reskew", "pitch_srh", "gci_sedreams", "iaif", "iaif_gci", "iaif_ola")
+name <- sub("\\.m$", "", basename(f))
+ms <- function(p, n) {
+  if (grepl("^feature_extraction/filterbanks", p)) return(c("out", "filterbanks out of scope"))
+  if (grepl(skip, p)) return(c("out", "not COVAREP library code"))
+  if (grepl("^external/voicebox", p)) return(if (n %in% vb_used) c("done", "") else c("out", "voicebox: not used"))
+  if (n == "progressbar") return(c("out", "progress bar"))
+  if (n == "wrap") return(c("done", "primitive"))
+  if (n %in% done) return(c("done", ""))
+  if (n %in% c("hspec2fwcep", "fwcep2hspec", "gba2hspec", "hspec2spec")) return(c("M2", ""))
+  if (grepl("^glottalsource/egg", p)) return(c("M7", ""))
+  if (grepl("^glottalsource/(daless|se_vq|creaky)|^glottalsource/(peakslope|mdq|get_vq_params|cpp)\\.m", p)) return(c("M1", ""))
+  if (grepl("^(voiceactivity|formant|spectrum)/|complex_cepstrum|maximum_voiced_frequency|modified_group_delay", p)) return(c("M2", ""))
+  if (grepl("^(envelope|misc)/", p)) return(c("M3", ""))
+  if (grepl("^sinusoidal/|glottal_models|rd_msp", p)) return(c("M4", ""))
+  if (grepl("^vocoder/hmpd", p)) return(c("M5", ""))
+  if (grepl("^feature_extraction/COVAREP", p)) return(c("M6", ""))
+  c("?", "")
+}
+m <- t(mapply(ms, f, name))
+inv <- data.frame(file = f, name = name, kind = ifelse(grepl("/private/", f), "private", "public"),
+                  milestone = m[, 1], note = m[, 2],
+                  status = ifelse(m[, 1] == "done", "done", ifelse(m[, 1] == "out", "out", "todo")))
+inv <- inv[order(inv$file), ]
+write.csv(inv, "tools/inventory.csv", row.names = FALSE)
+print(table(inv$milestone, inv$status))
