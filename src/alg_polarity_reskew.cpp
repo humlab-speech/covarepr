@@ -1,4 +1,4 @@
-#include "alg.h"
+#include "alg_core.h"
 
 namespace cvp {
 

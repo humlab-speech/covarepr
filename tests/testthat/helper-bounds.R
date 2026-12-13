@@ -29,9 +29,21 @@ gci_exceptions <- data.frame(
   n = c(50, 59, 119, 59, 119, 2667, 565, 565, 483, 484, 484),
   differ = c(1, 39, 79, 39, 79, 1, 2, 1, 1, 1, 1)
 )
+# Families add their own objects in helper-bounds-<family>.R, named parity_bounds_<family> (named numeric
+# vector) and parity_exceptions_<family> (list like parity_exceptions); no shared file to edit.
+all_bounds <- function() {
+  e <- environment(all_bounds)
+  nm <- grep("^parity_bounds(_|$)", ls(e), value = TRUE)
+  unlist(lapply(unname(mget(nm, e)), as.list), recursive = FALSE)
+}
+all_exceptions <- function() {
+  e <- environment(all_bounds)
+  nm <- grep("^parity_exceptions(_|$)", ls(e), value = TRUE)
+  unlist(unname(mget(nm, e)), recursive = FALSE)
+}
 expect_bound <- function(actual, expected, output, case = "") {
-  tol <- parity_bounds[[output]]
-  for (x in parity_exceptions) if (grepl(x$case, case) && output %in% names(x$bounds)) tol <- x$bounds[[output]]
+  tol <- all_bounds()[[output]]
+  for (x in all_exceptions()) if (grepl(x$case, case) && output %in% names(x$bounds)) tol <- x$bounds[[output]]
   m <- Mod(as.vector(expected))
   expect_parity(actual, expected, rel = 0, abs = tol * max(0, m[is.finite(m)]), label = paste(case, output))
 }

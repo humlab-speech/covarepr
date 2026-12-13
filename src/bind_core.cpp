@@ -1,6 +1,6 @@
 // Rcpp bindings for the algorithms
 // [[Rcpp::depends(RcppArmadillo)]]
-#include "alg.h"
+#include "alg_core.h"
 
 // [[Rcpp::export]]
 Rcpp::List cvp_lpcresidual_raw(const arma::vec& x, double L, double shift, double order) {

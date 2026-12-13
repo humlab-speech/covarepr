@@ -27,3 +27,10 @@ and stay out of git (`tests/fixtures-local/`); tests skip when they are absent.
 - C++ coverage: `tools/coverage.sh`.
 - A new port stage adds: a truth metric in `tools/eval/metrics.R` + a row in `run_eval.R`, a stage in both
   `bench_svd` scripts, and `fx_*` groups that run under `CVP_SVD=1`.
+
+## Adding a family (parallel work)
+No shared file is edited when a family is added:
+- C++: `src/alg_<fn>.cpp`, a family header `src/alg_<family>.h` (include `alg_core.h` for `max_abs`), bindings in `src/bind_<family>.cpp`.
+- R: `R/<family>.R`. Generated: `RcppExports.*`, `NAMESPACE`, `man/` (regenerate after merging, never hand-merge).
+- Tests: `tests/testthat/helper-bounds-<family>.R` defining `parity_bounds_<family>` and `parity_exceptions_<family>`.
+- `QUIRKS.md`: append a section per family.
