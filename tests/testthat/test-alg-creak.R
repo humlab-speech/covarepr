@@ -27,3 +27,12 @@ test_that("get_ishi_params_inter matches MATLAB", {
     ifp_flips(r$IFP, f$IFP, fs, round(10 * fs / 1000), f$case)   # one frame of interpolation
   }, error = "^creak: ")
 })
+
+test_that("get_kd_creak_features matches MATLAB", {
+  for_cases("creak_kd", function(x, fs, f) {
+    r <- suppressWarnings(cvp_get_kd_creak_features_raw(x, fs))
+    for (k in c("ZCR", "F0", "F0mean", "enerN", "pow_std", "creakF0")) expect_parity(r[[k]], f[[k]], label = paste(f$case, k))
+    expect_bound(r$H2H1, f$H2H1, "creak_h2h1", f$case)
+    expect_parity(r$res_p, f$res_p, rel = 0, abs = 1e-9, label = paste(f$case, "res_p"))   # PROPOSED absolute bound, awaiting owner approval
+  }, error = "^creak: ")
+})

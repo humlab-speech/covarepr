@@ -4,5 +4,9 @@ parity_bounds_vq <- c(
   # cpp: log of a log-spectrum is ill-conditioned. MATLAB itself moves up to 1.1e-8 (absolute, values ~6-11)
   # under 1e-15 relative input noise (tools/matlab/probe_cpp.m); ours differs by at most 9.4e-10 of the peak
   # over 15 inputs x 4 variants (worst syn_dc, smooth variant).
-  cpp = 1e-9
+  cpp = 1e-9,
+  # creak 'kd' features: H2H1 and the residual peak prominence follow the LP residual, whose parity gap is 1e-8
+  # (QUIRKS.md); measured worst over 15 inputs: H2H1 1.9e-10 of the peak. res_p (a prominence in 0..1, tiny for the
+  # synthetic inputs) is compared absolutely, bound 1e-9, measured worst 7.4e-10 (syn_dc); see test-alg-creak.R.
+  creak_h2h1 = 3e-10
 )

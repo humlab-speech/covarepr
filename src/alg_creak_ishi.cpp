@@ -6,16 +6,6 @@ namespace {
 
 [[noreturn]] void fail(const std::string& why) { throw std::runtime_error("creak: " + why); }
 
-// MATLAB x(a:b) with non-integer operands (only a warning there): the indices are round(a) + (0:n-1), n being the
-// number of elements of a:b. Index 0 or less is an error.
-void colon_idx(double a, double b, long& s, long& f) {
-  const double tol = 3 * 2.220446049250313e-16 * std::max(std::abs(a), std::abs(b));
-  const long n = b < a ? 0 : static_cast<long>(std::floor((b - a) + tol)) + 1;
-  s = std::lround(a);
-  f = s + n - 1;
-  if (s < 1) fail("index below 1 (MATLAB: index in position 1 is invalid)");
-}
-
 // [m, i] = max(v) over v(a..b), 1-based; NaN ignored, i = 1 (relative) when all NaN
 void maxi(const arma::vec& v, long a, long b, double& m, long& i) {
   m = arma::datum::nan; i = 1;

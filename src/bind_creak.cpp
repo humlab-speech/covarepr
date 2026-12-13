@@ -14,3 +14,10 @@ Rcpp::List cvp_get_ishi_params_inter_raw(const arma::vec& x, double fs) {
   return Rcpp::List::create(Rcpp::Named("rise") = r.rise, Rcpp::Named("fall") = r.fall, Rcpp::Named("IFP") = r.IFP,
                             Rcpp::Named("IPS") = r.IPS, Rcpp::Named("tabulated") = r.tabulated);
 }
+// [[Rcpp::export]]
+Rcpp::List cvp_get_kd_creak_features_raw(const arma::vec& x, double fs) {
+  const cvp::KdFeatures r = cvp::get_kd_creak_features(x, fs);
+  return Rcpp::List::create(Rcpp::Named("H2H1") = r.H2H1, Rcpp::Named("res_p") = r.res_p, Rcpp::Named("ZCR") = r.ZCR,
+                            Rcpp::Named("F0") = r.F0, Rcpp::Named("F0mean") = r.F0mean, Rcpp::Named("enerN") = r.enerN,
+                            Rcpp::Named("pow_std") = r.pow_std, Rcpp::Named("creakF0") = r.creakF0);
+}

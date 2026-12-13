@@ -41,6 +41,10 @@ cvp_get_ishi_params_inter_raw <- function(x, fs) {
     .Call(`_covarepr_cvp_get_ishi_params_inter_raw`, x, fs)
 }
 
+cvp_get_kd_creak_features_raw <- function(x, fs) {
+    .Call(`_covarepr_cvp_get_kd_creak_features_raw`, x, fs)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }
