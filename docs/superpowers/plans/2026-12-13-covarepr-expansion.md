@@ -191,17 +191,17 @@ MATLAB runs under a timeout (earlier hangs); fixture generation is serialised th
 - **D5:** EGG is **in scope** (SVD has EGG; `oq_egg` also feeds ground truth). Filterbanks stay out.
 - **D6:** pipeline bug-compatible by default. **D7:** synthesis in scope. **D8:** `superassp` work is separate.
 
-### Fixture budget (replaces the F6 row)
+### Fixture budget (replaces the F6 row; corrected after measuring, step F6)
 
-Total committed `tests/fixtures` <= 50 MB at the end of the expansion (53 MB now).
-1. Shrink existing to <= 30 MB: `iir` keeps coefficients, initial states and output for the small input set only
-   (<= 2 MB; tables already generated from it); `iaif`, `iaif_ola`, `gci_sedreams`, `iaif_gci` drop redundant
-   parameter variants and keep one full-length case per rate; verify no coverage or parity test loses its case.
-2. Store with xz (R's `gzfile()` reads it transparently); expect a further 20-30 % cut. Measure first.
-3. New families get <= 2 MB each (~12 families = 24 MB); inputs from `fx_inputs('small')`.
-4. Full-length and SVD sets are local only; tests skip when absent. Add `^tests/fixtures$` to `.Rbuildignore`
-   with `skip_if_no_fixtures()` so the tarball is small.
-5. Enforce: a test (or CI script) fails when `tests/fixtures` exceeds the budget or a family exceeds its share.
+`du` over-reported: 6640 small files cost disk blocks. Apparent size of `tests/fixtures` is **30.2 MB**, under the
+50 MB target. Inputs are 1.9 MB; the rest is MATLAB output (largest: `iaif_ola` 5.8, `iir` 4.9, `resample` 3.1,
+`iaif_gci` 2.8, `gci_sedreams` 2.4 MB). xz saves only ~5 % over gzip (measured on `iaif_ola`, `iir`): not adopted.
+`av` would save at most the 1.9 MB of inputs; SVD excerpts stay local (clinical data) and are read via `av`.
+Remaining headroom is ~20 MB for ~12 families, so:
+1. Each new family <= 2 MB, built from `fx_inputs('small')`.
+2. `tests/testthat/test-fixture-budget.R` fails when the total exceeds 50 MB or a new family exceeds 2 MB.
+3. Existing groups are not shrunk now; revisit if headroom runs out (candidates: `iir`, `iaif_ola`).
+4. The 31 MB tarball matters only for CRAN; excluding fixtures from it (skip-if-absent) is deferred.
 
 ### Original questions
 
