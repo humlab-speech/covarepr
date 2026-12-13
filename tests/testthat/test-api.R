@@ -1,5 +1,7 @@
 public <- c("cvp_lpcresidual", "cvp_maxlpresidual", "cvp_polarity_reskew", "cvp_pitch_srh",
-            "cvp_gci_sedreams", "cvp_iaif", "cvp_iaif_gci", "cvp_iaif_ola")
+            "cvp_gci_sedreams", "cvp_iaif", "cvp_iaif_gci", "cvp_iaif_ola",
+            # voice quality (milestone M1)
+            "cvp_peakslope", "cvp_mdq", "cvp_cpp", "cvp_get_vq_params", "cvp_se_vq", "cvp_detect_creaky_voice")
 
 # 0.5 s synthetic vowel at 120 Hz
 vowel <- function(fs = 16000) {
@@ -11,7 +13,7 @@ vowel <- function(fs = 16000) {
   resonate(resonate(pulses, 700, 80), 1200, 90)
 }
 
-test_that("only the eight algorithms are exported", {
+test_that("only the documented algorithms are exported", {
   expect_setequal(getNamespaceExports("covarepr"), public)
 })
 
