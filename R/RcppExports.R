@@ -65,6 +65,10 @@ cvp_spectrogram <- function(x, window, noverlap, nfft, fs) {
     .Call(`_covarepr_cvp_spectrogram`, x, window, noverlap, nfft, fs)
 }
 
+cvp_fft_real <- function(x, n) {
+    .Call(`_covarepr_cvp_fft_real`, x, n)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }
@@ -267,5 +271,9 @@ cvp_do_daless_decomp_raw <- function(s, fs, i) {
 
 cvp_cpp_raw <- function(x, fs, smooth, norm) {
     .Call(`_covarepr_cvp_cpp_raw`, x, fs, smooth, norm)
+}
+
+cvp_get_vq_params_raw <- function(gf, gfd, fs, GCI) {
+    .Call(`_covarepr_cvp_get_vq_params_raw`, gf, gfd, fs, GCI)
 }
 

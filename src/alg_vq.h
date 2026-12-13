@@ -15,4 +15,8 @@ arma::mat mdq(const arma::vec& res, double fs, const arma::vec& gci);  // [time,
 // unrecognised string), "line" or "nonorm".
 arma::mat cpp(const arma::vec& x, double fs, bool smooth, const std::string& norm);
 
+
+struct VqParams { arma::mat NAQ, QOQ, H1H2, HRF, PSP; };           // each [GCI sample / fs, value]
+VqParams get_vq_params(const arma::vec& gf, const arma::vec& gfd, double fs, const arma::vec& gci);
+
 }

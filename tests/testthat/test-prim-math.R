@@ -49,3 +49,14 @@ test_that("spectrogram matches MATLAB", {
   }
   expect_error(cvp_spectrogram(rep(0, 10), rep(1, 20), 10, 32, 1), "spectrogram: ")
 })
+
+test_that("fft_real output is exactly conjugate-symmetric and close to fft", {
+  x <- sin(1:300 / 7) + (1:300) %% 5
+  for (n in c(1000, 1001, 512, 2, 1)) {
+    X <- cvp_fft_real(x, n)
+    k <- seq_len((n - 1) %/% 2)
+    expect_identical(X[n - k + 1], Conj(X[k + 1]))
+    expect_equal(Im(X[1]), 0)
+    expect_lt(max(Mod(X - cvp_fft(x, n))), 1e-9)
+  }
+})

@@ -25,3 +25,15 @@ test_that("cpp matches MATLAB", {
     expect_bound(r[, 1], f$C[, 1], "cpp", f$case)
   })
 })
+
+test_that("get_vq_params matches MATLAB", {
+  for_cases("get_vq_params", function(x, fs, f) {
+    gf <- cvp_filter(1, c(1, -0.99), x)
+    r <- cvp_get_vq_params(gf, x, fs, f$GCI)
+    expect_identical(gf[seq_along(f$gfhead)], as.vector(f$gfhead))   # the input rebuilt in R is MATLAB's, bit for bit
+    for (k in c("NAQ", "QOQ", "H1H2", "HRF", "PSP")) {
+      expect_parity(r[[k]][, 1], f[[k]][, 1], rel = 0, abs = 0, label = paste(f$case, k, "time"))
+      expect_parity(r[[k]][, 2], f[[k]][, 2], label = paste(f$case, k))
+    }
+  })
+})

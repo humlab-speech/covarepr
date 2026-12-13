@@ -64,6 +64,16 @@ arma::cx_vec poly(const arma::cx_vec& roots) {
   return y;
 }
 
+arma::cx_vec fft_real(const arma::vec& x, int n) {
+  arma::cx_vec X = fft(x, n);
+  if (n > 0) {
+    X(0) = X(0).real();
+    if (n % 2 == 0) X(n / 2) = X(n / 2).real();
+    for (int k = 1; k < (n + 1) / 2; ++k) X(n - k) = std::conj(X(k));
+  }
+  return X;
+}
+
 double corrcoef2(const arma::vec& x, const arma::vec& y) {
   if (x.n_elem != y.n_elem) throw std::invalid_argument("corrcoef: vectors must have the same length");
   if (x.n_elem < 2) return arma::datum::nan;

@@ -81,3 +81,35 @@ cvp_cpp <- function(x, fs, smoothOpt = FALSE, normOpt = c("mean", "line", "nonor
   colnames(r) <- c("CPP", "sample")
   r
 }
+
+#' Voice quality parameters from the glottal flow
+#'
+#' Normalised amplitude quotient (NAQ), quasi-open quotient (QOQ), the level
+#' difference between the first two harmonics (H1H2), the harmonic richness
+#' factor (HRF) and the parabolic spectral parameter (PSP), one value per glottal
+#' closure instant.
+#'
+#' @param gf Glottal flow, e.g. `g` from [cvp_iaif_gci()].
+#' @param gfd Glottal flow derivative (`gd` from [cvp_iaif_gci()]), as long as `gf`.
+#' @param fs Sampling rate in Hz; it must be a whole number.
+#' @param GCI Glottal closure instants in seconds (see [cvp_gci_sedreams()]); at
+#'   least two.
+#'
+#' @return A list `NAQ`, `QOQ`, `H1H2`, `HRF`, `PSP`; each a matrix with one row
+#'   per instant and two columns: the time and the value. As in COVAREP, the time
+#'   is the 1-based sample number divided by `fs`, one sample later than the
+#'   instant given. Instants whose period lies outside 20-500 Hz give 0, and PSP
+#'   of the first instant is 0.
+#'
+#' @references Alku, P., Backstrom, T. and Vilkman, E. (2002). Normalized
+#'   amplitude quotient for parametrization of the glottal flow. *J. Acoust. Soc.
+#'   Am.*, 112(2), 701-710; Alku, P., Strik, H. and Vilkman, E. (1997). Parabolic
+#'   spectral parameter. *Speech Communication*, 22, 69-79; Hacki, T. (1989).
+#'   Klassifizierung von Glottisdysfunktionen. *Folia Phoniatrica*, 41, 43-48.
+#' @export
+cvp_get_vq_params <- function(gf, gfd, fs, GCI) {
+  fn <- "get_vq_params"
+  gf <- .signal(gf, fn, "gf"); gfd <- .signal(gfd, fn, "gfd")
+  r <- cvp_get_vq_params_raw(gf, gfd, .rate(fs, fn), .signal(GCI, fn, "GCI"))
+  lapply(r, function(m) { colnames(m) <- c("time", "value"); m })
+}

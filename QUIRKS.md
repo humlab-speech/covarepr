@@ -89,3 +89,8 @@ The signal is only scaled; reproduced. The second output column is a sample numb
 ## `cpp`: ill-conditioned, parity bound 1e-9 of the peak (proposed)
 The cepstrum of a log spectrum amplifies rounding: 1e-15 relative noise in the input moves MATLAB's own result by up
 to 1.1e-8 (`tools/matlab/probe_cpp.m`). Frame positions are exact; values agree within 9.4e-10 of the peak.
+
+## Real-input FFT is exactly conjugate-symmetric in MATLAB
+MATLAB's `fft` of a real signal returns bins `k` and `n-k` as exact conjugates. A complex FFT of the same data differs
+in the last bits, which matters where mirror-image spectral peaks of equal height compete (`get_vq_params`: the
+spacing rule keeps the first of two equal peaks). `cvp::fft_real` restores exact symmetry; used where peaks are picked.

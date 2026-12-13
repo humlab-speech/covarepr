@@ -2,6 +2,7 @@
 
 export(cvp_cpp)
 export(cvp_gci_sedreams)
+export(cvp_get_vq_params)
 export(cvp_iaif)
 export(cvp_iaif_gci)
 export(cvp_iaif_ola)

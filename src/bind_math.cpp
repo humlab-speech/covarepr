@@ -39,3 +39,6 @@ Rcpp::List cvp_spectrogram(const arma::vec& x, const arma::vec& window, int nove
   const cvp::Spectrogram r = cvp::spectrogram(x, window, noverlap, nfft, fs);
   return Rcpp::List::create(Rcpp::Named("S") = r.S, Rcpp::Named("f") = r.f, Rcpp::Named("t") = r.t);
 }
+
+// [[Rcpp::export]]
+arma::cx_vec cvp_fft_real(const arma::vec& x, int n) { return cvp::fft_real(x, n); }

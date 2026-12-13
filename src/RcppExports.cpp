@@ -229,6 +229,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_fft_real
+arma::cx_vec cvp_fft_real(const arma::vec& x, int n);
+RcppExport SEXP _covarepr_cvp_fft_real(SEXP xSEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fft_real(x, n));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -866,6 +878,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_get_vq_params_raw
+Rcpp::List cvp_get_vq_params_raw(const arma::vec& gf, const arma::vec& gfd, double fs, const arma::vec& GCI);
+RcppExport SEXP _covarepr_cvp_get_vq_params_raw(SEXP gfSEXP, SEXP gfdSEXP, SEXP fsSEXP, SEXP GCISEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type gf(gfSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type gfd(gfdSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type GCI(GCISEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_get_vq_params_raw(gf, gfd, fs, GCI));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_lpcresidual_raw", (DL_FUNC) &_covarepr_cvp_lpcresidual_raw, 4},
@@ -884,6 +910,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_corrcoef2", (DL_FUNC) &_covarepr_cvp_corrcoef2, 2},
     {"_covarepr_cvp_fzero_test", (DL_FUNC) &_covarepr_cvp_fzero_test, 3},
     {"_covarepr_cvp_spectrogram", (DL_FUNC) &_covarepr_cvp_spectrogram, 5},
+    {"_covarepr_cvp_fft_real", (DL_FUNC) &_covarepr_cvp_fft_real, 2},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},
@@ -935,6 +962,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_mdq_raw", (DL_FUNC) &_covarepr_cvp_mdq_raw, 3},
     {"_covarepr_cvp_do_daless_decomp_raw", (DL_FUNC) &_covarepr_cvp_do_daless_decomp_raw, 3},
     {"_covarepr_cvp_cpp_raw", (DL_FUNC) &_covarepr_cvp_cpp_raw, 4},
+    {"_covarepr_cvp_get_vq_params_raw", (DL_FUNC) &_covarepr_cvp_get_vq_params_raw, 4},
     {NULL, NULL, 0}
 };
 

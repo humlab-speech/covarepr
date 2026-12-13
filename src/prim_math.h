@@ -12,6 +12,10 @@ arma::mat toeplitz(const arma::vec& r);                            // symmetric
 arma::cx_vec poly(const arma::cx_vec& roots);
 double corrcoef2(const arma::vec& x, const arma::vec& y);          // corrcoef(x,y)(1,2)
 
+// FFT of a real signal (zero-padded or truncated to n) whose output is exactly conjugate-symmetric, as MATLAB's:
+// equal-magnitude mirror bins compare equal, which decides peak picking (plan: get_vq_params). Lower half kept.
+arma::cx_vec fft_real(const arma::vec& x, int n);
+
 struct Spectrogram { arma::cx_mat S; arma::vec f, t; };
 // MATLAB spectrogram(x, window, noverlap, nfft, fs) for real x: one-sided STFT, no scaling.
 // Frames start at 0, 1*(nwin-noverlap), ...; t = frame centres in s.

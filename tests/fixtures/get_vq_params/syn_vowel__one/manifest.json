@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"error"},"message":{"type":"char","value":"Index exceeds the number of array elements. Index must not exceed 1."},"kind":{"type":"char","value":"one"},"id":{"type":"char","value":"syn_vowel"}}}
