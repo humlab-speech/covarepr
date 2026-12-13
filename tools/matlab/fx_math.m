@@ -26,3 +26,18 @@ cc = corrcoef(x, -x);
 fx_save('math', 'corr_anti', struct('fn', 'corrcoef', 'x', x, 'y', -x, 'r', cc(1,2)));
 cc = corrcoef(x, ones(200,1));
 fx_save('math', 'corr_const', struct('fn', 'corrcoef', 'x', x, 'y', ones(200,1), 'r', cc(1,2)));
+
+% fzero
+fz = {'cubic', @(x) x.^3-2*x-5, [2], []; 'cubic_br', @(x) x.^3-2*x-5, [2 3], []; 'cos', @cos, [1], []; 'cos_br', @cos, [0 3], [];
+      'cos_neg', @cos, [-4], []; 'cos_zero0', @cos, [0], []; 'step', @(x) (x>=0.3)*2-1, [0 1], [];
+      'nanf', @(x) x + 10 + log(double(x >= -5)), [0], []};
+T0 = 1/110; Te = 0.6*T0; Ta = 0.03*T0;
+fz(end+1,:) = {'lfb', @(e) 1 - exp(-e.*(T0-Te)) - e.*Ta, 1/(Ta+eps), [T0 Te Ta]};
+T0 = 1/220; Te = 0.5*T0; Ta = 0.1*T0;
+fz(end+1,:) = {'lfb2', @(e) 1 - exp(-e.*(T0-Te)) - e.*Ta, 1/(Ta+eps), [T0 Te Ta]};
+for i = 1:size(fz,1)
+    [x, fval, flag] = fzero(fz{i,2}, fz{i,3}, optimset('Display','off'));
+    fx_save('math', ['fzero_' fz{i,1}], struct('fn', 'fzero', 'name', regexprep(fz{i,1}, '(_.*|2)$', ''), 'x0', fz{i,3}, ...
+        'par', [fz{i,4} zeros(1, isempty(fz{i,4}))], 'x', x, 'fval', fval, 'flag', flag));
+end
+try, fzero(@(x) x.^2+1, [0 1]); catch, end

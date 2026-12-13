@@ -12,6 +12,7 @@ test_that("conv, unique, nextpow2, toeplitz, poly, corrcoef match MATLAB", {
       toeplitz = expect_parity(cvp_toeplitz(f$r), f$y),
       poly = expect_parity(cvp_poly(as.complex(f$r)), f$y),
       corrcoef = expect_parity(cvp_corrcoef2(f$x, f$y), f$r),
+      fzero = NULL,  # own test below
       fail("unknown fixture kind"))
   }
 })
@@ -22,4 +23,16 @@ test_that("edge cases do not crash", {
   expect_error(cvp_corrcoef2(1:3 + 0, 1:2 + 0), "corrcoef")
   expect_true(is.nan(cvp_corrcoef2(1, 1)))
   expect_equal(cvp_poly(complex(0)), 1 + 0i)
+})
+
+test_that("fzero follows MATLAB step for step", {
+  for (case in grep("^fzero_", fx_cases("math"), value = TRUE)) {
+    f <- fx_load("math", case)
+    r <- cvp_fzero_test(f$name, f$x0, f$par)
+    expect_identical(r$x, f$x, label = case)
+    expect_identical(as.numeric(r$flag), f$flag, label = case)
+    expect_identical(r$fval, f$fval, label = case)
+  }
+  expect_error(cvp_fzero_test("cubic", c(0, 1), 0), "fzero: .*sign")
+  expect_error(cvp_fzero_test("cos", c(1, 2, 3), 0), "fzero: ")
 })

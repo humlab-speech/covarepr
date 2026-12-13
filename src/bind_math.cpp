@@ -17,3 +17,19 @@ arma::mat cvp_toeplitz(const arma::vec& r) { return cvp::toeplitz(r); }
 arma::cx_vec cvp_poly(const arma::cx_vec& roots) { return cvp::poly(roots); }
 // [[Rcpp::export]]
 double cvp_corrcoef2(const arma::vec& x, const arma::vec& y) { return cvp::corrcoef2(x, y); }
+
+// Test objectives for fzero (named, since R functions cannot cross into the core).
+// [[Rcpp::export]]
+Rcpp::List cvp_fzero_test(const std::string& name, const arma::vec& x0, const arma::vec& par) {
+  std::function<double(double)> f;
+  if (name == "cubic") f = [](double x) { return x * x * x - 2 * x - 5; };
+  else if (name == "cos") f = [](double x) { return std::cos(x); };
+  else if (name == "lfb") {  // gfm_spec_lf: 1 - exp(-e (T0 - Te)) - e Ta
+    const double T0 = par(0), Te = par(1), Ta = par(2);
+    f = [=](double e) { return 1 - std::exp(-e * (T0 - Te)) - e * Ta; };
+  } else if (name == "step") f = [](double x) { return x < 0.3 ? -1.0 : 1.0; };
+  else if (name == "nanf") f = [](double x) { return x < -5 ? -arma::datum::inf : x + 10; };
+  else throw std::invalid_argument("fzero: unknown test objective");
+  const cvp::Zero z = cvp::fzero(f, x0);
+  return Rcpp::List::create(Rcpp::Named("x") = z.x, Rcpp::Named("fval") = z.fval, Rcpp::Named("flag") = z.exitflag);
+}

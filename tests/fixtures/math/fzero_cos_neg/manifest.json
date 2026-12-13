@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"fzero"},"name":{"type":"char","value":"cos"},"x0":{"type":"real","size":[1,1]},"par":{"type":"real","size":[1,1]},"x":{"type":"real","size":[1,1]},"fval":{"type":"real","size":[1,1]},"flag":{"type":"real","size":[1,1]}}}

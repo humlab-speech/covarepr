@@ -12,4 +12,9 @@ arma::mat toeplitz(const arma::vec& r);                            // symmetric
 arma::cx_vec poly(const arma::cx_vec& roots);
 double corrcoef2(const arma::vec& x, const arma::vec& y);          // corrcoef(x,y)(1,2)
 
+struct Zero { double x, fval; int exitflag; };                     // exitflag as MATLAB: 1, -3 (NaN/Inf), -5, -6
+// MATLAB fzero (R2025b, default options, TolX = eps). x0: one starting guess (bracket search) or [a b].
+// A bracket without a sign change throws "fzero: ...".
+Zero fzero(const std::function<double(double)>& f, const arma::vec& x0, double tol = 2.220446049250313e-16);
+
 }

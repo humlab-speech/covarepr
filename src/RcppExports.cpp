@@ -201,6 +201,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_fzero_test
+Rcpp::List cvp_fzero_test(const std::string& name, const arma::vec& x0, const arma::vec& par);
+RcppExport SEXP _covarepr_cvp_fzero_test(SEXP nameSEXP, SEXP x0SEXP, SEXP parSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::string& >::type name(nameSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type x0(x0SEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type par(parSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fzero_test(name, x0, par));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -789,6 +802,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_toeplitz", (DL_FUNC) &_covarepr_cvp_toeplitz, 1},
     {"_covarepr_cvp_poly", (DL_FUNC) &_covarepr_cvp_poly, 1},
     {"_covarepr_cvp_corrcoef2", (DL_FUNC) &_covarepr_cvp_corrcoef2, 2},
+    {"_covarepr_cvp_fzero_test", (DL_FUNC) &_covarepr_cvp_fzero_test, 3},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},
