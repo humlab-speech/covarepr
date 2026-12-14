@@ -1,0 +1,18 @@
+bibentry("Manual",
+  title = "covarepr: C++ Port of the COVAREP Voice Analysis Algorithms",
+  author = c(person("Fredrik", "Nylén")),
+  year = format(Sys.Date(), "%Y"),
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/humlab-speech/covarepr",
+  textVersion = paste0("Nylén, F. (", format(Sys.Date(), "%Y"),
+    "). covarepr: C++ Port of the COVAREP Voice Analysis Algorithms. R package version ",
+    meta$Version, ". https://github.com/humlab-speech/covarepr"))
+
+bibentry("InProceedings",
+  title = "COVAREP - a collaborative voice analysis repository for speech technologies",
+  author = c(person("Gilles", "Degottex"), person("John", "Kane"), person("Thomas", "Drugman"),
+             person("Tuomo", "Raitio"), person("Stefan", "Scherer")),
+  booktitle = "Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)",
+  year = "2014", pages = "960--964",
+  doi = "10.1109/ICASSP.2014.6853739",
+  textVersion = "Degottex, G., Kane, J., Drugman, T., Raitio, T. and Scherer, S. (2014). COVAREP - a collaborative voice analysis repository for speech technologies. ICASSP, 960-964.")

@@ -13,3 +13,4 @@
 ^_pkgdown\.yml$
 ^pkgdown-site$
 ^pkgdown$
+^\.lintr$
