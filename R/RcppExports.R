@@ -153,6 +153,10 @@ cvp_spec2minphasespec_raw <- function(X) {
     .Call(`_covarepr_cvp_spec2minphasespec_raw`, X)
 }
 
+cvp_interp1ordered_raw <- function(x, y, xi, yid) {
+    .Call(`_covarepr_cvp_interp1ordered_raw`, x, y, xi, yid)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }

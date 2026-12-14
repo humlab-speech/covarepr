@@ -157,3 +157,11 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `wrappednormcdf` subtracts `N` (sum of `2N+1` normal cdfs); `sigma = 0` is a step function, `sigma < 0` is NaN, as `normcdf`.
 - `wrappednormestim` with `dim = 1` on a row vector returns the angles unchanged in MATLAB (it averages down columns); the port treats a vector as one column. The plotting branch (`nargout == 0`) is not ported.
 - `wrappednormrnd`, `replacezeros`: R's generator; tests replay MATLAB's recorded `rand` draws.
+
+## interpolation helpers (M3.2)
+- `interp1ordered`: the `.m` indexes past the end when every `xi` lies below `x(1)`; the port returns `yid` there. Vector `x`, `y` only.
+- `interp1td`: `previ`, `nexti`, `g` outputs not returned. A scalar `t` gives the value row; several `t` give a matrix with `t` in column 1, as the `.m`.
+- `interp1_fixnan`: MATLAB returns a row when it interpolates (shape of `1:n`); the port returns a plain vector. Fewer than two valid values is an error (as `interp1`).
+- `harmscale2hertzscale`: `usemex` not ported; `varargin` becomes `method` plus `extrap` (`NULL`, fill value, or `"extrap"`). `fn` must be elementwise; the NaN pattern is taken from `X` before `fn`.
+- `irregsampling2uniformsampling`: `usemex` not ported (same values).
+- `gen_analysis_times`: the default `method = 3` leaves `at` undefined, so MATLAB errors; the port errors up front. A negative f0 in method 2 would loop forever in MATLAB; the port errors. Progress `disp` lines not ported.

@@ -213,4 +213,20 @@ MinPhase spec2minphasespec(const arma::cx_vec& X) {
   return out;
 }
 
+arma::vec interp1ordered(const arma::vec& x, const arma::vec& y, const arma::vec& xi, double yid) {
+  const arma::uword m = x.n_elem, mi = xi.n_elem;
+  if (m == 0 || y.n_elem != m) throw std::invalid_argument("interp1ordered: x and y must have the same, non-zero length");
+  arma::vec yi(mi);
+  arma::uword i = 0, j = 0;
+  while (i < mi && xi(i) < x(0)) yi(i++) = yid;
+  for (; i < mi; ++i) {
+    while (j + 1 < m && x(j + 1) < xi(i)) ++j;
+    if (j + 1 == m) break;
+    const double g = (xi(i) - x(j)) / (x(j + 1) - x(j));
+    yi(i) = y(j) * (1 - g) + y(j + 1) * g;
+  }
+  for (; i < mi; ++i) yi(i) = yid;
+  return yi;
+}
+
 }

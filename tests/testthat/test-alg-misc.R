@@ -62,3 +62,54 @@ test_that("minimum-phase spectra match MATLAB", {
     expect_parity(cvp_hspec2minphasehspec(as.vector(g$X)), as.vector(g$y), label = paste(case, "hspec"))
   }
 })
+
+test_that("interp1ordered matches MATLAB", {
+  for (case in fx_cases("interp1ordered")) {
+    f <- fx_load("interp1ordered", case)
+    expect_parity(cvp_interp1ordered(as.vector(f$x), as.vector(f$y), as.vector(f$xi), f$yid), as.vector(f$r), label = case)
+  }
+  expect_error(cvp_interp1ordered(1:3, 1:2, 1, 0), "^interp1ordered: ")
+})
+test_that("interp1td matches MATLAB", {
+  for (case in fx_cases("interp1td")) {
+    f <- fx_load("interp1td", case)
+    r <- if (f$usefn == 1) cvp_interp1td(f$values, as.vector(f$t), log, exp) else cvp_interp1td(f$values, as.vector(f$t))
+    expect_parity(as.vector(r), as.vector(f$r), label = case)
+  }
+  expect_error(cvp_interp1td(matrix(1, 2, 1), 1), "^interp1td: ")
+})
+test_that("interp1_fixnan matches MATLAB", {
+  for (case in fx_cases("interp1_fixnan")) {
+    f <- fx_load("interp1_fixnan", case)
+    expect_parity(cvp_interp1_fixnan(as.vector(f$x), f$method), as.vector(f$r), label = case)
+  }
+  expect_identical(cvp_interp1_fixnan(c(NaN, 1, 2)), c(1, 1, 2))
+  expect_error(cvp_interp1_fixnan(c(NaN, 1, NaN)), "^interp1_fixnan: ")
+})
+test_that("irregsampling2uniformsampling matches MATLAB", {
+  for (case in fx_cases("irregsampling2uniformsampling")) {
+    f <- fx_load("irregsampling2uniformsampling", case)
+    r <- if (f$usefn == 1) cvp_irregsampling2uniformsampling(as.vector(f$T), f$X, as.vector(f$nT), log, exp, f$method, f$def)
+         else cvp_irregsampling2uniformsampling(as.vector(f$T), f$X, as.vector(f$nT), method = f$method, def = f$def)
+    expect_parity(r, f$r, label = case)
+  }
+})
+test_that("harmscale2hertzscale matches MATLAB", {
+  for (case in fx_cases("harmscale2hertzscale")) {
+    f <- fx_load("harmscale2hertzscale", case)
+    extrap <- switch(f$mode, none = NULL, extrap = "extrap", fill = f$fill)
+    r <- cvp_harmscale2hertzscale(f$X, f$f0s, f$fs, f$dftlen, if (f$hasdc == 1) as.vector(f$dcval),
+                                  if (f$usefn == 1) log, if (f$usefn == 1) exp, f$method, extrap)
+    expect_parity(r$X, f$Xr, label = paste(case, "X"))
+    expect_parity(r$F, as.vector(f$F), label = paste(case, "F"))
+  }
+})
+test_that("gen_analysis_times matches MATLAB", {
+  for (case in fx_cases("gen_analysis_times")) {
+    f <- fx_load("gen_analysis_times", case)
+    if (f$fn == "error") { expect_error(cvp_gen_analysis_times(numeric(8000), 8000, 0.05), "^gen_analysis_times: "); next }
+    extra <- if (f$method == 0) list(f$step) else list(f$f0sin, f$nbperper)
+    r <- do.call(cvp_gen_analysis_times, c(list(numeric(f$wavlen), f$fs, f$tmargin, f$usesampletimes == 1, f$method), extra))
+    expect_parity(as.vector(r), as.vector(f$r), label = case)
+  }
+})

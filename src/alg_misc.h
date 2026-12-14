@@ -21,5 +21,7 @@ arma::cx_vec hspec2minphaseloghspec(const arma::cx_vec& X);
 arma::cx_vec hspec2minphasehspec(const arma::cx_vec& X);
 struct MinPhase { arma::cx_vec M, lM; };
 MinPhase spec2minphasespec(const arma::cx_vec& X);
+// Linear interpolation of increasing x at increasing xi; yid outside [x(0), x(end)]
+arma::vec interp1ordered(const arma::vec& x, const arma::vec& y, const arma::vec& xi, double yid);
 
 }

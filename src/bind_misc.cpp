@@ -49,3 +49,7 @@ Rcpp::List cvp_spec2minphasespec_raw(const arma::cx_vec& X) {
   const cvp::MinPhase r = cvp::spec2minphasespec(X);
   return Rcpp::List::create(Rcpp::Named("M") = r.M, Rcpp::Named("lM") = r.lM);
 }
+// [[Rcpp::export]]
+arma::vec cvp_interp1ordered_raw(const arma::vec& x, const arma::vec& y, const arma::vec& xi, double yid) {
+  return cvp::interp1ordered(x, y, xi, yid);
+}
