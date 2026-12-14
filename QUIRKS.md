@@ -44,6 +44,22 @@ Computed (not tabulated) designs, error relative to the output peak:
 - Ill-conditioned frames amplify that: `lpcresidual` differs from MATLAB by up to 4.8e-9 (residual
   normalised to peak 1) and coefficients by up to 2.6e-7 relative per element (2e-8 of the largest
   coefficient).
+- High sampling rates make this severe because the pipeline order scales as `fs/1000+2`. At 96 kHz
+  the vowel frame order is 98; a 3e-16 relative difference in `r` moves the coefficients by more than
+  the reference peak, and the residual by 0.41 of peak. Even at 48 kHz the vowel coefficient error
+  is 0.13 of peak. At 16 kHz the direct LPC outputs pass the existing bounds, but `iaif_gci` can
+  still fail on short boundary frames (45/67 samples with order 20). `lpcresidual`,
+  `maxlpresidual`, `iaif`, `iaif_gci`, `iaif_ola`, `gci_sedreams` and `chain` inherit this limit.
+- **Condition gate (owner decision 2026-12-14).** Fixed bounds stay unchanged for well-conditioned
+  frames. Diagnostic rate fixtures carry per-frame autocorrelation sensitivity `sens` (the largest
+  relative coefficient change from a 1-ulp change in any `r(j)`, computed by
+  `tools/matlab/gate/lpc.m` during `fx_rate.m`). The gate accepts a frame numerically when
+  `100 * sens <= 1e-2`, with bound `peak * (tol + 100 * sens)`; when `100 * sens > 1e-2` the
+  frame is ill-conditioned and only shape, NaN/Inf positions and finiteness are asserted, not
+  numeric parity. `gci_sedreams`'s mean-based signal at 96 kHz also exceeds its bound (elliptic
+  filter conditioning) and uses the same procedure sensitivity gate. Core 8/11.025 kHz stays the
+  tight tier; 16–96 kHz remain `CVP_PARITY=all` diagnostics. Bit-exact FFTW matching is not
+  attempted; direct summation is worse than pocketfft.
 
 ## Empty input to `lpcresidual` and `maxlpresidual` returns 0, not empty
 `res = res/max(abs(res))` divides two 1-by-0 arrays as matrices, which yields a scalar zero.
@@ -179,3 +195,6 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `polystab2`: COVAREP calls `leja`, which is not in the repository, so MATLAB fails whenever a root has to move. The port supplies its own Leja ordering (largest modulus first, then the root maximising the product of distances) and runs for every input; only stable input (returned as a column, unchanged) is compared with MATLAB. Roots come from `polyroot`. After 100 passes without settling it warns and returns the current polynomial.
 - `env_dap`: fixtures cover `minbw = NULL` only (the `minbw` path hits `polystab2`). MATLAB's `opt` must be complete including `debug`; the port merges a partial list into the defaults. Debug plots not ported; `opt` is not returned.
 - `phase_rpspd`: frames are lists (`t`, `f0`, `sins` with three rows, DC in column 1). Random phases (missing harmonics, NaN after `harm2freq`) use R's generator; tests replay MATLAB's draws and check that the same number is consumed. `opt$dc_phase = NA` stands for MATLAB's empty value; `usemex`, `debug` and the plot code are not ported. `wrap` on a vector is elementwise here (the `.m`'s `if phase>pi` never fires after the rounding step).
+
+## glottal models (M4.1)
+- `gfm_spec_lf`: the formula divides by zero at 0 Hz (MATLAB and the port give NaN/Inf, not compared); pass harmonics only. A parameter set with no sign change in the search for `a` is an error; a degenerate `Ta` can instead fail inside `fzero` ("fzero: ..."), as MATLAB.

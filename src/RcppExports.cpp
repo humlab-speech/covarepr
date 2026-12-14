@@ -260,6 +260,34 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_Rd2tetpta_raw
+Rcpp::List cvp_Rd2tetpta_raw(const arma::vec& Rd);
+RcppExport SEXP _covarepr_cvp_Rd2tetpta_raw(SEXP RdSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type Rd(RdSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_Rd2tetpta_raw(Rd));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_gfm_spec_lf_raw
+arma::cx_vec cvp_gfm_spec_lf_raw(const arma::vec& f, double fs, double T0, double Ee, double te, double tp, double ta);
+RcppExport SEXP _covarepr_cvp_gfm_spec_lf_raw(SEXP fSEXP, SEXP fsSEXP, SEXP T0SEXP, SEXP EeSEXP, SEXP teSEXP, SEXP tpSEXP, SEXP taSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type f(fSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type T0(T0SEXP);
+    Rcpp::traits::input_parameter< double >::type Ee(EeSEXP);
+    Rcpp::traits::input_parameter< double >::type te(teSEXP);
+    Rcpp::traits::input_parameter< double >::type tp(tpSEXP);
+    Rcpp::traits::input_parameter< double >::type ta(taSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_gfm_spec_lf_raw(f, fs, T0, Ee, te, tp, ta));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_conv
 arma::vec cvp_conv(const arma::vec& a, const arma::vec& b);
 RcppExport SEXP _covarepr_cvp_conv(SEXP aSEXP, SEXP bSEXP) {
@@ -1373,6 +1401,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_complex_cepstrum_raw", (DL_FUNC) &_covarepr_cvp_complex_cepstrum_raw, 5},
     {"_covarepr_cvp_modified_group_delay_raw", (DL_FUNC) &_covarepr_cvp_modified_group_delay_raw, 6},
     {"_covarepr_cvp_maximum_voiced_frequency_raw", (DL_FUNC) &_covarepr_cvp_maximum_voiced_frequency_raw, 4},
+    {"_covarepr_cvp_Rd2tetpta_raw", (DL_FUNC) &_covarepr_cvp_Rd2tetpta_raw, 1},
+    {"_covarepr_cvp_gfm_spec_lf_raw", (DL_FUNC) &_covarepr_cvp_gfm_spec_lf_raw, 7},
     {"_covarepr_cvp_conv", (DL_FUNC) &_covarepr_cvp_conv, 2},
     {"_covarepr_cvp_unique", (DL_FUNC) &_covarepr_cvp_unique, 1},
     {"_covarepr_cvp_nextpow2", (DL_FUNC) &_covarepr_cvp_nextpow2, 1},

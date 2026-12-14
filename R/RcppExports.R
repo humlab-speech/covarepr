@@ -69,6 +69,14 @@ cvp_maximum_voiced_frequency_raw <- function(wave, Fs, f0, t) {
     .Call(`_covarepr_cvp_maximum_voiced_frequency_raw`, wave, Fs, f0, t)
 }
 
+cvp_Rd2tetpta_raw <- function(Rd) {
+    .Call(`_covarepr_cvp_Rd2tetpta_raw`, Rd)
+}
+
+cvp_gfm_spec_lf_raw <- function(f, fs, T0, Ee, te, tp, ta) {
+    .Call(`_covarepr_cvp_gfm_spec_lf_raw`, f, fs, T0, Ee, te, tp, ta)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }
