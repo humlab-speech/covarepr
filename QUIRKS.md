@@ -207,3 +207,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 
 ## rd_msp (M4.3)
 - `rd_msp`: the progress bar and the `gmodel` option (only the LF model exists in the `.m`) are not ported; `opt$debug` plots are dropped. Brent search uses `MaxIter = 32`, `TolX = 0.01`; the grid is `0.3:0.1:2.5`. The fit goes through the conjugating `hspec2spec` on a column, as in the `.m`. Fewer than nine harmonics warns, as MATLAB.
+
+## spectral peak picking (M4.4)
+- `spec_fit_freq_amp`: at the first and last bin `freq` is the bin index (not Hz) and `amp` the log amplitude, and `p` is not assigned (MATLAB errors if it is requested); reproduced (`p = NULL`). `zp` needs `wintype = 2` (Hann).
+- `spec_getsins`, `spec_getsins_f0`: need an even-length spectrum (`end/2+1`).
+- The parabolic fit is ill-conditioned for peaks of the numerical noise floor (a pure synthetic sum of sinusoids has them): the amplitude of such a peak differs from MATLAB by 1.5e-10 relative, just over the default tolerance. The fixtures therefore add 1e-3 noise to the synthetic signal.

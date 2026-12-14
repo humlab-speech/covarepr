@@ -147,3 +147,114 @@ cvp_rd_msp <- function(frames, fs, opt = list()) {
   }
   rds
 }
+
+#' Peak frequency and amplitude by parabolic interpolation of the log spectrum
+#'
+#' @param S Complex spectrum (full length).
+#' @param fs Sampling rate in Hz.
+#' @param index Bin (1-based) of the peak.
+#' @param zp Optional zero-padding factor for the Abe and Smith bias correction.
+#' @param wintype Window of the correction; only `2` (Hann). Needed when `zp` is given.
+#' @return A list with `freq` (Hz), `amp` (linear) and the parabola `p`. COVAREP quirk, kept: at the first
+#'   and last bin `freq` is the bin index itself and `amp` the log amplitude, and `p` is `NULL`.
+#' @export
+cvp_spec_fit_freq_amp <- function(S, fs, index, zp = NULL, wintype = NULL) {
+  fn <- "spec_fit_freq_amp"
+  S <- .cplx_vec(S, fn, "S"); fs <- .rate(fs, fn); index <- .number(index, fn, "index")
+  n <- length(S)
+  if (index <= 1) return(list(freq = index, amp = log(Mod(S[1])), p = NULL))
+  if (index >= n) return(list(freq = index, amp = log(Mod(S[n])), p = NULL))
+  if (index != trunc(index)) .fail(fn, "index must be a whole number")
+  y1 <- log(Mod(S[index - 1])); y2 <- log(Mod(S[index])); y3 <- log(Mod(S[index + 1]))
+  A <- (y3 - y2) / 2 + (y1 - y2) / 2
+  B <- -(y1 - y2 - A)
+  C <- y1 - A + B
+  p <- c(A, B, C)
+  di <- -p[2] / (2 * p[1])
+  logamp <- p[1] * di * di + p[2] * di + p[3]
+  if (!is.null(zp)) {
+    zp <- .number(zp, fn, "zp")
+    if (is.null(wintype) || .number(wintype, fn, "wintype") != 2) .fail(fn, "unknown correction terms for the given window for Abe & Smith corrections (wintype must be 2, Hann)")
+    c0 <- 0.247560; c1 <- 0.084372; c2 <- -0.090608; c3 <- -0.055781
+    delta <- di
+    ksi <- c0 * zp^(-2) + c1 * zp^(-4)
+    di <- delta + ksi * (delta - 0.5) * (delta + 0.5) * delta
+    ita <- c2 * zp^(-4) + c3 * zp^(-6)
+    logamp <- logamp + ita * di^2
+  }
+  list(freq = (index + di - 1) * (fs / n), amp = exp(logamp), p = p)
+}
+
+.sins_phase <- function(S, fs, freqs) {
+  n <- length(S)
+  Fb <- fs * (0:(n / 2)) / n
+  cvp_wrap(cvp_interp1q(Fb, cvp_unwrap(Arg(S[1:(n / 2 + 1)])), as.double(freqs)))
+}
+.sins_dc <- function(S) c(0, Mod(S[1]), Arg(S[1]), 0, as.numeric(Mod(S[1]) > Mod(S[2])))
+
+#' Sinusoidal parameters from the peaks of a spectrum
+#'
+#' Rows of the result: frequency (Hz), amplitude, phase, harmonic number (0 here) and a
+#' flag (1: from a spectral peak); column 1 is the DC component.
+#' @param S Complex spectrum, even length.
+#' @param fs Sampling rate in Hz.
+#' @param zp,wintype Optional bias correction, see `cvp_spec_fit_freq_amp`.
+#' @return A 5-row matrix, DC first.
+#' @export
+cvp_spec_getsins <- function(S, fs, zp = NULL, wintype = NULL) {
+  fn <- "spec_getsins"
+  S <- .cplx_vec(S, fn, "S"); fs <- .rate(fs, fn)
+  n <- length(S)
+  if (n < 4 || n %% 2 != 0) .fail(fn, "S must have an even length of at least 4")
+  idx <- cvp_v_findpeaks(Mod(S[1:(n %/% 2)]))$k
+  sins <- matrix(0, 5, length(idx))
+  for (k in seq_along(idx)) {
+    r <- cvp_spec_fit_freq_amp(S, fs, idx[k], zp, wintype)
+    sins[1, k] <- r$freq; sins[2, k] <- r$amp
+  }
+  sins[5, ] <- 1
+  if (length(idx)) sins[3, ] <- .sins_phase(S, fs, sins[1, ])
+  cbind(.sins_dc(S), sins)
+}
+
+#' Sinusoidal parameters of a harmonic spectrum with a known f0
+#'
+#' Samples the spectrum at the harmonics of `f0`; harmonics within half an f0 of a (quadratically
+#' interpolated) spectral peak take the peak's frequency and amplitude and a flag of 1. Rows:
+#' frequency, amplitude, phase, harmonic number, flag; column 1 is the DC component.
+#' @param S Complex spectrum, even length.
+#' @param fs Sampling rate in Hz.
+#' @param f0 Fundamental frequency in Hz.
+#' @param max_h Largest harmonic number (default: all below Nyquist).
+#' @return A 5-row matrix, DC first.
+#' @export
+cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
+  fn <- "spec_getsins_f0"
+  S <- .cplx_vec(S, fn, "S"); fs <- .rate(fs, fn); f0 <- .number(f0, fn, "f0")
+  n <- length(S)
+  if (n < 4 || n %% 2 != 0 || !(f0 > 0)) .fail(fn, "S must have an even length of at least 4 and f0 must be positive")
+  top <- (fs / 2 - f0 / 2) / f0
+  max_h <- if (is.null(max_h)) .mround(top) else min(.number(max_h, fn, "max_h"), floor(top))
+  if (max_h < 1) .fail(fn, "no harmonic below Nyquist")
+  step <- n * f0 / fs
+  sins <- matrix(0, 5, max_h)
+  sins[1, ] <- step * seq_len(max_h)
+  ii <- 1 + .mround(sins[1, ])
+  if (any(ii > n)) .fail(fn, "a harmonic lies beyond the spectrum")
+  sins[2, ] <- Mod(S[ii])
+  pk <- cvp_v_findpeaks(log(Mod(S[1:(n / 2 + 1)])), quadratic = TRUE)
+  k <- pk$k; v <- pk$v
+  if (length(k) >= 1) {
+    D <- abs(outer(k, 1 + sins[1, ], "-"))
+    mi <- apply(D, 2, which.min)
+    mind <- D[cbind(mi, seq_len(max_h))]
+    idx <- mind < step / 2
+    sins[1, idx] <- k[mi[idx]] - 1
+    sins[2, idx] <- exp(v[mi[idx]])
+    sins[5, idx] <- 1
+  }
+  sins[1, ] <- (fs / n) * sins[1, ]
+  sins[3, ] <- .sins_phase(S, fs, sins[1, ])
+  sins[4, ] <- seq_len(max_h)
+  cbind(.sins_dc(S), sins)
+}

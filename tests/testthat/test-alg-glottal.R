@@ -56,3 +56,22 @@ test_that("rd_msp matches MATLAB", {
   }
   expect_error(cvp_rd_msp(list(), 16000), "^rd_msp: ")
 })
+
+test_that("spectral peak helpers match MATLAB", {
+  for (case in fx_cases("spec_fit_freq_amp")) {
+    f <- fx_load("spec_fit_freq_amp", case)
+    r <- cvp_spec_fit_freq_amp(as.vector(f$S), f$fs, f$index, if (f$zp > 0) f$zp, if (f$zp > 0) 2)
+    expect_parity(r$freq, as.vector(f$freq), label = paste(case, "freq")); expect_parity(r$amp, as.vector(f$amp), label = paste(case, "amp"))
+    expect_parity(as.numeric(r$p), as.numeric(f$p), label = paste(case, "p"))
+  }
+  for (case in fx_cases("spec_getsins")) {
+    f <- fx_load("spec_getsins", case)
+    expect_parity(cvp_spec_getsins(as.vector(f$S), f$fs, if (f$zp > 0) f$zp, if (f$zp > 0) 2), f$sins, label = case)
+  }
+  for (case in fx_cases("spec_getsins_f0")) {
+    f <- fx_load("spec_getsins_f0", case)
+    expect_parity(cvp_spec_getsins_f0(as.vector(f$S), f$fs, f$f0, if (f$max_h > 0) f$max_h), f$sins, label = case)
+  }
+  expect_error(cvp_spec_fit_freq_amp(rep(1+0i, 8), 16000, 3, 2), "^spec_fit_freq_amp: ")
+  expect_error(cvp_spec_getsins_f0(rep(1+0i, 7), 16000, 100), "^spec_getsins_f0: ")
+})
