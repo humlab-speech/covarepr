@@ -159,3 +159,107 @@ cvp_env_fihr <- function(Seg, Fs, F0_local, order) .fihr(Seg, Fs, F0_local, orde
 #' @rdname env_fihr
 #' @export
 cvp_env_fihrzp <- function(Seg, Fs, F0_local, order) .fihr(Seg, Fs, F0_local, order, "env_fihrzp", TRUE)
+
+# Short-time energy of x over m samples, delayed by k, padded to length N + p (as COVAREP's stew)
+.stew <- function(x, m, p, k) {
+  sq <- c(numeric(k), x)^2
+  n <- length(sq)
+  w <- numeric(n + m - 1)
+  for (j in 0:(m - 1)) w[1:n + j] <- w[1:n + j] + sq
+  c(w, numeric(max(p - m, 0)))
+}
+.lp_args <- function(s, p, m, k, fn) {
+  s <- .signal(s, fn, "s"); p <- .whole(p, fn, "p")
+  m <- if (is.null(m)) p else .whole(m, fn, "m")
+  k <- .whole(k, fn, "k")
+  if (length(s) < 1 || p < 1 || m < 1 || k < 0) .fail(fn, "need a non-empty s, p >= 1, m >= 1 and k >= 0")
+  if (all(s == 0)) s <- .Machine$double.eps * stats::rnorm(length(s))   # as the .m: R's generator
+  list(s = s, p = p, m = m, k = k)
+}
+# MATLAB's R \\ r takes the Cholesky route for a symmetric matrix with a positive diagonal
+.spd_solve <- function(R, r, fn) {
+  a <- tryCatch({ U <- chol(R); backsolve(U, forwardsolve(t(U), r)) },
+                error = function(e) tryCatch(solve(R, r), error = function(e) .fail(fn, "the normal equations are singular")))
+  a
+}
+.normal_eq <- function(Y, N, fn) {
+  R <- crossprod(Y) / N
+  c(1, -.spd_solve(R[-1, -1, drop = FALSE], R[-1, 1], fn))
+}
+
+#' Weighted linear prediction with short-time energy weighting
+#'
+#' `env_wlp_ste` weights the prediction error by the short-time energy of the
+#' signal over `m` samples delayed `k` samples (STE-WLP). `env_swlp_ste` is the
+#' stabilised variant (SWLP) whose weights cannot increase the error faster than
+#' the energy. An all-zero `s` is replaced by `eps` times normal noise, as in COVAREP
+#' (R's generator; `set.seed` applies).
+#' @param s Signal segment (vector).
+#' @param p Prediction order.
+#' @param m Length of the energy window (default `p`).
+#' @param k Delay of the window in samples (default 1).
+#' @return A list with the polynomial `A` (leading 1) and the weights `w`.
+#' @name env_wlp_ste
+NULL
+
+#' @rdname env_wlp_ste
+#' @export
+cvp_env_wlp_ste <- function(s, p, m = NULL, k = 1) {
+  fn <- "env_wlp_ste"
+  a <- .lp_args(s, p, m, k, fn)
+  N <- length(a$s); p <- a$p
+  w <- .stew(a$s, a$m, p, a$k) + .Machine$double.eps
+  if (length(w) < N + p) .fail(fn, "k must be at least 1 unless m > p (the weights are shorter than N + p)")
+  wsr <- sqrt(w[1:(N + p)])
+  Y <- matrix(0, N + p, p + 1)
+  for (i in 0:p) Y[, i + 1] <- c(numeric(i), a$s, numeric(p - i)) * wsr
+  list(A = .normal_eq(Y, N, fn), w = w)
+}
+
+#' @rdname env_wlp_ste
+#' @export
+cvp_env_swlp_ste <- function(s, p, m = NULL, k = 1) {
+  fn <- "env_swlp_ste"
+  a <- .lp_args(s, p, m, k, fn)
+  s <- a$s; N <- length(s); p <- a$p
+  w <- .stew(s, a$m, p, a$k) + .Machine$double.eps
+  if (length(w) < N + p) .fail(fn, "k must be at least 1 unless m > p (the weights are shorter than N + p)")
+  w <- w[1:(N + p)]
+  Z <- matrix(0, N + p, p + 1)
+  Z[, 1] <- sqrt(w)
+  Y <- matrix(0, N + p, p + 1)
+  Y[, 1] <- Z[, 1] * c(s, numeric(p))
+  for (i in 1:p) {
+    r <- (i + 1):(N + p)
+    Z[r, i + 1] <- pmax(1, sqrt(w[r] / w[r - 1])) * Z[r - 1, i]
+    Y[, i + 1] <- Z[, i + 1] * c(numeric(i), s, numeric(p - i))
+  }
+  list(A = .normal_eq(Y, N, fn), w = w)
+}
+
+#' Linear prediction weighted by the average magnitude of the signal (AVS-XLP)
+#'
+#' @param s Signal segment (vector); all zeros is replaced by `eps` times normal noise.
+#' @param p Prediction order.
+#' @param m Length of the recursive average (default `p`).
+#' @return A list with the polynomial `A` (leading 1) and the `(p + 1)`-by-`(N + p)`
+#'   weights `Z`.
+#' @export
+cvp_env_xlp_avs <- function(s, p, m = NULL) {
+  fn <- "env_xlp_avs"
+  a <- .lp_args(s, p, m, 0, fn)
+  s <- a$s; N <- length(s); p <- a$p; m <- a$m
+  x <- c(s, numeric(p))
+  xp <- c(numeric(p), x)                                   # D[j, i] = x[i - j + 1], zeros before the start
+  D <- matrix(xp[outer(0:p, 1:(N + p), function(j, i) i - j + p)], p + 1)
+  Z <- matrix(0, p + 1, N + p)
+  ac <- numeric(p + 1)
+  mem <- (m - 1) / m
+  for (i in 1:(N + p)) {
+    ac <- mem * ac + (1 - mem) * (abs(D[1, i]) + abs(D[, i]))
+    D[, i] <- D[, i] * ac
+    Z[, i] <- ac
+  }
+  R <- tcrossprod(D) / N
+  list(A = c(1, -.spd_solve(R[-1, -1, drop = FALSE], R[-1, 1], fn)), Z = Z)
+}

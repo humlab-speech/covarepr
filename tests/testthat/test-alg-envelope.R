@@ -27,3 +27,24 @@ test_that("env_fihr and env_fihrzp match MATLAB", {
     expect_parity(r$Energy, as.vector(f$E), label = paste(g, case, "E"))
   }
 })
+
+test_that("weighted linear prediction matches MATLAB", {
+  for (g in c("env_wlp_ste", "env_swlp_ste")) for (case in fx_cases(g)) {
+    f <- fx_load(g, case)
+    fun <- get(paste0("cvp_", g))
+    m <- if (f$m > 0) f$m
+    if (f$fn == "error") { expect_error(fun(as.vector(f$s), f$p, m, f$k), paste0("^", g, ": ")); next }
+    r <- fun(as.vector(f$s), f$p, m, f$k)
+    expect_bound(r$A, as.vector(f$A), paste0(g, "_a"), case)
+    expect_parity(r$w, as.vector(f$w), label = paste(g, case, "w"))
+  }
+  set.seed(1); r <- cvp_env_wlp_ste(numeric(50), 4); expect_true(all(is.finite(r$A)))
+})
+test_that("env_xlp_avs matches MATLAB", {
+  for (case in fx_cases("env_xlp_avs")) {
+    f <- fx_load("env_xlp_avs", case)
+    r <- cvp_env_xlp_avs(as.vector(f$s), f$p, if (f$m > 0) f$m)
+    expect_parity(r$A, as.vector(f$A), label = paste(case, "A"))
+    expect_parity(r$Z, f$Z, label = paste(case, "Z"))
+  }
+})
