@@ -2,25 +2,35 @@ Package: covarepr
 Title: C++ Port of the COVAREP Voice Analysis Algorithms
 Version: 0.1.0
 Authors@R: c(
-    person("Fredrik", "Nylén", email = "fredrik.nylen@umu.se", role = "cre"),
+    person("Fredrik", "Nylén", email = "fredrik.nylen@umu.se", role = c("aut", "cre")),
     person("Thomas", "Drugman", role = c("aut"), comment = "original COVAREP algorithms"),
     person("Tuomo", "Raitio", role = c("aut"), comment = "original IAIF"),
     person("John", "Kane", role = c("aut"), comment = "original COVAREP algorithms"),
     person("University of Mons", role = "cph"),
     person("Aalto University", role = "cph"),
+    person("University of Crete", role = "cph"),
+    person("Foundation for Research and Technology-Hellas", role = "cph"),
+    person("Ircam-CNRS", role = "cph"),
+    person("Trinity College Dublin", role = "cph"),
     person("Max-Planck-Society", role = "cph", comment = "pocketfft"),
     person("Peter", "Bell", role = "cph", comment = "pocketfft"))
-Description: Pitch and voicing, speech polarity, glottal closure instants,
-    linear prediction residuals and glottal inverse filtering of speech
-    recordings, following the 'COVAREP' voice analysis repository
-    <https://github.com/covarep/covarep> and verified against its 'MATLAB' code.
-    See Degottex et al. (2014) <doi:10.1109/ICASSP.2014.6853739>.
+Description: Voice source analysis of speech recordings: polarity, pitch and
+    voicing, voice activity, glottal closure instants, linear prediction
+    residuals, glottal inverse filtering, voice quality measures, creaky voice
+    detection, formants, electroglottograph analysis, spectral envelopes,
+    sinusoidal modelling and the harmonic model plus phase distortion vocoder.
+    The algorithms follow the 'COVAREP' voice analysis repository
+    <https://github.com/covarep/covarep> and are verified against its 'MATLAB'
+    code. See Degottex et al. (2014) <doi:10.1109/ICASSP.2014.6853739>.
 License: GPL (>= 3)
+URL: https://github.com/humlab-speech/covarepr
+BugReports: https://github.com/humlab-speech/covarepr/issues
+Language: en-GB
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: Rcpp, jsonlite
 LinkingTo: Rcpp, RcppArmadillo
-Suggests: testthat (>= 3.0.0), av, bench
+Suggests: testthat (>= 3.0.0), av, bench, knitr, rmarkdown
 SystemRequirements: C++17
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
