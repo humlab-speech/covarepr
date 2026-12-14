@@ -368,6 +368,151 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_circmap_raw
+arma::mat cvp_circmap_raw();
+RcppExport SEXP _covarepr_cvp_circmap_raw() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cvp_circmap_raw());
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_wrappednormpdf_raw
+arma::mat cvp_wrappednormpdf_raw(const arma::mat& x, double m, double s, double N);
+RcppExport SEXP _covarepr_cvp_wrappednormpdf_raw(SEXP xSEXP, SEXP mSEXP, SEXP sSEXP, SEXP NSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type m(mSEXP);
+    Rcpp::traits::input_parameter< double >::type s(sSEXP);
+    Rcpp::traits::input_parameter< double >::type N(NSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_wrappednormpdf_raw(x, m, s, N));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_wrappednormcdf_raw
+arma::mat cvp_wrappednormcdf_raw(const arma::mat& x, double m, double s, double N);
+RcppExport SEXP _covarepr_cvp_wrappednormcdf_raw(SEXP xSEXP, SEXP mSEXP, SEXP sSEXP, SEXP NSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type m(mSEXP);
+    Rcpp::traits::input_parameter< double >::type s(sSEXP);
+    Rcpp::traits::input_parameter< double >::type N(NSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_wrappednormcdf_raw(x, m, s, N));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_wrappednormestim_raw
+Rcpp::List cvp_wrappednormestim_raw(const arma::mat& a, int dim);
+RcppExport SEXP _covarepr_cvp_wrappednormestim_raw(SEXP aSEXP, SEXP dimSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type a(aSEXP);
+    Rcpp::traits::input_parameter< int >::type dim(dimSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_wrappednormestim_raw(a, dim));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_wrappednormrnd_raw
+arma::vec cvp_wrappednormrnd_raw(double mu, double sigma, double n, bool pregen, const std::vector<double>& u);
+RcppExport SEXP _covarepr_cvp_wrappednormrnd_raw(SEXP muSEXP, SEXP sigmaSEXP, SEXP nSEXP, SEXP pregenSEXP, SEXP uSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type mu(muSEXP);
+    Rcpp::traits::input_parameter< double >::type sigma(sigmaSEXP);
+    Rcpp::traits::input_parameter< double >::type n(nSEXP);
+    Rcpp::traits::input_parameter< bool >::type pregen(pregenSEXP);
+    Rcpp::traits::input_parameter< const std::vector<double>& >::type u(uSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_wrappednormrnd_raw(mu, sigma, n, pregen, u));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_delay2spec_raw
+arma::cx_vec cvp_delay2spec_raw(double delay, double dftlen);
+RcppExport SEXP _covarepr_cvp_delay2spec_raw(SEXP delaySEXP, SEXP dftlenSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type delay(delaySEXP);
+    Rcpp::traits::input_parameter< double >::type dftlen(dftlenSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_delay2spec_raw(delay, dftlen));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_spec2hspec_raw
+arma::cx_vec cvp_spec2hspec_raw(const arma::cx_vec& S);
+RcppExport SEXP _covarepr_cvp_spec2hspec_raw(SEXP SSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type S(SSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_spec2hspec_raw(S));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_replacezeros_raw
+arma::vec cvp_replacezeros_raw(const arma::vec& x, const std::vector<double>& u);
+RcppExport SEXP _covarepr_cvp_replacezeros_raw(SEXP xSEXP, SEXP uSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const std::vector<double>& >::type u(uSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_replacezeros_raw(x, u));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_spec_derivative_raw
+arma::cx_vec cvp_spec_derivative_raw(double dftlen, double fs);
+RcppExport SEXP _covarepr_cvp_spec_derivative_raw(SEXP dftlenSEXP, SEXP fsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type dftlen(dftlenSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_spec_derivative_raw(dftlen, fs));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_hspec2minphaseloghspec_raw
+arma::cx_vec cvp_hspec2minphaseloghspec_raw(const arma::cx_vec& X);
+RcppExport SEXP _covarepr_cvp_hspec2minphaseloghspec_raw(SEXP XSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type X(XSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hspec2minphaseloghspec_raw(X));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_hspec2minphasehspec_raw
+arma::cx_vec cvp_hspec2minphasehspec_raw(const arma::cx_vec& X);
+RcppExport SEXP _covarepr_cvp_hspec2minphasehspec_raw(SEXP XSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type X(XSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hspec2minphasehspec_raw(X));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_spec2minphasespec_raw
+Rcpp::List cvp_spec2minphasespec_raw(const arma::cx_vec& X);
+RcppExport SEXP _covarepr_cvp_spec2minphasespec_raw(SEXP XSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type X(XSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_spec2minphasespec_raw(X));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -1223,6 +1368,18 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_fzero_test", (DL_FUNC) &_covarepr_cvp_fzero_test, 3},
     {"_covarepr_cvp_spectrogram", (DL_FUNC) &_covarepr_cvp_spectrogram, 5},
     {"_covarepr_cvp_fft_real", (DL_FUNC) &_covarepr_cvp_fft_real, 2},
+    {"_covarepr_cvp_circmap_raw", (DL_FUNC) &_covarepr_cvp_circmap_raw, 0},
+    {"_covarepr_cvp_wrappednormpdf_raw", (DL_FUNC) &_covarepr_cvp_wrappednormpdf_raw, 4},
+    {"_covarepr_cvp_wrappednormcdf_raw", (DL_FUNC) &_covarepr_cvp_wrappednormcdf_raw, 4},
+    {"_covarepr_cvp_wrappednormestim_raw", (DL_FUNC) &_covarepr_cvp_wrappednormestim_raw, 2},
+    {"_covarepr_cvp_wrappednormrnd_raw", (DL_FUNC) &_covarepr_cvp_wrappednormrnd_raw, 5},
+    {"_covarepr_cvp_delay2spec_raw", (DL_FUNC) &_covarepr_cvp_delay2spec_raw, 2},
+    {"_covarepr_cvp_spec2hspec_raw", (DL_FUNC) &_covarepr_cvp_spec2hspec_raw, 1},
+    {"_covarepr_cvp_replacezeros_raw", (DL_FUNC) &_covarepr_cvp_replacezeros_raw, 2},
+    {"_covarepr_cvp_spec_derivative_raw", (DL_FUNC) &_covarepr_cvp_spec_derivative_raw, 2},
+    {"_covarepr_cvp_hspec2minphaseloghspec_raw", (DL_FUNC) &_covarepr_cvp_hspec2minphaseloghspec_raw, 1},
+    {"_covarepr_cvp_hspec2minphasehspec_raw", (DL_FUNC) &_covarepr_cvp_hspec2minphasehspec_raw, 1},
+    {"_covarepr_cvp_spec2minphasespec_raw", (DL_FUNC) &_covarepr_cvp_spec2minphasespec_raw, 1},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},

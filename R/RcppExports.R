@@ -105,6 +105,54 @@ cvp_fft_real <- function(x, n) {
     .Call(`_covarepr_cvp_fft_real`, x, n)
 }
 
+cvp_circmap_raw <- function() {
+    .Call(`_covarepr_cvp_circmap_raw`)
+}
+
+cvp_wrappednormpdf_raw <- function(x, m, s, N) {
+    .Call(`_covarepr_cvp_wrappednormpdf_raw`, x, m, s, N)
+}
+
+cvp_wrappednormcdf_raw <- function(x, m, s, N) {
+    .Call(`_covarepr_cvp_wrappednormcdf_raw`, x, m, s, N)
+}
+
+cvp_wrappednormestim_raw <- function(a, dim) {
+    .Call(`_covarepr_cvp_wrappednormestim_raw`, a, dim)
+}
+
+cvp_wrappednormrnd_raw <- function(mu, sigma, n, pregen, u) {
+    .Call(`_covarepr_cvp_wrappednormrnd_raw`, mu, sigma, n, pregen, u)
+}
+
+cvp_delay2spec_raw <- function(delay, dftlen) {
+    .Call(`_covarepr_cvp_delay2spec_raw`, delay, dftlen)
+}
+
+cvp_spec2hspec_raw <- function(S) {
+    .Call(`_covarepr_cvp_spec2hspec_raw`, S)
+}
+
+cvp_replacezeros_raw <- function(x, u) {
+    .Call(`_covarepr_cvp_replacezeros_raw`, x, u)
+}
+
+cvp_spec_derivative_raw <- function(dftlen, fs) {
+    .Call(`_covarepr_cvp_spec_derivative_raw`, dftlen, fs)
+}
+
+cvp_hspec2minphaseloghspec_raw <- function(X) {
+    .Call(`_covarepr_cvp_hspec2minphaseloghspec_raw`, X)
+}
+
+cvp_hspec2minphasehspec_raw <- function(X) {
+    .Call(`_covarepr_cvp_hspec2minphasehspec_raw`, X)
+}
+
+cvp_spec2minphasespec_raw <- function(X) {
+    .Call(`_covarepr_cvp_spec2minphasespec_raw`, X)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }

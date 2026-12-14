@@ -150,3 +150,10 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - The file is `drugmanunwrapping.m` but the function inside is `DrugmanUnwrapping`; MATLAB resolves the file name.
 - `rand(1)` is drawn only for a reflection coefficient of exactly magnitude 1 with a nonzero remainder (e.g. `x = [1 3 5 1]`). Parity tests replay MATLAB's recorded draw; in R it uses `set.seed`. All 19 fixtures are exact.
 - The Schur-Cohn loop can in principle run forever in MATLAB (repeated `polyder` of a constant); the port errors after 100000 passes. All-zero input errors in both.
+
+## misc helpers (M3.1)
+- `spec2hspec`: the odd-length branch assigns `fhS`, so MATLAB errors; the port errors (`spec2hspec: ...`).
+- `spec_derivative`: for even `dftlen` the column goes through `hspec2spec`, whose `hS'` conjugates it, so the result is `-i*2*pi*f` (not `+i`); for odd `dftlen` the mirrored half is not conjugated. Both reproduced.
+- `wrappednormcdf` subtracts `N` (sum of `2N+1` normal cdfs); `sigma = 0` is a step function, `sigma < 0` is NaN, as `normcdf`.
+- `wrappednormestim` with `dim = 1` on a row vector returns the angles unchanged in MATLAB (it averages down columns); the port treats a vector as one column. The plotting branch (`nargout == 0`) is not ported.
+- `wrappednormrnd`, `replacezeros`: R's generator; tests replay MATLAB's recorded `rand` draws.
