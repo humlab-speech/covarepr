@@ -608,3 +608,72 @@ cvp_env_dap <- function(sins, fs, order, dftlen = 4096, opt = list()) {
   a <- a / a[1]
   list(g = g, a = a, E = cvp_gba2hspec(g, 1, a, dftlen))
 }
+
+#' Relative phase shift (PD, RPS) of harmonics
+#'
+#' Phase distortion or relative phase shift of the harmonic phases of each frame,
+#' optionally after removing the minimum-phase vocal tract phase estimated from the
+#' amplitude envelope. Harmonics a frame lacks get random phase (R's generator; `set.seed`
+#' applies).
+#' @param frames A list of frames, each a list with `t` (time), `f0` (Hz) and `sins`, a
+#'   matrix with rows frequency, amplitude and phase and the DC component in column 1.
+#' @param fs Sampling rate in Hz.
+#' @param opt List overriding the defaults `pd_vtf_rm = TRUE`, `dc_phase = 0` (`NA`: leave the
+#'   DC phase), `polarity_inv = FALSE`, `pd_method = 1` (0 instantaneous phase, 1 PD, 2 RPS),
+#'   `harm2freq = FALSE` and `dftlen = 4096`. The `usemex` option is not needed.
+#' @return A list with the phase matrix `PE` (one row per frame, wrapped), the amplitude
+#'   envelopes `AE` (`NULL` without `pd_vtf_rm`) and the options used.
+#' @export
+cvp_phase_rpspd <- function(frames, fs, opt = list()) .phase_rpspd(frames, fs, opt, stats::runif)
+
+.phase_rpspd <- function(frames, fs, opt, rand) {
+  fn <- "phase_rpspd"
+  fs <- .rate(fs, fn)
+  o <- utils::modifyList(list(pd_vtf_rm = TRUE, dc_phase = 0, polarity_inv = FALSE, pd_method = 1,
+                              harm2freq = FALSE, dftlen = 4096), as.list(opt))
+  o$dftlen <- .whole(o$dftlen, fn, "dftlen")
+  if (!is.list(frames) || !length(frames) || !all(vapply(frames, function(x)
+    is.list(x) && is.numeric(x$t) && is.numeric(x$f0) && is.numeric(x$sins) && length(dim(x$sins)) == 2 && nrow(x$sins) >= 3 && ncol(x$sins) >= 2, TRUE)))
+    .fail(fn, "frames must be a list of lists with t, f0 and a 3-row sins matrix with at least two columns (DC first)")
+  if (o$dftlen %% 2 != 0) .fail(fn, "dftlen must be even")
+  if (!(o$pd_method %in% 0:2)) .fail(fn, "pd_method must be 0, 1 or 2")
+  nf <- length(frames)
+  f0s <- cbind(vapply(frames, function(x) as.double(x$t), 0), vapply(frames, function(x) as.double(x$f0), 0))
+  Hmax <- max(vapply(frames, function(x) ncol(x$sins) - 1, 0), 0)
+  AE <- NULL
+  half <- o$dftlen / 2 + 1
+  if (o$pd_vtf_rm) {
+    F <- fs * (0:(o$dftlen / 2)) / o$dftlen
+    AE <- matrix(0, nf, half)
+    for (n in seq_len(nf)) {
+      E <- as.vector(cvp_env_interp(frames[[n]]$sins[1:2, -1, drop = FALSE], fs, o$dftlen, TRUE, "linear"))
+      AE[n, ] <- E[1:half]
+      full <- c(E[1:half], Conj(E[(half - 1):2]))        # hspec2spec
+      M <- cvp_spec2minphasespec(full)$M[1:half]
+      K <- ncol(frames[[n]]$sins)
+      fks <- f0s[n, 2] * (0:(K - 1))
+      vtfp <- cvp_interp1(F, cvp_unwrap(Arg(M)), fks, "linear", extrap = FALSE, fill = 0)
+      frames[[n]]$sins[3, ] <- cvp_wrap(frames[[n]]$sins[3, ] - vtfp)
+    }
+  }
+  PE <- matrix(cvp_wrap(2 * pi * rand(nf * (1 + Hmax))), nf, 1 + Hmax)
+  for (n in seq_len(nf)) {
+    K <- ncol(frames[[n]]$sins)
+    Ks <- 0:(K - 1)
+    pk <- frames[[n]]$sins[3, ]
+    if (!is.na(o$dc_phase)) pk[1] <- o$dc_phase
+    if (o$polarity_inv) pk <- pk + pi
+    ppk <- switch(o$pd_method + 1, pk, diff(cvp_unwrap(pk - Ks * pk[2])), pk - Ks * pk[2])
+    mino <- min(length(ppk), 1 + Hmax)
+    PE[n, 1:mino] <- ppk[1:mino]
+  }
+  PE <- matrix(cvp_wrap(as.vector(PE)), nf, 1 + Hmax)
+  if (o$harm2freq) {
+    dc <- if (is.na(o$dc_phase)) NULL else o$dc_phase
+    PE <- cvp_harmscale2hertzscale(PE, f0s, fs, o$dftlen, dc, cvp_unwrap, cvp_wrap, "linear", NaN)$X
+    idx <- which(is.na(PE))
+    if (length(idx)) PE[idx] <- cvp_wrap(2 * pi * rand(length(idx)))
+    PE <- matrix(PE, nf)
+  }
+  list(PE = PE, AE = AE, opt = o)
+}

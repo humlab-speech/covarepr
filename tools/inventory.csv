@@ -16,7 +16,7 @@
 "envelope/fwcep2hspec.m","fwcep2hspec","public","done","","done"
 "envelope/gba2hspec.m","gba2hspec","public","done","","done"
 "envelope/hspec2fwcep.m","hspec2fwcep","public","done","","done"
-"envelope/phase_rpspd.m","phase_rpspd","public","M3","","todo"
+"envelope/phase_rpspd.m","phase_rpspd","public","done","","done"
 "envelope/polystab2.m","polystab2","public","done","","done"
 "external/backcompatibility_2015/audioread.m","audioread","public","out","not COVAREP library code","out"
 "external/backcompatibility_2015/audiowrite.m","audiowrite","public","out","not COVAREP library code","out"

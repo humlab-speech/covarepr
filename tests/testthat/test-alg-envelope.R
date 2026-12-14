@@ -105,3 +105,21 @@ test_that("polystab2 matches MATLAB on stable input and stabilises otherwise", {
   expect_true(all(Mod(polyroot(rev(as.vector(b)))) <= 1 + 1e-9))
   expect_error(cvp_polystab2(numeric(0)), "^polystab2: ")
 })
+
+test_that("phase_rpspd matches MATLAB given the same random draws", {
+  for (case in fx_cases("phase_rpspd")) {
+    f <- fx_load("phase_rpspd", case)
+    frames <- lapply(seq_len(f$nf), function(n) list(t = f$t[n], f0 = f$f0[n], sins = f[[paste0("sins", n)]]))
+    u <- as.vector(f$u); pos <- 0
+    rand <- function(n) { r <- u[pos + seq_len(n)]; pos <<- pos + n; r }
+    opt <- list(pd_vtf_rm = f$pd_vtf_rm == 1, dc_phase = f$dc_phase, polarity_inv = f$polarity_inv == 1,
+                pd_method = f$pd_method, harm2freq = f$harm2freq == 1, dftlen = f$dftlen)
+    r <- covarepr:::.phase_rpspd(frames, f$fs, opt, rand)
+    expect_parity(r$PE, f$PE, label = paste(case, "PE"))
+    if (f$pd_vtf_rm == 1) expect_parity(r$AE, f$AE, label = paste(case, "AE")) else expect_null(r$AE)
+    expect_equal(pos, length(u), label = paste(case, "draws used"))
+  }
+  set.seed(2); r <- cvp_phase_rpspd(list(list(t = 0, f0 = 100, sins = rbind(c(0, 100, 200, 300, 400, 500), 1, 0.1))), 16000, list(dftlen = 256))
+  expect_equal(dim(r$PE), c(1, 6))
+  expect_error(cvp_phase_rpspd(list(), 16000), "^phase_rpspd: ")
+})
