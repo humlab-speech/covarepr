@@ -15,4 +15,12 @@ struct VadSrh { arma::vec SRHVal1, SRHVal2; };
 VadSrh vad_srh(const arma::vec& res, double fs, double F0min, double F0max);
 arma::mat vad_mfcc(const arma::vec& wave, double fs);   // 13 x frames
 
+
+struct VadFeatures { arma::mat MatFeat; arma::vec t; };            // 20 x frames; rows: 13 MFCC, 4 Sadjadi, CPP, SRH1, SRH2
+VadFeatures vad_drugman_features(const arma::vec& wave, double fs);
+
+struct VadNet { Net net; arma::vec minis, maxis; };
+struct VadDrugman { arma::vec Final, MFCC, Sadjadi, New, t; };
+VadDrugman vad_drugman(const arma::vec& wave, double fs, const VadNet& mfcc, const VadNet& sadjadi, const VadNet& novel);
+
 }

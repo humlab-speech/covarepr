@@ -18,6 +18,8 @@ end
 v = {'wide', struct('f0min', 20, 'f0max', 500); 'narrow', struct('f0min', 50, 'f0max', 400)};
 fx_each('vad_srh', v, @run_srh);
 fx_each('vad_mfcc', {'std', struct()}, @run_mfcc);
+fx_each('vad_feat', {'std', struct()}, @run_feat);
+fx_each('vad_drugman', {'std', struct()}, @run_drugman);
 
 function s = run_srh(c, p)
 [v1, v2] = VAD_SRH(c.x', c.fs, p.f0min, p.f0max);
@@ -25,4 +27,13 @@ s = struct('SRHVal1', v1(:), 'SRHVal2', v2(:));
 end
 function s = run_mfcc(c, ~)
 s = struct('MFCC', VAD_MFCC(c.x, c.fs));
+end
+
+function s = run_feat(c, ~)
+[F, t] = VAD_Drugman_FeatureExtraction(c.x, c.fs);
+s = struct('MatFeat', F, 't', t(:));
+end
+function s = run_drugman(c, ~)
+[fin, m, sj, nw, t] = VAD_Drugman(c.x, c.fs);
+s = struct('Final', fin(:), 'MFCC', m(:), 'Sadjadi', sj(:), 'New', nw(:), 't', t(:));
 end

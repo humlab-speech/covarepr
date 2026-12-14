@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"Final":{"type":"real","size":[47,1]},"MFCC":{"type":"real","size":[47,1]},"Sadjadi":{"type":"real","size":[47,1]},"New":{"type":"real","size":[47,1]},"t":{"type":"real","size":[47,1]},"fn":{"type":"char","value":"ok"},"id":{"type":"char","value":"syn_vowel"}}}

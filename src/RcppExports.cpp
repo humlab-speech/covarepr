@@ -958,6 +958,33 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_vad_drugman_features_raw
+Rcpp::List cvp_vad_drugman_features_raw(const arma::vec& wave, double fs);
+RcppExport SEXP _covarepr_cvp_vad_drugman_features_raw(SEXP waveSEXP, SEXP fsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_vad_drugman_features_raw(wave, fs));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_vad_drugman_raw
+Rcpp::List cvp_vad_drugman_raw(const arma::vec& wave, double fs, const Rcpp::List& mfcc, const Rcpp::List& sadjadi, const Rcpp::List& novel);
+RcppExport SEXP _covarepr_cvp_vad_drugman_raw(SEXP waveSEXP, SEXP fsSEXP, SEXP mfccSEXP, SEXP sadjadiSEXP, SEXP novelSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type mfcc(mfccSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type sadjadi(sadjadiSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::List& >::type novel(novelSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_vad_drugman_raw(wave, fs, mfcc, sadjadi, novel));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_peakslope_raw
 arma::mat cvp_peakslope_raw(const arma::vec& s, double fs);
 RcppExport SEXP _covarepr_cvp_peakslope_raw(SEXP sSEXP, SEXP fsSEXP) {
@@ -1100,6 +1127,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_fwcep2hspec_raw", (DL_FUNC) &_covarepr_cvp_fwcep2hspec_raw, 3},
     {"_covarepr_cvp_vad_srh_raw", (DL_FUNC) &_covarepr_cvp_vad_srh_raw, 4},
     {"_covarepr_cvp_vad_mfcc_raw", (DL_FUNC) &_covarepr_cvp_vad_mfcc_raw, 2},
+    {"_covarepr_cvp_vad_drugman_features_raw", (DL_FUNC) &_covarepr_cvp_vad_drugman_features_raw, 2},
+    {"_covarepr_cvp_vad_drugman_raw", (DL_FUNC) &_covarepr_cvp_vad_drugman_raw, 5},
     {"_covarepr_cvp_peakslope_raw", (DL_FUNC) &_covarepr_cvp_peakslope_raw, 2},
     {"_covarepr_cvp_mdq_raw", (DL_FUNC) &_covarepr_cvp_mdq_raw, 3},
     {"_covarepr_cvp_do_daless_decomp_raw", (DL_FUNC) &_covarepr_cvp_do_daless_decomp_raw, 3},

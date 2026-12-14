@@ -297,6 +297,14 @@ cvp_vad_mfcc_raw <- function(wave, fs) {
     .Call(`_covarepr_cvp_vad_mfcc_raw`, wave, fs)
 }
 
+cvp_vad_drugman_features_raw <- function(wave, fs) {
+    .Call(`_covarepr_cvp_vad_drugman_features_raw`, wave, fs)
+}
+
+cvp_vad_drugman_raw <- function(wave, fs, mfcc, sadjadi, novel) {
+    .Call(`_covarepr_cvp_vad_drugman_raw`, wave, fs, mfcc, sadjadi, novel)
+}
+
 cvp_peakslope_raw <- function(s, fs) {
     .Call(`_covarepr_cvp_peakslope_raw`, s, fs)
 }

@@ -35,3 +35,24 @@ cvp_vad_mfcc <- function(wave, fs) {
   fn <- "VAD_MFCC"
   cvp_vad_mfcc_raw(.signal(wave, fn, "wave"), .rate(fs, fn))
 }
+
+#' Voice activity detection by merging source and filter information
+#'
+#' Combines three neural networks, on mel cepstra, on the features of Sadjadi and
+#' Hansen, and on cepstral peak prominence and residual harmonics, into a speech
+#' presence probability every 10 ms. The signal is resampled to 16 kHz.
+#'
+#' @param wave Speech signal, a numeric vector; scaled to a peak of 1 if it exceeds it.
+#' @param fs Sampling rate in Hz.
+#'
+#' @return A list: `Outs_Final`, the probability (geometric mean of the three
+#'   networks), `Outs_MFCC`, `Outs_Sadjadi` and `Outs_New`, the individual outputs,
+#'   and `t`, the frame times in seconds.
+#' @references Drugman, T., Stylianou, Y., Kida, Y. and Akamine, M. (2015). Voice
+#'   activity detection: merging source and filter-based information. *IEEE Signal
+#'   Processing Letters*, 23(2), 252-256.
+#' @export
+cvp_vad_drugman <- function(wave, fs) {
+  fn <- "VAD_Drugman"
+  cvp_vad_drugman_raw(.signal(wave, fn, "wave"), .rate(fs, fn), cvp_net("vad_mfcc"), cvp_net("vad_sadjadi"), cvp_net("vad_new"))
+}

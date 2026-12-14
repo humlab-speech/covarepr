@@ -18,3 +18,19 @@ test_that("VAD_SRH matches MATLAB", {
 test_that("VAD_MFCC matches MATLAB", {
   for_cases("vad_mfcc", function(x, fs, f) expect_parity(cvp_vad_mfcc(x, fs), f$MFCC, label = f$case), error = "^vad: ")
 })
+
+test_that("VAD_Drugman_FeatureExtraction matches MATLAB", {
+  for_cases("vad_feat", function(x, fs, f) {
+    r <- suppressWarnings(cvp_vad_drugman_features_raw(x, fs))
+    expect_parity(r$t, f$t, label = paste(f$case, "t"))
+    for (i in seq_len(nrow(r$MatFeat))) expect_bound(r$MatFeat[i, ], f$MatFeat[i, ], vad_row_output(i), f$case)
+  }, error = "^vad: ")
+})
+test_that("VAD_Drugman matches MATLAB", {
+  for_cases("vad_drugman", function(x, fs, f) {
+    r <- suppressWarnings(cvp_vad_drugman(x, fs))
+    expect_parity(r$t, f$t, label = paste(f$case, "t"))
+    for (k in c("Final", "MFCC", "Sadjadi", "New"))   # PROPOSED absolute bounds, helper-bounds-vad.R
+      expect_parity(r[[paste0("Outs_", k)]], f[[k]], rel = 0, abs = vad_post_bounds[[k]], label = paste(f$case, k))
+  }, error = "^vad: ")
+})
