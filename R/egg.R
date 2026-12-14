@@ -259,3 +259,283 @@ cvp_oq_egg_sig <- function(s, fs, f0 = NULL, method) {
   }
   out
 }
+
+# ---- peakdet (Henrich et al.): closing and opening peaks of the differentiated EGG signal -------------------------
+
+#' Smoothing of the differentiated EGG signal
+#'
+#' Triangular smoothing mask of half-width `C_SMOO + 1`, `conv(.., 'same')`, scaled by `2 * C_SMOO`.
+#' @param dSIG Vector.
+#' @param C_SMOO Smoothing step (positive whole number).
+#' @return Vector as long as `dSIG`.
+#' @export
+cvp_smoo <- function(dSIG, C_SMOO) {
+  fn <- "smoo"
+  dSIG <- .signal(dSIG, fn, "dSIG"); C <- .whole(C_SMOO, fn, "C_SMOO")
+  if (C < 1) .fail(fn, "C_SMOO must be positive")
+  mask <- c(1:(C + 1), C:1) / C
+  n <- length(dSIG); lm <- length(mask)
+  full <- numeric(n + lm - 1)
+  for (j in seq_len(lm)) full[j:(j + n - 1)] <- full[j:(j + n - 1)] + mask[j] * dSIG
+  full[(C + 1):(C + n)] / (2 * C)
+}
+
+#' Rising and falling edges of the peaks above a threshold
+#'
+#' @param dSIG Vector.
+#' @param thresh Threshold.
+#' @return Two-column matrix of the first and last sample (1-based) of each excursion above `thresh`.
+#'   An error if there is none (COVAREP draws a figure there).
+#' @export
+cvp_rim <- function(dSIG, thresh) {
+  fn <- "rim"
+  dSIG <- .signal(dSIG, fn, "dSIG"); thresh <- .number(thresh, fn, "thresh")
+  n <- length(dSIG)
+  L <- integer(0); R <- integer(0)
+  for (i in seq_len(max(n - 2, 0)) + 1) {
+    a <- dSIG[i - 1]; b <- dSIG[i]; c <- dSIG[i + 1]
+    if (a <= thresh && b <= thresh && c > thresh) L <- c(L, i)
+    if (a > thresh && b <= thresh && c <= thresh) R <- c(R, i)
+  }
+  if (!length(L) && !length(R)) .fail(fn, "no single peak has been detected in the relevant portion of the signal (check the F0 ceiling)")
+  m <- max(length(L), length(R))
+  rims <- cbind(c(L, numeric(m - length(L))), c(R, numeric(m - length(R))))
+  if (rims[1, 1] > rims[1, 2]) {
+    if (m > 1) rims[1:(m - 1), 2] <- rims[2:m, 2]
+    rims <- rims[seq_len(m - 1), , drop = FALSE]
+  }
+  if (!nrow(rims)) .fail(fn, "no complete peak (COVAREP indexes an empty matrix here)")
+  if (rims[nrow(rims), 2] == 0) rims <- rims[seq_len(nrow(rims) - 1), , drop = FALSE]
+  if (!nrow(rims)) .fail(fn, "no complete peak (COVAREP indexes an empty matrix here)")
+  if (rims[1, 1] == 0) rims[1, 1] <- 1
+  rims
+}
+
+#' Closing peak edges of a differentiated EGG signal
+#'
+#' @param dSIG Differentiated (and smoothed) signal.
+#' @param COEF Four numbers: sampling rate, smoothing step, `toggle` (1: threshold from the largest opening peak) and the fixed threshold.
+#' @return Matrix as `cvp_rim`.
+#' @export
+cvp_cro <- function(dSIG, COEF) {
+  fn <- "CRO"
+  dSIG <- .signal(dSIG, fn, "dSIG")
+  if (!is.numeric(COEF) || length(COEF) < 4) .fail(fn, "COEF needs four numbers")
+  if (COEF[3] == 1) {
+    thresh <- -min(dSIG)
+    if (thresh > max(dSIG) / 12) thresh <- max(dSIG) / 12
+  } else thresh <- COEF[4]
+  cvp_rim(dSIG, thresh)
+}
+
+.peakshape <- function(dREI, method, propthresh) {
+  PA <- max(dREI); I <- which.max(dREI)
+  dd <- diff(dREI)
+  pv <- integer(0)
+  for (i in seq_len(max(length(dd) - 1, 0))) if (dd[i] > 0 && dd[i + 1] < 0 && dREI[i + 1] / PA > propthresh) pv <- c(pv, i + 1)
+  valid <- 0
+  nop <- length(pv)
+  if (length(pv) > 1) {
+    irel <- which.max(dREI[pv]); PA <- dREI[pv][irel]
+    pv <- pv[-irel]
+    if (method == 1) { I <- pv[1]; PA <- dREI[I] }
+    else if (method == 2) { I <- pv[length(pv)]; PA <- dREI[I] }
+    else if (method == 3) {
+      w <- 1
+      for (i in seq_along(pv)) {
+        dist <- pv[i] - I
+        ar <- dREI[pv[i]] / PA
+        dist <- (dist / 2) * ar / w
+        w <- w + ar
+        I <- I + dist
+      }
+    } else if (method == 4) valid <- 2
+  } else { PA <- max(dREI); I <- which.max(dREI) }
+  list(I = I, PA = PA, valid = valid, numberofpeaks = nop)
+}
+
+#' Closing instants (GCI) from the closing-peak edges
+#'
+#' For each peak interval the signal is resampled `resampC` times (spline) and differentiated; the peak position is
+#' picked among several peaks by `method` (0 highest, 1 first, 2 last, 3 barycentre, 4 flag for exclusion).
+#' @param SIG EGG signal.
+#' @param rims Matrix from `cvp_cro`, or `NULL`.
+#' @param resampC Resampling factor.
+#' @param Ts Sampling period in seconds.
+#' @param method Peak selection method.
+#' @param propthresh Relative height for a secondary peak to count.
+#' @return A list: `TGEI` (columns sample position, amplitude, time in s), `valid` (2 if the cycle is flagged by method 4).
+#' @export
+cvp_ampos <- function(SIG, rims, resampC, Ts, method, propthresh) {
+  fn <- "AMPOS"
+  SIG <- .signal(SIG, fn, "SIG")
+  if (is.null(rims) || !nrow(rims)) return(list(TGEI = matrix(numeric(0), 0, 3), valid = numeric(0)))
+  n <- nrow(rims)
+  TGEI <- matrix(0, n, 3); valid <- numeric(n)
+  for (z in seq_len(n)) {
+    peak <- SIG[rims[z, 1]:rims[z, 2]]
+    LP <- rims[z, 2] - rims[z, 1] + 1
+    REI <- if (resampC > 1) cvp_interp1(as.double(seq_len(LP)), peak, seq_len(resampC * LP) / resampC, "spline") else peak
+    dREI <- resampC * diff(REI)
+    ps <- .peakshape(dREI, method, propthresh)
+    TGEI[z, 1] <- ps$I / resampC + rims[z, 1]
+    TGEI[z, 2] <- ps$PA
+    valid[z] <- ps$valid
+    TGEI[z, 3] <- TGEI[z, 1] * Ts
+  }
+  list(TGEI = TGEI, valid = valid)
+}
+
+#' Flag closing peaks closer than the F0 ceiling allows
+#'
+#' @param TGEI Matrix from `cvp_ampos`.
+#' @param maxF F0 ceiling in Hz.
+#' @return Codes per peak: 0 single, 1 first of a multiple closing, 2 middle, 3 last.
+#' @export
+cvp_detectmult <- function(TGEI, maxF) {
+  n <- nrow(TGEI)
+  dp <- numeric(n)
+  if (n > 1) for (z in seq_len(n - 1)) {
+    if (1 / (TGEI[z + 1, 3] - TGEI[z, 3]) > maxF) {
+      if (z == 1) { dp[z] <- 1; dp[z + 1] <- 3 }
+      else if (dp[z - 1] %in% c(0, 3)) { dp[z] <- 1; dp[z + 1] <- 3 }
+      else if (dp[z - 1] %in% c(1, 2)) { dp[z] <- 2; dp[z + 1] <- 3 }
+    }
+  }
+  dp
+}
+
+#' Merge multiple closing peaks of a cycle into one
+#'
+#' @param TGEI Matrix from `cvp_ampos`.
+#' @param doublepeaks Codes from `cvp_detectmult`.
+#' @param method Selection method (0 highest, 1 first, 2 last, 3 barycentre). Method 4 only works when a previous
+#'   cycle left a selection behind (as in COVAREP, which then reuses it); otherwise it is an error.
+#' @return A list with `simppeak` (columns time in s, amplitude) and `BUND`, the number of peaks merged per multiple cycle.
+#' @export
+cvp_simp <- function(TGEI, doublepeaks, method) {
+  fn <- "simp"
+  n <- nrow(TGEI)
+  simp <- matrix(0, 0, 2); BUND <- numeric(0)
+  sel <- NULL
+  i <- 1
+  while (i <= n) {
+    if (doublepeaks[i] == 0) { simp <- rbind(simp, c(TGEI[i, 3], TGEI[i, 2])); i <- i + 1 }
+    else if (doublepeaks[i] == 1) {
+      PG <- matrix(0, 0, 2); inloop <- TRUE
+      while (inloop) {
+        if (i > n) .fail(fn, "a multiple closing is not terminated")
+        if (doublepeaks[i] %in% c(1, 2)) { PG <- rbind(PG, c(TGEI[i, 3], TGEI[i, 2])); i <- i + 1 }
+        else if (doublepeaks[i] == 3) { PG <- rbind(PG, c(TGEI[i, 3], TGEI[i, 2])); inloop <- FALSE; i <- i + 1 }
+        else if (doublepeaks[i] == 0) inloop <- FALSE
+      }
+      nb <- nrow(PG)
+      if (method == 0) { h <- which.max(PG[, 2]); sel <- c(PG[h, 1], PG[h, 2]) }
+      else if (method == 1) sel <- PG[1, ]
+      else if (method == 2) sel <- PG[nrow(PG), ]
+      else if (method == 3) {
+        im <- which.max(PG[, 2]); PA <- PG[im, 2]; TIM <- PG[im, 1]
+        PG <- PG[-im, , drop = FALSE]
+        w <- 1
+        for (k in seq_len(nrow(PG))) {
+          dist <- PG[k, 1] - TIM
+          ar <- PG[k, 2] / PA
+          dist <- (dist / 2) * ar / w
+          w <- w + ar
+          TIM <- TIM + dist
+        }
+        sel <- c(TIM, PA)
+      } else if (is.null(sel)) .fail(fn, "method ", method, " selects no peak (COVAREP's variable `selectedpeak` is undefined)")
+      simp <- rbind(simp, sel)
+      BUND <- c(BUND, nb)
+    } else .fail(fn, "inconsistent multiple-closing codes")
+  }
+  list(simppeak = unname(simp), BUND = BUND)
+}
+
+.egg_op <- function(simppeak, SIG, dSIG, COEF, Ts, method) {
+  Oq <- Oqval <- DEOPA <- numeric(0); goodperiods <- matrix(0, 0, 2)
+  if (!is.null(simppeak) && nrow(simppeak) > 1) {
+    n <- nrow(simppeak) - 1
+    goodperiods <- cbind(.mround(simppeak[1:n, 1] * (1 / Ts)), .mround(simppeak[2:(n + 1), 1] * (1 / Ts)))
+    Oq <- DEOPA <- Oqval <- numeric(n)
+    for (i in seq_len(n)) {
+      seg <- dSIG[.mround(goodperiods[i, 1]):.mround(goodperiods[i, 2])]
+      DEOPA[i] <- min(seg)
+      GOI <- which.min(seg) + goodperiods[i, 1]
+      Oq[i] <- 100 * ((goodperiods[i, 2] - GOI) / (goodperiods[i, 2] - goodperiods[i, 1]))
+    }
+    for (i in seq_len(n)) {
+      BE <- goodperiods[i, 1]; EN <- goodperiods[i, 2]
+      dx <- -dSIG[BE:EN]
+      L <- length(dx)
+      if (L > 16) { dx[1:8] <- 0; dx[(L - 7):L] <- 0 }
+      sx <- -SIG[BE:EN]
+      co <- COEF; co[3] <- 0; co[4] <- 0.70 * max(dx)
+      rimsO <- cvp_cro(dx, co)
+      am <- cvp_ampos(sx, rimsO, 1, Ts, method, 0.7)
+      maxF <- 1 / ((goodperiods[i, 2] - goodperiods[i, 1]) / 5)
+      dp <- cvp_detectmult(am$TGEI, maxF)
+      sp <- cvp_simp(am$TGEI, dp, method)$simppeak
+      if (nrow(sp) == 1) {
+        idx <- sp[1, 1] * (1 / Ts)
+        Oqval[i] <- 100 * (((goodperiods[i, 2] - goodperiods[i, 1]) - idx) / (goodperiods[i, 2] - goodperiods[i, 1]))
+      } else Oqval[i] <- 0
+    }
+  }
+  list(Oq = Oq, Oqval = Oqval, DEOPA = DEOPA, goodperiods = goodperiods)
+}
+
+#' Open quotient of each glottal cycle from an EGG signal (PEAKDET)
+#'
+#' The closing instants are the peaks of the smoothed differentiated EGG signal; the opening instants the minima of
+#' the derivative or the opening peaks. Henrich et al.'s `peakdet` returns for each cycle the closing times, the f0, the
+#' closing amplitude and open quotients by the derivative (`Oq`, `OqS` smoothed) and by the opening-peak
+#' method (`Oqval`, `OqvalS`).
+#' @param SIG EGG signal (vector).
+#' @param FS Sampling rate in Hz.
+#' @param F0 F0 ceiling in Hz used to detect double closing peaks (e.g. 500).
+#' @param smoothingstep Smoothing of the derivative (0 none; 1 to 3).
+#' @param Method Handling of multiple closing peaks: 0 highest, 1 first, 2 last, 3 barycentre.
+#' @return A list with `results` (one row per cycle: start and end time of the cycle in s, f0, closing amplitude, `Oq`, the
+#'   smoothed minimum derivative, `OqS`, `Oqval`, `OqvalS`), the smoothed derivative `SdSIG`, `SIG` and the derivative `dSIG`.
+#' @export
+cvp_peakdet <- function(SIG, FS, F0, smoothingstep, Method) {
+  fn <- "peakdet"
+  SIG <- .signal(SIG, fn, "SIG"); FS <- .rate(FS, fn); F0 <- .number(F0, fn, "F0")
+  smoothingstep <- .whole(smoothingstep, fn, "smoothingstep"); Method <- .whole(Method, fn, "Method")
+  if (length(SIG) < 4 || smoothingstep < 0) .fail(fn, "need at least four samples and a non-negative smoothing step")
+  COEF <- c(FS, smoothingstep, 1, 0)
+  Ts <- 1 / FS
+  resampC <- 100; propthresh <- 0.1
+  dSIG <- diff(SIG)
+  SdSIG <- if (smoothingstep > 0) cvp_smoo(dSIG, smoothingstep) else dSIG
+  rims <- cvp_cro(SdSIG, COEF)
+  am <- cvp_ampos(SIG, rims, resampC, Ts, Method, propthresh)
+  dp <- cvp_detectmult(am$TGEI, F0)
+  sp <- cvp_simp(am$TGEI, dp, Method)$simppeak
+  Fo <- if (nrow(sp) > 1) 1 / diff(sp[, 1]) else numeric(0)
+  op <- .egg_op(sp, SIG, dSIG, COEF, Ts, Method)
+  ops <- .egg_op(sp, SIG, SdSIG, COEF, Ts, Method)
+  res <- matrix(0, 0, 9)
+  if (length(Fo)) {
+    k <- seq_along(Fo)
+    res <- cbind(sp[k, 1], sp[k + 1, 1], Fo, sp[k, 2], op$Oq[k], ops$DEOPA[k], ops$Oq[k], op$Oqval[k], ops$Oqval[k])
+    ld <- nrow(res)
+    if (ld > 1 && all(res[ld, ] == res[ld - 1, ])) res <- res[seq_len(ld - 1), , drop = FALSE]
+  }
+  list(results = unname(res), SdSIG = SdSIG, SIG = SIG, dSIG = dSIG)
+}
+
+#' Clean the last line of a result sheet
+#'
+#' Zeroes the last non-zero line of `datasheet` when it repeats the one before (by its first column).
+#' @param datasheet Numeric matrix.
+#' @return The matrix, with that line set to 0.
+#' @export
+cvp_trimmer <- function(datasheet) {
+  if (!is.numeric(datasheet) || length(dim(datasheet)) != 2) .fail("trimmer", "datasheet must be a numeric matrix")
+  a <- sum(datasheet[, 1] != 0)
+  if (a > 1 && datasheet[a, 1] == datasheet[a - 1, 1]) datasheet[a, ] <- 0
+  datasheet
+}

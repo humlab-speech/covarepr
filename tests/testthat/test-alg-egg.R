@@ -39,3 +39,24 @@ test_that("frame-wise EGG functions match MATLAB", {
     expect_parity(r$Oq, as.vector(f$Oq), label = paste(case, "Oq")); expect_parity(r$f0, as.vector(f$f0mes), label = paste(case, "f0")); expect_parity(r$atimes, as.vector(f$atimes), label = paste(case, "atimes"))
   }
 })
+
+test_that("peakdet helpers match MATLAB", {
+  for (case in fx_cases("smoo")) { f <- fx_load("smoo", case); expect_parity(cvp_smoo(as.vector(f$x), f$C), as.vector(f$r), label = case) }
+  for (case in fx_cases("rim")) { f <- fx_load("rim", case); expect_parity(cvp_rim(as.vector(f$d), f$thresh), f$r, label = case) }
+  expect_error(cvp_rim(rep(0, 10), 0.5), "^rim: ")
+})
+test_that("peakdet matches MATLAB", {
+  for (case in fx_cases("peakdet")) {
+    f <- fx_load("peakdet", case)
+    run <- function() cvp_peakdet(as.vector(f$SIG), f$fs, f$F0, f$smoothingstep, f$Method)
+    if (f$fn == "error") { expect_error(suppressWarnings(run()), "^(rim|simp|peakdet): ", label = case); next }
+    r <- run()
+    expect_parity(r$results, f$results, label = paste(case, "results"))
+    if (f$Method == 0) { expect_parity(r$SdSIG, as.vector(f$SdSIG), label = paste(case, "SdSIG")); expect_parity(r$dSIG, as.vector(f$dSIG), label = paste(case, "dSIG")) }
+  }
+})
+
+test_that("trimmer matches MATLAB", {
+  for (case in fx_cases("trimmer")) { f <- fx_load("trimmer", case); expect_parity(cvp_trimmer(f$x), f$r, label = case) }
+  expect_error(cvp_trimmer(1:3), "^trimmer: ")
+})
