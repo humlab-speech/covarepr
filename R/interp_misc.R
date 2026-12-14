@@ -135,6 +135,7 @@ cvp_harmscale2hertzscale <- function(X, f0s, fs, dftlen, dcval = NULL, fn = NULL
 
 # MATLAB's a:s:b (positive step): the count tolerates rounding in (b - a) / s
 .colon <- function(a, s, b) {
+  if (anyNA(c(a, s, b))) return(NaN)   # MATLAB: a NaN end or step gives a single NaN
   if (!(s > 0) || b < a) return(numeric(0))
   n <- floor((b - a) / s + 2 * .Machine$double.eps * max(abs(a), abs(b)) / s)
   a + (0:n) * s

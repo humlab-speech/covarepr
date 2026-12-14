@@ -165,3 +165,9 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `harmscale2hertzscale`: `usemex` not ported; `varargin` becomes `method` plus `extrap` (`NULL`, fill value, or `"extrap"`). `fn` must be elementwise; the NaN pattern is taken from `X` before `fn`.
 - `irregsampling2uniformsampling`: `usemex` not ported (same values).
 - `gen_analysis_times`: the default `method = 3` leaves `at` undefined, so MATLAB errors; the port errors up front. A negative f0 in method 2 would loop forever in MATLAB; the port errors. Progress `disp` lines not ported.
+
+## envelope helpers (M3.3)
+- `env_fihr`, `env_fihrzp`: the weighting cosines round differently from MATLAB's; `lpc` amplifies this to 2.1e-11 (fihr) and 7.3e-12 (fihrzp) of max|LP|. Bounds approved 2026-12-14 (`helper-bounds-envelope.R`). `env_fihrzp` odd-length segments become even length (`2*round(n/2)` samples), as the `.m`.
+- `env_interp`: needs at least six components after DC/Nyquist extension (the mirroring indexes four to five points); `interp1fn` option not ported; the amplitude track `E` is a column. A median frequency step of 0 would loop forever in MATLAB; the port errors.
+- `env_extrap_sins_dcny`: matrix form only (not arrays of structures). MATLAB's loops test the *last* frequency but drop from the *front*, reproduced. Method 1 with the last component exactly at Nyquist gives a `NaN` column (`NaN:NaN:x` is `NaN`), reproduced. Method 0 with `mf0 <= 0` errors instead of looping forever.
+- `polystab2`: not ported yet; it needs `leja`, which is not in COVAREP (MATLAB fails when a root lies outside the circle). Planned with `env_dap`.
