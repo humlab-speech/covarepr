@@ -60,3 +60,28 @@ test_that("env_te matches MATLAB", {
     expect_parity(r$cc, f$cc, label = paste(case, "cc"))
   }
 })
+
+.frames_of <- function(f) lapply(seq_len(f$M), function(i) list(sins = f[[paste0("sins", i)]]))
+test_that("discrete cepstrum envelopes match MATLAB", {
+  for (case in fx_cases("env_dce_mfa")) {
+    f <- fx_load("env_dce_mfa", case)
+    r <- cvp_env_dce_mfa(.frames_of(f), f$fs, f$order, f$extrap == 1, dftlen = 512)
+    expect_parity(r$cc, as.vector(f$cc), label = paste(case, "cc"))
+    expect_parity(r$Dk, as.vector(f$Dk), label = paste(case, "Dk"))
+    expect_parity(r$E, as.vector(f$E), label = paste(case, "E"))
+    for (i in seq_len(f$M)) expect_parity(r$a[[i]], as.vector(f[[paste0("a", i)]]), label = paste(case, "a", i))
+  }
+  for (case in fx_cases("env_dce_sfa")) {
+    f <- fx_load("env_dce_sfa", case)
+    r <- cvp_env_dce_sfa(.frames_of(f)[[1]], f$fs, f$order, f$extrap == 1, lr = if (f$lr >= 0) f$lr, dftlen = 512)
+    expect_parity(r$cc, as.vector(f$cc), label = paste(case, "cc"))
+    expect_parity(r$E, as.vector(f$E), label = paste(case, "E"))
+  }
+  expect_error(cvp_env_dce_sfa(list(sins = matrix(1:6, 2)), 16000, 4, scale = "bark"), "^env_dce_sfa: ")
+})
+test_that("env_dli_mfa matches MATLAB", {
+  for (case in fx_cases("env_dli_mfa")) {
+    f <- fx_load("env_dli_mfa", case)
+    expect_parity(cvp_env_dli_mfa(.frames_of(f), f$fs, 512, f$extrap == 1), as.vector(f$E), label = case)
+  }
+})

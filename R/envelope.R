@@ -362,3 +362,148 @@ cvp_env_te <- function(S, order, mode = 513, maxit = 200, prec = 2, presmooth_fa
   .env_te(S, .number(order, fn, "order"), .whole(mode, fn, "mode"), .whole(maxit, fn, "maxit"), .number(prec, fn, "prec"),
           .number(presmooth_factor, fn, "presmooth_factor"), gamma, fn)
 }
+
+# Log amplitude as MATLAB's log: complex for negative or complex input, real when no imaginary part remains
+.logamp <- function(a) { l <- log(as.complex(a)); if (all(Im(l) == 0)) Re(l) else l }
+.frames <- function(af, fn, single = FALSE) {
+  if (single && !is.null(af$sins)) af <- list(af)
+  ok <- is.list(af) && length(af) >= 1 && all(vapply(af, function(x) is.list(x) && !is.null(x$sins) && length(dim(x$sins)) == 2 && nrow(x$sins) >= 2, TRUE))
+  if (!ok) .fail(fn, "af must be a frame (list with a `sins` matrix) or a list of frames")
+  af
+}
+.solve_c <- function(R, r, fn) {
+  if (is.complex(r)) .spd_solve(R, Re(r), fn) + 1i * .spd_solve(R, Im(r), fn) else .spd_solve(R, r, fn)
+}
+.cc_envelope <- function(cc, dftlen) {
+  x <- c(cc, numeric(dftlen - length(cc)))
+  stats::fft(x)[1:(dftlen %/% 2 + 1)]
+}
+.dce_args <- function(fs, order, extrap_dcny, scale, Bw, lr, dftlen, lr0, fn) {
+  if (!is.null(scale)) .fail(fn, "scale is not ported (COVAREP's SFA branch fails there; the frequency-scale functions are not part of the port)")
+  fs <- .rate(fs, fn); order <- .whole(order, fn, "order"); extrap_dcny <- .flag(extrap_dcny, fn, "extrap_dcny")
+  Bw <- if (is.null(Bw)) 2000 * (fs / 16000) else .number(Bw, fn, "Bw")
+  lr <- if (is.null(lr)) lr0 else .number(lr, fn, "lr")
+  dftlen <- .whole(dftlen, fn, "dftlen")
+  if (order < 1 || dftlen < order + 1 || !(Bw > 0)) .fail(fn, "need order >= 1, dftlen > order and Bw > 0")
+  list(fs = fs, order = order, extrap = extrap_dcny, Bw = Bw, lr = lr, dftlen = dftlen)
+}
+
+#' Discrete cepstrum envelope from sinusoids (single frame)
+#'
+#' Regularised weighted least-squares fit of a cepstrum to the log amplitudes of the
+#' sinusoids (DCE-SFA). The frequency-`scale` option is not ported (it fails in COVAREP).
+#' @param af A frame: a list with a matrix `sins` (row 1 frequencies in Hz, row 2 amplitudes, possibly complex).
+#' @param fs Sampling rate in Hz.
+#' @param order Cepstral order.
+#' @param extrap_dcny Add DC and Nyquist components first (`cvp_env_extrap_sins_dcny`).
+#' @param scale Must be `NULL`.
+#' @param Bw Gaussian weight width in Hz (default `2000 * fs / 16000`).
+#' @param lr Regularisation (default 0.035).
+#' @param dftlen Length of the transform for `E`.
+#' @return A list with the cepstrum `cc` (length `order + 1`) and the half-spectrum `E`.
+#' @export
+cvp_env_dce_sfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw = NULL, lr = NULL, dftlen = 4096) {
+  fn <- "env_dce_sfa"
+  a <- .dce_args(fs, order, extrap_dcny, scale, Bw, lr, dftlen, 0.035, fn)
+  sins <- .frames(af, fn, TRUE)[[1]]$sins
+  if (a$extrap) sins <- cvp_env_extrap_sins_dcny(sins, a$fs)
+  fk <- Re(sins[1, ]); ak <- .logamp(sins[2, ])
+  wk <- exp(-fk^2 / (2 * a$Bw * a$Bw)); wk <- wk / sum(wk)
+  Bk <- cbind(1, cos((2 * pi * fk / a$fs) %o% seq_len(a$order)))
+  BWB <- t(Bk) %*% (wk * Bk)
+  rt <- t(Bk) %*% (wk * ak)
+  if (a$lr > 0) BWB <- BWB + a$lr * diag(nrow(BWB))
+  cc <- as.vector(.solve_c(BWB, as.vector(rt), fn))
+  list(cc = cc, E = exp(.cc_envelope(cc, a$dftlen)))
+}
+
+#' Discrete cepstrum envelope from sinusoids of several frames
+#'
+#' Multi-frame analysis (DCE-MFA): one cepstrum for all frames with a log-energy
+#' correction per frame, iterated until the error improves by less than 0.1%.
+#' The frequency-`scale` option is not ported.
+#' @inheritParams cvp_env_dce_sfa
+#' @param af A list of frames (each a list with a matrix `sins`).
+#' @param lr Regularisation (default 0).
+#' @return A list: the cepstrum `cc`, the log-energy corrections `Dk`, the half-spectrum `E`
+#'   and `a`, the corrected log amplitudes of each frame.
+#' @export
+cvp_env_dce_mfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw = NULL, lr = NULL, dftlen = 4096) {
+  fn <- "env_dce_mfa"
+  a <- .dce_args(fs, order, extrap_dcny, scale, Bw, lr, dftlen, 0, fn)
+  af <- .frames(af, fn)
+  M <- length(af)
+  fk <- ak <- Bk <- wk <- vector("list", M)
+  BWB <- 0; rt <- 0; erI <- 0
+  quad <- function(h, w) Re(sum(Conj(h) * w * h))
+  for (k in seq_len(M)) {
+    sins <- af[[k]]$sins
+    if (a$extrap) sins <- cvp_env_extrap_sins_dcny(sins, a$fs)
+    fk[[k]] <- Re(sins[1, ]); ak[[k]] <- .logamp(sins[2, ])
+    Nk <- length(fk[[k]])
+    Bk[[k]] <- cbind(1, 2 * cos((2 * pi * fk[[k]] / a$fs) %o% seq_len(a$order)))
+    wk[[k]] <- exp(-fk[[k]]^2 / (2 * a$Bw * a$Bw)) / Nk
+    BWB <- BWB + t(Bk[[k]]) %*% (wk[[k]] * Bk[[k]])
+    dk <- sum(wk[[k]] * ak[[k]]) / sum(wk[[k]])
+    erI <- erI + quad(ak[[k]] - dk, wk[[k]])
+    rt <- rt + t(Bk[[k]]) %*% (wk[[k]] * (ak[[k]] - dk))
+  }
+  A <- if (a$lr == 0) BWB else BWB + a$lr * diag(nrow(BWB))
+  cc <- as.vector(.solve_c(A, as.vector(rt), fn)); cc[1] <- 0
+  iter <- 1
+  repeat {
+    er <- 0; rt <- 0; Dk <- numeric(M)
+    for (k in seq_len(M)) {
+      dk <- sum(wk[[k]] * (ak[[k]] - Bk[[k]] %*% cc)) / sum(wk[[k]])
+      h <- ak[[k]] - dk - as.vector(Bk[[k]] %*% cc)
+      er <- er + quad(h, wk[[k]])
+      rt <- rt + t(Bk[[k]]) %*% (wk[[k]] * (ak[[k]] - dk))
+      Dk[k] <- dk
+    }
+    cc <- as.vector(.solve_c(A, as.vector(rt), fn)); cc[1] <- 0
+    if (abs((erI - er) / er) < 0.001) break
+    if (iter >= 1000) .fail(fn, "no convergence in 1000 iterations")
+    erI <- er; iter <- iter + 1
+  }
+  ci <- (M - 1) %/% 2 + 1
+  cc[1] <- cc[1] + Dk[ci]
+  Dk <- Dk - Dk[ci]
+  cc[-1] <- 2 * cc[-1]
+  list(cc = cc, Dk = Dk, E = exp(.cc_envelope(cc, a$dftlen)), a = Map(function(x, d) x - d, ak, Dk))
+}
+
+#' Envelope from the derivative of the log amplitude (dLI-MFA)
+#'
+#' Averages (Hamming-weighted) the frequency derivative of the interpolated log
+#' amplitude over frames, integrates it, and fixes the level on the centre frame
+#' between 0 and 4 kHz.
+#' @param af A list of frames (each a list with a matrix `sins`).
+#' @param fs Sampling rate in Hz.
+#' @param dftlen Even number of bins of the full spectrum.
+#' @param extrap_dcny Add DC and Nyquist components first.
+#' @return The half-spectrum envelope (`dftlen / 2 + 1` values, linear amplitude).
+#' @export
+cvp_env_dli_mfa <- function(af, fs, dftlen, extrap_dcny = TRUE) {
+  fn <- "env_dli_mfa"
+  fs <- .rate(fs, fn); dftlen <- .whole(dftlen, fn, "dftlen"); extrap_dcny <- .flag(extrap_dcny, fn, "extrap_dcny")
+  if (dftlen %% 2 != 0 || dftlen < 2) .fail(fn, "dftlen must be even")
+  af <- .frames(af, fn)
+  sl <- lapply(af, function(x) if (extrap_dcny) cvp_env_extrap_sins_dcny(x$sins, fs) else x$sins)
+  F <- fs * (0:(dftlen / 2)) / dftlen
+  M <- length(sl)
+  dA <- NULL
+  for (k in seq_len(M)) {
+    A <- cvp_interp1(Re(sl[[k]][1, ]), .logamp(sl[[k]][2, ]), F, "linear", extrap = TRUE)
+    dA <- rbind(dA, diff(A))
+  }
+  win <- .hamming(M); win <- win / sum(win)
+  mA <- colSums(dA * win)
+  E <- cumsum(mA)
+  E <- c(E[1], E)
+  ci <- (M - 1) %/% 2 + 1
+  fc <- Re(sl[[ci]][1, ])
+  ek <- cvp_interp1(F, E, fc, "linear")
+  ak <- .logamp(sl[[ci]][2, ])
+  idx <- which(fc > 0 & fc < 4000)
+  exp(E + mean(ak[idx]) - mean(ek[idx]))
+}
