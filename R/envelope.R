@@ -507,3 +507,104 @@ cvp_env_dli_mfa <- function(af, fs, dftlen, extrap_dcny = TRUE) {
   idx <- which(fc > 0 & fc < 4000)
   exp(E + mean(ak[idx]) - mean(ek[idx]))
 }
+
+# Leja ordering of the roots (not part of COVAREP): start at the largest modulus, then take the root
+# maximising the product of the distances to those already chosen
+.leja <- function(v) {
+  n <- length(v)
+  if (n < 2) return(v)
+  out <- v[which.max(Mod(v))]
+  rest <- v[-which.max(Mod(v))]
+  while (length(rest)) {
+    score <- vapply(rest, function(z) sum(log(Mod(z - out) + .Machine$double.xmin)), 0)
+    k <- which.max(score)
+    out <- c(out, rest[k]); rest <- rest[-k]
+  }
+  out
+}
+.poly <- function(v) { p <- 1; for (z in v) p <- c(p, 0) - z * c(0, p); p }
+.roots <- function(a) {
+  nz <- which(a != 0)
+  if (!length(nz)) return(complex(0))
+  core <- a[nz[1]:nz[length(nz)]]
+  c(if (length(core) > 1) polyroot(rev(core)) else complex(0), complex(length(a) - nz[length(nz)]))
+}
+
+#' Move the roots of a polynomial inside a circle
+#'
+#' Roots with modulus above `modmax` are put on the circle of radius `modmax` (same
+#' angle), and the polynomial is rebuilt from the roots in Leja order. Stable
+#' polynomials are returned unchanged. Unlike COVAREP, which needs a `leja` function
+#' it does not contain (MATLAB fails for any unstable input), this works for every input,
+#' so only the stable case is checked against MATLAB. Roots come from `polyroot`.
+#' @param a Polynomial coefficients (descending powers, leading nonzero first).
+#' @param modmax Largest root modulus.
+#' @return Column vector of coefficients.
+#' @export
+cvp_polystab2 <- function(a, modmax = 1) {
+  fn <- "polystab2"
+  if (!(is.numeric(a) || is.complex(a)) || !length(a) || any(!is.finite(a))) .fail(fn, "a must be a non-empty finite numeric or complex vector")
+  a <- as.vector(a); modmax <- .number(modmax, fn, "modmax")
+  b <- a
+  v <- .roots(a)
+  idx <- Mod(v) > modmax
+  it <- 0
+  while (any(idx)) {
+    if ((it <- it + 1) > 100) { warning(fn, ": roots did not settle inside the circle after 100 passes", call. = FALSE); break }
+    v[idx] <- modmax * exp(1i * Arg(v[idx]))
+    b <- a[which(a != 0)[1]] * .poly(.leja(v))
+    if (!is.complex(a)) b <- Re(b)
+    a <- b
+    v <- .roots(a)
+    idx <- Mod(v) > modmax
+  }
+  matrix(b, ncol = 1)
+}
+
+#' Discrete all-pole (DAP) envelope
+#'
+#' Fits an all-pole model to the sinusoidal peaks by iterating the Itakura-Saito
+#' criterion (Eq. 14 in El-Jaroudi and Makhoul). The Leja-ordered stabilisation with
+#' `minbw` uses `cvp_polystab2`, which MATLAB cannot run when it has to move a root,
+#' so results with `minbw` have no MATLAB reference. The debug plots are not ported.
+#' @param sins Matrix: row 1 frequencies in Hz, row 2 (complex) amplitudes.
+#' @param fs Sampling rate in Hz.
+#' @param order AR order.
+#' @param dftlen Length of the full spectrum for `E`.
+#' @param opt List overriding the defaults `maxit = 50`, `alpha = 0.5`,
+#'   `dISthresh = 10e-7` and `minbw = NULL` (minimum pole bandwidth in Hz).
+#' @return A list with the gain `g`, the AR polynomial `a` (leading 1) and the half spectrum `E`.
+#' @export
+cvp_env_dap <- function(sins, fs, order, dftlen = 4096, opt = list()) {
+  fn <- "env_dap"
+  sins <- .sins(sins, fn); fs <- .rate(fs, fn); order <- .whole(order, fn, "order"); dftlen <- .whole(dftlen, fn, "dftlen")
+  o <- utils::modifyList(list(maxit = 50, alpha = 0.5, dISthresh = 10e-7, minbw = NULL), as.list(opt))
+  if (order < 1 || ncol(sins) < 2) .fail(fn, "need order >= 1 and at least two sinusoids")
+  minrr <- if (!is.null(o$minbw)) cvp_bandwidth2rootradius(o$minbw, fs)
+  wm <- 2 * pi * Re(sins[1, ]) / fs
+  P <- Mod(sins[2, ])
+  N <- length(P)
+  B <- exp(-1i * (wm %o% (0:order)))
+  Binv <- exp(1i * (wm %o% (0:order)))
+  R <- as.vector((1 / N) * Re(matrix(P^2, 1) %*% Binv))
+  Rmat <- outer(0:order, 0:order, function(i, j) R[abs(i - j) + 1])
+  Rmatinv <- tryCatch(solve(Rmat), error = function(e) .fail(fn, "the autocorrelation matrix is singular"))
+  lv <- cvp_levinson(R, order)
+  a <- as.vector(lv$a) / sqrt(lv$e)
+  err <- rep(NA_real_, o$maxit)
+  it <- 1; cont <- TRUE
+  while (cont && it < o$maxit) {
+    A <- as.vector(B %*% a)
+    h <- (1 / N) * Re(as.vector(t(B) %*% (1 / A)))
+    anew <- a * (1 - o$alpha) + o$alpha * as.vector(Rmatinv %*% h)
+    if (!is.null(minrr)) anew <- as.vector(cvp_polystab2(anew, minrr))
+    Phat <- 1 / Mod(as.vector(B %*% anew))
+    err[it] <- 1 / N * sum(P / Phat - log(P / Phat) - 1)
+    if (it > 2) cont <- err[it - 1] - err[it] > o$dISthresh
+    a <- anew
+    it <- it + 1
+  }
+  g <- 1 / a[1]
+  a <- a / a[1]
+  list(g = g, a = a, E = cvp_gba2hspec(g, 1, a, dftlen))
+}

@@ -85,3 +85,23 @@ test_that("env_dli_mfa matches MATLAB", {
     expect_parity(cvp_env_dli_mfa(.frames_of(f), f$fs, 512, f$extrap == 1), as.vector(f$E), label = case)
   }
 })
+
+test_that("env_dap matches MATLAB", {
+  for (case in fx_cases("env_dap")) {
+    f <- fx_load("env_dap", case)
+    opt <- if (case == "opt") list(maxit = f$maxit, alpha = f$alpha, dISthresh = f$dISthresh) else list()
+    r <- cvp_env_dap(f$sins, f$fs, f$order, f$dftlen, opt)
+    expect_parity(r$g, as.vector(f$g), label = paste(case, "g"))
+    expect_parity(r$a, as.vector(f$a), label = paste(case, "a"))
+    expect_parity(r$E, as.vector(f$E), label = paste(case, "E"))
+  }
+})
+test_that("polystab2 matches MATLAB on stable input and stabilises otherwise", {
+  for (case in fx_cases("polystab2")) {
+    f <- fx_load("polystab2", case)
+    expect_parity(cvp_polystab2(as.vector(f$a), f$modmax), f$b, label = case)
+  }
+  b <- cvp_polystab2(c(1, -3, 2.5, -0.6))   # roots 2.17, 0.4+-0.1i (radius > 1 for the first)
+  expect_true(all(Mod(polyroot(rev(as.vector(b)))) <= 1 + 1e-9))
+  expect_error(cvp_polystab2(numeric(0)), "^polystab2: ")
+})
