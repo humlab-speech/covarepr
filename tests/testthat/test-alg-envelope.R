@@ -48,3 +48,15 @@ test_that("env_xlp_avs matches MATLAB", {
     expect_parity(r$Z, f$Z, label = paste(case, "Z"))
   }
 })
+
+test_that("env_te matches MATLAB", {
+  for (case in fx_cases("env_te")) {
+    f <- fx_load("env_te", case)
+    gamma <- if (f$hasgamma == 1) f$gamma
+    if (f$fn == "error") { expect_error(cvp_env_te(f$S, f$order, f$mode, f$maxit, f$prec, f$pf, gamma), "^env_te: ", label = case); next }
+    r <- cvp_env_te(f$S, f$order, f$mode, f$maxit, f$prec, f$pf, gamma)
+    expect_parity(r$E, f$E, label = paste(case, "E"))
+    expect_identical(r$n, as.vector(f$n), label = paste(case, "n"))
+    expect_parity(r$cc, f$cc, label = paste(case, "cc"))
+  }
+})

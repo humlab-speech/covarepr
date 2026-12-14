@@ -263,3 +263,102 @@ cvp_env_xlp_avs <- function(s, p, m = NULL) {
   R <- tcrossprod(D) / N
   list(A = c(1, -.spd_solve(R[-1, -1, drop = FALSE], R[-1, 1], fn)), Z = Z)
 }
+
+.genlog <- function(x, gamma) if (gamma == 0) log(x) else (x^gamma - 1) / gamma
+.igenlog <- function(y, gamma) if (gamma == 0) exp(y) else exp(log(gamma * y + 1) / gamma)
+.hamming <- function(L) if (L == 1) 1 else 0.54 - 0.46 * cos(2 * pi * (0:(L - 1)) / (L - 1))
+# Row-wise transforms of a matrix
+.rfft <- function(M, n = ncol(M)) {
+  if (n > ncol(M)) M <- cbind(M, matrix(0, nrow(M), n - ncol(M)))
+  t(matrix(stats::mvfft(t(M)), n, nrow(M)))
+}
+.rifft_re <- function(M) t(matrix(Re(stats::mvfft(t(M), inverse = TRUE)), ncol(M), nrow(M))) / ncol(M)
+
+.env_te <- function(S, order, mode, maxit, prec, pf, gamma, fn) {
+  if (ncol(S) == 1) S <- t(S)
+  fnlog <- if (is.null(gamma)) log else function(x) .genlog(x, gamma)
+  fnexp <- if (is.null(gamma)) exp else function(y) .igenlog(y, gamma)
+  dblim <- log(10^(prec / 20))
+  N <- ncol(S)
+  if (N %% 2 == 1 && bitwAnd(mode, 513L) != 0) .fail(fn, "an odd dftlen needs mode 0 (COVAREP indexes end/2)")
+  order <- min(order, N / 2 - 1)
+  if (bitwAnd(mode, 1L)) {
+    order <- min(.mround(1.2 * order), N / 2 - 1)
+    win <- .hamming(2 * order + 1)
+    win <- win[(order + 1):(2 * order + 1)]
+  }
+  if (order != trunc(order) || order < 1) .fail(fn, "order must be a whole number between 1 and dftlen/2 - 1")
+  A <- fnlog(abs(S))
+  nr <- nrow(S)
+  cc <- matrix(0, nr, 1 + order)
+  half <- N %/% 2 + 1
+  mirror <- function(h) cbind(h, Conj(h[, (ncol(h) - 1):2, drop = FALSE]))
+  if (bitwAnd(mode, 512L)) {
+    pE <- mirror(.env_te(S, .mround(order / pf), 1L, 200, 2, 2, NULL, fn)$E)
+    slim <- .mround(0.25 * N / order)
+    if (slim >= 1) A[, 1:slim] <- fnlog(abs(pE[, 1:slim]))
+    r <- (half - slim + 2):half
+    if (length(r) && r[1] <= half) A[, r] <- fnlog(abs(pE[, r]))
+    A <- mirror(A[, 1:half, drop = FALSE])
+  }
+  A0 <- A
+  n <- 0
+  lVf <- matrix(NA_complex_, nr, N)
+  idxf <- seq_len(nr)
+  lV <- NULL
+  while (n < maxit) {
+    cca <- .rifft_re(A)
+    ccp <- cbind(cca[, 1], 2 * cca[, 2:(1 + order), drop = FALSE])
+    if (bitwAnd(mode, 1L)) {
+      Eo <- sqrt(rowSums((2 * cca[, if (order + 2 <= N / 2) (order + 2):(N / 2) else integer(0), drop = FALSE])^2))
+      Ei <- sqrt(rowSums(ccp[, 1:(order + 1), drop = FALSE]^2))
+      lambda <- (Ei + Eo) / Ei
+      cc <- (lambda %o% win) * (ccp - cc) + cc    # Eq. (5) in the reference
+    } else cc <- ccp
+    lV <- .rfft(cc, N)
+    A <- pmax(A, Re(lV))
+    maxdiff <- apply(A0 - Re(lV), 1, max)
+    n <- n + 1
+    idx <- maxdiff <= dblim
+    if (any(idx)) {
+      lVf[idxf[idx], ] <- lV[idx, ]
+      if (all(idx) || n >= maxit) {
+        if (!all(idx)) .fail(fn, "rows converged in the last iteration while others did not (COVAREP's assignment fails)")
+      }
+      idxf <- idxf[!idx]
+      A <- A[!idx, , drop = FALSE]; cc <- cc[!idx, , drop = FALSE]; A0 <- A0[!idx, , drop = FALSE]
+    }
+    if (nrow(A) == 0) { lV <- NULL; break }
+  }
+  if (length(idxf)) lVf[idxf, ] <- lV
+  lVf <- lVf[, 1:half, drop = FALSE]
+  list(E = fnexp(lVf), cc = cc, n = n)
+}
+
+#' True envelope of a spectrum
+#'
+#' Iterative cepstral smoothing (true envelope): the log amplitude is replaced by
+#' the larger of itself and its cepstrally smoothed version until the smoothed
+#' curve is within `prec` dB of the data. The result is complex: `exp` of the
+#' transform of the cepstrum, i.e. the minimum-phase envelope. The `winlen` argument
+#' of the MATLAB function (not implemented there) is left out.
+#' @param S Full spectra, one per row (a column is one spectrum).
+#' @param order Cepstral order.
+#' @param mode Bit 1: smoothing window; bit 512: presmoothing of the ends. Default 513. An odd
+#'   `dftlen` works only with `mode = 0` (COVAREP indexes `end/2`).
+#' @param maxit Maximum number of iterations.
+#' @param prec Precision in dB.
+#' @param presmooth_factor Order divisor for the presmoothing.
+#' @param gamma Optional generalised-log exponent (`NULL` is the plain log).
+#' @return A list: `E` (half spectra, one row each), the cepstra `cc` of the rows that
+#'   did not converge, and the iteration count `n`.
+#' @export
+cvp_env_te <- function(S, order, mode = 513, maxit = 200, prec = 2, presmooth_factor = 2, gamma = NULL) {
+  fn <- "env_te"
+  if (!(is.numeric(S) || is.complex(S)) || length(dim(S)) > 2 || length(S) < 4) .fail(fn, "S must be a numeric or complex vector or matrix")
+  S <- if (is.null(dim(S))) matrix(S, 1) else S
+  if (nrow(S) == 0) .fail(fn, "S has no rows")
+  if (!is.null(gamma)) gamma <- .number(gamma, fn, "gamma")
+  .env_te(S, .number(order, fn, "order"), .whole(mode, fn, "mode"), .whole(maxit, fn, "maxit"), .number(prec, fn, "prec"),
+          .number(presmooth_factor, fn, "presmooth_factor"), gamma, fn)
+}

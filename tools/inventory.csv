@@ -10,7 +10,7 @@
 "envelope/env_fihrzp.m","env_fihrzp","public","done","","done"
 "envelope/env_interp.m","env_interp","public","done","","done"
 "envelope/env_swlp_ste.m","env_swlp_ste","public","done","","done"
-"envelope/env_te.m","env_te","public","M3","","todo"
+"envelope/env_te.m","env_te","public","done","","done"
 "envelope/env_wlp_ste.m","env_wlp_ste","public","done","","done"
 "envelope/env_xlp_avs.m","env_xlp_avs","public","done","","done"
 "envelope/fwcep2hspec.m","fwcep2hspec","public","done","","done"
