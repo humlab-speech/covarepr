@@ -198,3 +198,9 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 
 ## glottal models (M4.1)
 - `gfm_spec_lf`: the formula divides by zero at 0 Hz (MATLAB and the port give NaN/Inf, not compared); pass harmonics only. A parameter set with no sign change in the search for `a` is an error; a degenerate `Ta` can instead fail inside `fzero` ("fzero: ..."), as MATLAB.
+
+## sinusoidal helpers (M4.2)
+- `sin2shm`: the returned spectrum is the conjugate of the one built from amplitudes and phases (`hspec2spec` transposes the column with `'`). `dc_extrap = 2` needs `lin2db`/`db2lin`, which are not in COVAREP (MATLAB errors); the port errors. `opt` is merged into the defaults (MATLAB needs it complete).
+- `sin2sig`: `deriv = 1` references an undefined variable in the `.m`; the port accepts `deriv = 0` only.
+- `mainlobebw`, `get_optimal_winlen`, `interp1_extrapbounds` are private in COVAREP; they are exported as `cvp_*` and were compared against copies of the private files. `interp1_extrapbounds` of an all-NaN vector returns it unchanged, as MATLAB.
+- `mainlobebw`: a window whose spectrum never goes negative (no lobe edge) is an error in both.

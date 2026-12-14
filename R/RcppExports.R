@@ -357,6 +357,10 @@ cvp_se_vq_raw <- function(x, fs, F0mean, creak) {
     .Call(`_covarepr_cvp_se_vq_raw`, x, fs, F0mean, creak)
 }
 
+cvp_mainlobebw_raw <- function(win, fs) {
+    .Call(`_covarepr_cvp_mainlobebw_raw`, win, fs)
+}
+
 cvp_fcht_raw <- function(x, ahat, N, ks) {
     .Call(`_covarepr_cvp_fcht_raw`, x, ahat, N, ks)
 }

@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"ok"},"sins":{"type":"real","size":[3,41]},"nbh":{"type":"real","size":[1,1]},"max_freq":{"type":"real","size":[1,1]},"prevpow2":{"type":"real","size":[1,1]},"dc_extrap":{"type":"real","size":[1,1]},"M":{"type":"complex","size":[64,1]}},"meta":{}}
