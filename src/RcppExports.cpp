@@ -997,6 +997,34 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_gba2hspec_frame_raw
+arma::cx_vec cvp_gba2hspec_frame_raw(double g, const arma::vec& b, const arma::vec& a, double dftlen);
+RcppExport SEXP _covarepr_cvp_gba2hspec_frame_raw(SEXP gSEXP, SEXP bSEXP, SEXP aSEXP, SEXP dftlenSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type g(gSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type b(bSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type a(aSEXP);
+    Rcpp::traits::input_parameter< double >::type dftlen(dftlenSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_gba2hspec_frame_raw(g, b, a, dftlen));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_gba2hspec_frames_raw
+arma::cx_mat cvp_gba2hspec_frames_raw(const arma::vec& g, const arma::mat& b, const arma::mat& a, double dftlen);
+RcppExport SEXP _covarepr_cvp_gba2hspec_frames_raw(SEXP gSEXP, SEXP bSEXP, SEXP aSEXP, SEXP dftlenSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type g(gSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type b(bSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type a(aSEXP);
+    Rcpp::traits::input_parameter< double >::type dftlen(dftlenSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_gba2hspec_frames_raw(g, b, a, dftlen));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_hspec2spec_raw
 arma::cx_mat cvp_hspec2spec_raw(const arma::cx_mat& hS, bool has_nyquist);
 RcppExport SEXP _covarepr_cvp_hspec2spec_raw(SEXP hSSEXP, SEXP has_nyquistSEXP) {
@@ -1232,6 +1260,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_se_vq_raw", (DL_FUNC) &_covarepr_cvp_se_vq_raw, 4},
     {"_covarepr_cvp_fcht_raw", (DL_FUNC) &_covarepr_cvp_fcht_raw, 4},
     {"_covarepr_cvp_fchtgram_raw", (DL_FUNC) &_covarepr_cvp_fchtgram_raw, 6},
+    {"_covarepr_cvp_gba2hspec_frame_raw", (DL_FUNC) &_covarepr_cvp_gba2hspec_frame_raw, 4},
+    {"_covarepr_cvp_gba2hspec_frames_raw", (DL_FUNC) &_covarepr_cvp_gba2hspec_frames_raw, 4},
     {"_covarepr_cvp_hspec2spec_raw", (DL_FUNC) &_covarepr_cvp_hspec2spec_raw, 2},
     {"_covarepr_cvp_hspec2fwcep_raw", (DL_FUNC) &_covarepr_cvp_hspec2fwcep_raw, 3},
     {"_covarepr_cvp_fwcep2hspec_raw", (DL_FUNC) &_covarepr_cvp_fwcep2hspec_raw, 3},

@@ -305,6 +305,14 @@ cvp_fchtgram_raw <- function(x, win, noverlap, dftlen, fs, f0s) {
     .Call(`_covarepr_cvp_fchtgram_raw`, x, win, noverlap, dftlen, fs, f0s)
 }
 
+cvp_gba2hspec_frame_raw <- function(g, b, a, dftlen) {
+    .Call(`_covarepr_cvp_gba2hspec_frame_raw`, g, b, a, dftlen)
+}
+
+cvp_gba2hspec_frames_raw <- function(g, b, a, dftlen) {
+    .Call(`_covarepr_cvp_gba2hspec_frames_raw`, g, b, a, dftlen)
+}
+
 cvp_hspec2spec_raw <- function(hS, has_nyquist) {
     .Call(`_covarepr_cvp_hspec2spec_raw`, hS, has_nyquist)
 }

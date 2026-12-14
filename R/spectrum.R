@@ -47,3 +47,34 @@ cvp_fchtgram <- function(x, win, noverlap, dftlen, fs, f0s) {
     warning(fn, ": The focal point of the FChT is inside the window.", call. = FALSE)
   r
 }
+
+#' Spectrum from ARMA coefficients
+#'
+#' Half spectrum of the transfer function `g * B(z) / A(z)`.
+#'
+#' With vectors `b` and `a` (either may be `NULL` for 1) one spectrum is made. If
+#' `b` or `a` is a matrix, each row is one frame and `g` has one value per frame.
+#' A single coefficient is a pure gain.
+#'
+#' @param g Gain, linear.
+#' @param b,a Numeric vectors, or matrices with one frame per row, of MA and AR
+#'   coefficients; `NULL` or empty for none.
+#' @param dftlen Length of the full spectrum.
+#' @return A complex vector of `dftlen / 2 + 1` bins (`(dftlen - 1) / 2 + 1` for
+#'   odd `dftlen`), or a matrix with one row per frame.
+#' @export
+cvp_gba2hspec <- function(g, b = NULL, a = NULL, dftlen) {
+  fn <- "gba2hspec"
+  dftlen <- .number(dftlen, fn, "dftlen")
+  g <- .signal(g, fn, "g")
+  b0 <- if (is.null(b)) numeric(0) else b
+  a0 <- if (is.null(a)) numeric(0) else a
+  if (!is.numeric(b0) || !is.numeric(a0)) .fail(fn, "b and a must be numeric")
+  multi <- is.matrix(b0) && min(dim(b0)) > 1 || is.matrix(a0) && min(dim(a0)) > 1
+  as_rows <- function(m) if (is.matrix(m)) m else matrix(as.double(m), nrow = if (length(m)) 1L else 0L)
+  if (multi || length(g) > 1) {
+    return(cvp_gba2hspec_frames_raw(g, as_rows(b0), as_rows(a0), dftlen))
+  }
+  if (length(g) != 1) .fail(fn, "g must be a single number for one frame")
+  cvp_gba2hspec_frame_raw(g, if (length(b0)) as.double(b0) else 1, if (length(a0)) as.double(a0) else 1, dftlen)
+}

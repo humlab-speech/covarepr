@@ -141,3 +141,7 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `fcht` with `N < length(x)` truncates `x` but not `M`, so MATLAB fails with an array-size mismatch; the port errors. A `ks` of length other than `N` fails the same way.
 - `fchtgram` needs an odd window (`(winlen-1)/2+1` is a subscript), an even `dftlen` (`zeros(dftlen/2+1, ...)`) and `dftlen >= winlen`; otherwise MATLAB errors and so does the port. A signal shorter than the window gives empty `T`, `as` and `X` with no error.
 - The focal-point warning of `fcht` is raised once by `cvp_fchtgram` instead of once per frame.
+
+## gba2hspec
+- Multi-frame form: any matrix argument selects it; a vector `b` or `a` is one row, so more than one frame then errors as `b(k,:)` does in MATLAB. `g` must have one value per frame.
+- Deviations: `NULL` (or empty) `b`/`a` means "none" in the single-frame form too (MATLAB's single-frame form with `[]` yields an empty spectrum); a vector `g` with vector `b`/`a` is treated as frames, where MATLAB broadcasts `g.*fft(b)` into a matrix.
