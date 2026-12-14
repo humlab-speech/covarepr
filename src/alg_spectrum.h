@@ -22,3 +22,13 @@ arma::cx_vec gba2hspec_frame(double g, const arma::vec& b, const arma::vec& a, l
 arma::cx_mat gba2hspec_frames(const arma::vec& g, const arma::mat& b, const arma::mat& a, long dftlen);
 
 }
+
+#include "rng.h"
+namespace cvp {
+
+struct Unwrapped { arma::vec ph; bool nfft_corrected, not_converged; };
+// spectrum/drugmanunwrapping.m. Nfft <= 0: next power of two of length(x). rng supplies rand(1) of the Schur-Cohn
+// degenerate branch (|k| == 1). Errors start "drugmanunwrapping: "
+Unwrapped drugman_unwrapping(const arma::vec& x, long Nfft, Rng& rng);
+
+}

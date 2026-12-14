@@ -412,7 +412,7 @@
 "sinusoidal/sin_synthesis_ola.m","sin_synthesis_ola","public","M4","","todo"
 "sinusoidal/sin2shm.m","sin2shm","public","M4","","todo"
 "sinusoidal/sin2sig.m","sin2sig","public","M4","","todo"
-"spectrum/drugmanunwrapping.m","drugmanunwrapping","public","M2","","todo"
+"spectrum/drugmanunwrapping.m","drugmanunwrapping","public","done","","done"
 "spectrum/fcht.m","fcht","public","done","","done"
 "spectrum/fchtgram.m","fchtgram","public","done","","done"
 "startup.m","startup","public","out","not COVAREP library code","out"

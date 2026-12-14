@@ -19,3 +19,14 @@ arma::cx_vec cvp_gba2hspec_frame_raw(double g, const arma::vec& b, const arma::v
 arma::cx_mat cvp_gba2hspec_frames_raw(const arma::vec& g, const arma::mat& b, const arma::mat& a, double dftlen) {
   return cvp::gba2hspec_frames(g, b, a, static_cast<long>(dftlen));
 }
+
+#include "rng_r.h"
+// [[Rcpp::export]]
+Rcpp::List cvp_drugman_unwrapping_raw(const arma::vec& x, double Nfft, const std::vector<double>& u) {
+  cvp::RRng r_rng;
+  cvp::SeqRng seq(u, {});
+  cvp::Rng& rng = u.empty() ? static_cast<cvp::Rng&>(r_rng) : static_cast<cvp::Rng&>(seq);
+  const cvp::Unwrapped r = cvp::drugman_unwrapping(x, static_cast<long>(Nfft), rng);
+  return Rcpp::List::create(Rcpp::Named("ph") = r.ph, Rcpp::Named("corrected") = r.nfft_corrected,
+                            Rcpp::Named("not_converged") = r.not_converged);
+}

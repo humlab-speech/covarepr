@@ -145,3 +145,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 ## gba2hspec
 - Multi-frame form: any matrix argument selects it; a vector `b` or `a` is one row, so more than one frame then errors as `b(k,:)` does in MATLAB. `g` must have one value per frame.
 - Deviations: `NULL` (or empty) `b`/`a` means "none" in the single-frame form too (MATLAB's single-frame form with `[]` yields an empty spectrum); a vector `g` with vector `b`/`a` is treated as frames, where MATLAB broadcasts `g.*fft(b)` into a matrix.
+
+## drugmanunwrapping
+- The file is `drugmanunwrapping.m` but the function inside is `DrugmanUnwrapping`; MATLAB resolves the file name.
+- `rand(1)` is drawn only for a reflection coefficient of exactly magnitude 1 with a nonzero remainder (e.g. `x = [1 3 5 1]`). Parity tests replay MATLAB's recorded draw; in R it uses `set.seed`. All 19 fixtures are exact.
+- The Schur-Cohn loop can in principle run forever in MATLAB (repeated `polyder` of a constant); the port errors after 100000 passes. All-zero input errors in both.

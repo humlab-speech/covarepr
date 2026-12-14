@@ -78,3 +78,29 @@ cvp_gba2hspec <- function(g, b = NULL, a = NULL, dftlen) {
   if (length(g) != 1) .fail(fn, "g must be a single number for one frame")
   cvp_gba2hspec_frame_raw(g, if (length(b0)) as.double(b0) else 1, if (length(a0)) as.double(a0) else 1, dftlen)
 }
+
+#' Phase unwrapping by the Schur-Cohn zero count
+#'
+#' Exact unwrapping of the phase of the DFT of a real frame. The number of zeros
+#' outside the unit circle, from the modified Schur-Cohn algorithm, fixes the
+#' unwrapped phase at the Nyquist frequency; the resolution is doubled until the
+#' two agree.
+#'
+#' The recursion draws one random number in the degenerate case of a reflection
+#' coefficient of exactly magnitude one, so results there depend on the random seed.
+#'
+#' @param x Real signal frame, a numeric vector.
+#' @param Nfft Number of phase samples (default: next power of two of
+#'   `length(x)`); an odd value is raised by one with a message.
+#' @return The unwrapped phase, starting at 0, `Nfft` values for bins `0 ..` just
+#'   below the sampling rate.
+#' @references Drugman, T. and Stylianou, Y. (2015). Fast and accurate phase
+#'   unwrapping. *Proc. Interspeech*.
+#' @export
+cvp_drugmanunwrapping <- function(x, Nfft = NULL) {
+  fn <- "drugmanunwrapping"
+  r <- cvp_drugman_unwrapping_raw(.signal(x, fn, "x"), if (is.null(Nfft)) 0 else .number(Nfft, fn, "Nfft"), numeric(0))
+  if (r$corrected) message(fn, ": Nfft not a multiple of 2: corrected")
+  if (r$not_converged) warning(fn, ": convergence not reached after 12 iterations", call. = FALSE)
+  r$ph
+}

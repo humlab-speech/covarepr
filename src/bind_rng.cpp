@@ -1,15 +1,6 @@
 // R's generator behind cvp::Rng, plus a test hook. Rcpp::export wraps calls in RNGScope.
 // [[Rcpp::depends(RcppArmadillo)]]
-#include "rng.h"
-#include <Rcpp.h>
-
-namespace cvp {
-class RRng : public Rng {
- public:
-  double uniform() override { return R::unif_rand(); }
-  double normal() override { return R::norm_rand(); }
-};
-}
+#include "rng_r.h"
 
 // n draws of each kind through cvp::Rng: replayed from `u`/`nrm` when either is given, else from R's generator.
 // [[Rcpp::export]]

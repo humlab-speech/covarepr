@@ -313,6 +313,10 @@ cvp_gba2hspec_frames_raw <- function(g, b, a, dftlen) {
     .Call(`_covarepr_cvp_gba2hspec_frames_raw`, g, b, a, dftlen)
 }
 
+cvp_drugman_unwrapping_raw <- function(x, Nfft, u) {
+    .Call(`_covarepr_cvp_drugman_unwrapping_raw`, x, Nfft, u)
+}
+
 cvp_hspec2spec_raw <- function(hS, has_nyquist) {
     .Call(`_covarepr_cvp_hspec2spec_raw`, hS, has_nyquist)
 }
