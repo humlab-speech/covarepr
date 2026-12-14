@@ -34,3 +34,12 @@ struct Mgd { arma::mat grp_phase, cep; arma::vec ts; };   // 257 x frames, frame
 Mgd modified_group_delay_feature(const arma::vec& speech, double fs, double rho, double gamma, int num_coeff, double frame_shift);
 
 }
+
+namespace cvp {
+
+struct Mvf { arma::vec AS_IHPC, AS_IHPC_ICPC, AS, IHPC, ICPC; };   // Hz, one per analysis instant
+// glottalsource/maximum_voiced_frequency.m. t in seconds. Errors start "maximum_voiced_frequency: "; they cover every
+// place MATLAB indexes out of range (frames near the signal ends, f0 below 11 Hz or above fs/6, non-integer fs).
+Mvf maximum_voiced_frequency(const arma::vec& wave, double Fs, const arma::vec& f0, const arma::vec& t);
+
+}

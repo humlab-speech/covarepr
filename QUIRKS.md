@@ -132,3 +132,7 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - The .m reads a file with `wavread`, removed from MATLAB; fixtures use a stand-in (`tools/matlab/shim/wavread.m`) returning the signal. The port takes a signal.
 - Signals shorter than one 25 ms frame error in both (MATLAB: "Index in position 1 exceeds array bounds"; port: `modified_group_delay_feature: ...`).
 - Fixtures hold every 11th spectrogram column (size budget); the cepstral features are complete.
+
+## maximum_voiced_frequency
+- `ICPC` sums `log10(1 - P)`; a probability above 1 makes it complex in MATLAB, and `max` then compares magnitudes, otherwise values. Both reproduced.
+- Every MATLAB "index exceeds array bounds" (f0 < 11 Hz, f0 so high that no harmonic fits below fs/2, empty `t`, frames outside the signal, non-integer `Fs`) is `maximum_voiced_frequency: ...` here. Fixtures cover the normal path only (12 inputs, all five variants exact).

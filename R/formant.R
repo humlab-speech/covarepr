@@ -100,3 +100,27 @@ cvp_modified_group_delay_feature <- function(speech, fs, rho = 0.4, gamma = 0.9,
   cvp_modified_group_delay_raw(.signal(speech, fn, "speech"), .rate(fs, fn), .number(rho, fn, "rho"), .number(gamma, fn, "gamma"),
                                .number(num_coeff, fn, "num_coeff"), .number(frame_shift, fn, "frame_shift"))
 }
+
+#' Maximum voiced frequency
+#'
+#' Estimates, at each analysis instant, the frequency above which the speech is
+#' noise-like, from the amplitude spectrum, the phase coherence between harmonics
+#' and between glottal cycles. Five variants are returned.
+#'
+#' @param wave Speech signal, a numeric vector.
+#' @param Fs Sampling rate in Hz, a whole number.
+#' @param f0 F0 in Hz at each analysis instant, `0` where unvoiced, e.g. F0 times
+#'   voicing from [cvp_pitch_srh()].
+#' @param t Analysis instants in seconds.
+#' @return A list of five vectors in Hz, one value per instant: `AS_IHPC`,
+#'   `AS_IHPC_ICPC` (the two recommended), `AS`, `IHPC` and `ICPC`. An F0 below
+#'   11 Hz, or one so high that no harmonic fits below `Fs / 2`, is an error, as
+#'   in MATLAB.
+#' @references Drugman, T. and Stylianou, Y. (2014). Maximum voiced frequency
+#'   estimation: exploiting amplitude and phase spectra. *IEEE Signal Processing
+#'   Letters*, 21(10), 1230-1234.
+#' @export
+cvp_maximum_voiced_frequency <- function(wave, Fs, f0, t) {
+  fn <- "maximum_voiced_frequency"
+  cvp_maximum_voiced_frequency_raw(.signal(wave, fn, "wave"), .rate(Fs, fn), .signal(f0, fn, "f0"), .signal(t, fn, "t"))
+}

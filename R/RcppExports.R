@@ -65,6 +65,10 @@ cvp_modified_group_delay_raw <- function(speech, fs, rho, gamma, num_coeff, fram
     .Call(`_covarepr_cvp_modified_group_delay_raw`, speech, fs, rho, gamma, num_coeff, frame_shift)
 }
 
+cvp_maximum_voiced_frequency_raw <- function(wave, Fs, f0, t) {
+    .Call(`_covarepr_cvp_maximum_voiced_frequency_raw`, wave, Fs, f0, t)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }

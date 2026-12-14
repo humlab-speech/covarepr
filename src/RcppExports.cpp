@@ -246,6 +246,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_maximum_voiced_frequency_raw
+Rcpp::List cvp_maximum_voiced_frequency_raw(const arma::vec& wave, double Fs, const arma::vec& f0, const arma::vec& t);
+RcppExport SEXP _covarepr_cvp_maximum_voiced_frequency_raw(SEXP waveSEXP, SEXP FsSEXP, SEXP f0SEXP, SEXP tSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type Fs(FsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type f0(f0SEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type t(tSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_maximum_voiced_frequency_raw(wave, Fs, f0, t));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_conv
 arma::vec cvp_conv(const arma::vec& a, const arma::vec& b);
 RcppExport SEXP _covarepr_cvp_conv(SEXP aSEXP, SEXP bSEXP) {
@@ -1128,6 +1142,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_get_vowel_space_raw", (DL_FUNC) &_covarepr_cvp_get_vowel_space_raw, 4},
     {"_covarepr_cvp_complex_cepstrum_raw", (DL_FUNC) &_covarepr_cvp_complex_cepstrum_raw, 5},
     {"_covarepr_cvp_modified_group_delay_raw", (DL_FUNC) &_covarepr_cvp_modified_group_delay_raw, 6},
+    {"_covarepr_cvp_maximum_voiced_frequency_raw", (DL_FUNC) &_covarepr_cvp_maximum_voiced_frequency_raw, 4},
     {"_covarepr_cvp_conv", (DL_FUNC) &_covarepr_cvp_conv, 2},
     {"_covarepr_cvp_unique", (DL_FUNC) &_covarepr_cvp_unique, 1},
     {"_covarepr_cvp_nextpow2", (DL_FUNC) &_covarepr_cvp_nextpow2, 1},

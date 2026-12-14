@@ -27,3 +27,10 @@ Rcpp::List cvp_modified_group_delay_raw(const arma::vec& speech, double fs, doub
   const cvp::Mgd r = cvp::modified_group_delay_feature(speech, fs, rho, gamma, static_cast<int>(num_coeff), frame_shift);
   return Rcpp::List::create(Rcpp::Named("grp_phase") = r.grp_phase, Rcpp::Named("cep") = r.cep, Rcpp::Named("ts") = r.ts);
 }
+
+// [[Rcpp::export]]
+Rcpp::List cvp_maximum_voiced_frequency_raw(const arma::vec& wave, double Fs, const arma::vec& f0, const arma::vec& t) {
+  const cvp::Mvf r = cvp::maximum_voiced_frequency(wave, Fs, f0, t);
+  return Rcpp::List::create(Rcpp::Named("AS_IHPC") = r.AS_IHPC, Rcpp::Named("AS_IHPC_ICPC") = r.AS_IHPC_ICPC,
+                            Rcpp::Named("AS") = r.AS, Rcpp::Named("IHPC") = r.IHPC, Rcpp::Named("ICPC") = r.ICPC);
+}
