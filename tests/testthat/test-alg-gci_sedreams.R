@@ -1,10 +1,11 @@
 test_that("gci_sedreams matches MATLAB", {
   for_cases("gci_sedreams", function(x, fs, f) {
     r <- cvp_gci_sedreams(x, fs, f$f0mean, f$polarity, f$maxlp == 1)
-    expect_gci(r$gci, f$gci, f$case)
+    expect_gci_gated(r$gci, f$gci, f$case, f$sens)
     if (!is.null(f$MeanBasedSignal)) {
-      expect_bound(r$MeanBasedSignal, f$MeanBasedSignal, "mbs", f$case)
-      expect_bound(r$res, f$res, "res", f$case)
+      expect_conditioned_bound(r$MeanBasedSignal, f$MeanBasedSignal, "mbs", f$case, f$sens)
+      res_sens <- gate_expand_frames(f$sens, length(r$res), gate_round(25 / 1000 * fs) + 1, gate_round(5 / 1000 * fs))
+      expect_conditioned_bound(r$res, f$res, "res", f$case, res_sens)
     }
   })
 })

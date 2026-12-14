@@ -3,6 +3,9 @@ function fx_rate()
 % procedure. Cases at 48/96 kHz are diagnostics (tier=full) until their bounds are decided.
 warning('off', 'all');
 here = fileparts(mfilename('fullpath'));
+gate_dir = fullfile(here, 'gate');
+addpath(gate_dir);
+cleanup = onCleanup(@() rmpath(gate_dir));
 core_root = fullfile(here, '..', '..', 'tests', 'fixtures');
 full_root = fullfile(here, '..', '..', 'tests', 'fixtures-local', 'parity');
 audio = fullfile(core_root, 'audio');
@@ -70,9 +73,11 @@ try
     f0(f0 <= 50) = 50;
     f0mean = median(f0(f0 > 50 & f0 < 500 & vuv == 1));
     try
+        lpc_gate_reset();
         [gci, mbs, res] = gci_sedreams(x, fs, f0mean, 1);
+        sens_log = lpc_gate_get();
         s = struct('f0mean', f0mean, 'polarity', 1, 'maxlp', 0, 'failed', 0, ...
-            'gci', gci(:), 'MeanBasedSignal', mbs(:), 'res', res(:));
+            'gci', gci(:), 'MeanBasedSignal', mbs(:), 'res', res(:), 'sens', sens_log);
     catch err
         fprintf('gci_sedreams %s: %s\n', input, strtok(err.message, newline));
         s = struct('f0mean', f0mean, 'polarity', 1, 'maxlp', 0, 'failed', 1);
@@ -87,10 +92,12 @@ end
 try
     first = round(0.05 * fs) + 1; last = first + round(0.04 * fs) - 1;
     frame = x(first:last);
+    lpc_gate_reset();
     [g, dg, a, ag, hp] = iaif(frame, fs, p_vt, p_gl, 0.99, 1);
+    sens_log = lpc_gate_get();
     s = struct('first', first, 'frame', frame(:), 'p_vt', p_vt, 'p_gl', p_gl, ...
         'd', 0.99, 'hpfilt', 1, 'given', [], 'g', g(:), 'dg', dg(:), ...
-        'a', a(:), 'ag', ag(:), 'hpfilter_out', hp(:));
+        'a', a(:), 'ag', ag(:), 'hpfilter_out', hp(:), 'sens', max([0 sens_log]));
     save_ok('iaif', input, s, root, tier, input, signal, fs);
 catch err
     save_err('iaif', input, err, root, tier, input, signal, fs);
@@ -104,9 +111,12 @@ try
         gci = gci_sedreams(x, fs, f0mean, 1);
     end
     n = round(gci(:) * fs); n = n(isfinite(n) & n >= 1);
+    lpc_gate_reset();
     [g, gd, a, ag] = iaif_gci(x, fs, n / fs, p_vt, p_gl, 0.99, 1);
+    sens_log = lpc_gate_get();
+    [sens_frame, ~] = group_sens(sens_log, 4);
     s = struct('GCI', n(:) / fs, 'p_vt', p_vt, 'p_gl', p_gl, 'failed', 0, ...
-        'g', g(:), 'gd', gd(:), 'a', a, 'ag', ag);
+        'g', g(:), 'gd', gd(:), 'a', a, 'ag', ag, 'sens', sens_frame, 'lpc_calls', numel(sens_log));
     save_ok('iaif_gci', input, s, root, tier, input, signal, fs);
 catch err
     save_err('iaif_gci', input, err, root, tier, input, signal, fs);
@@ -114,10 +124,13 @@ end
 
 % iaif_ola
 try
+    lpc_gate_reset();
     [g, gd, a, ag] = iaif_ola(x, fs);
+    sens_log = lpc_gate_get();
+    [sens_frame, ~] = group_sens(sens_log, 4);
     s = struct('kind', 0, 'winLen', round(25 / 1000 * fs), ...
         'winShift', round(5 / 1000 * fs), 'p_vt', p_vt, 'p_gl', p_gl, ...
-        'g', g(:), 'gd', gd(:), 'a', a, 'ag', ag);
+        'g', g(:), 'gd', gd(:), 'a', a, 'ag', ag, 'sens', sens_frame, 'lpc_calls', numel(sens_log));
     save_ok('iaif_ola', input, s, root, tier, input, signal, fs);
 catch err
     save_err('iaif_ola', input, err, root, tier, input, signal, fs);
@@ -125,8 +138,10 @@ end
 
 % lpcresidual
 try
+    lpc_gate_reset();
     [res, coeff] = lpcresidual(x, L, shift, order);
-    s = struct('L', L, 'shift', shift, 'order', order, 'res', res(:), 'LPCcoeff', coeff);
+    sens_log = lpc_gate_get();
+    s = struct('L', L, 'shift', shift, 'order', order, 'res', res(:), 'LPCcoeff', coeff, 'sens', sens_log);
     save_ok('lpcresidual', input, s, root, tier, input, signal, fs);
 catch err
     save_err('lpcresidual', input, err, root, tier, input, signal, fs);
@@ -135,8 +150,11 @@ end
 % maxlpresidual
 try
     morder = round(fs / 1000) + 2;
+    lpc_gate_reset();
     mres = maxlpresidual(x, fs, morder);
-    s = struct('order', morder, 'res', mres(:));
+    sens_log = lpc_gate_get();
+    [sens_frame, ~] = group_sens(sens_log, 4);
+    s = struct('order', morder, 'res', mres(:), 'sens', sens_frame, 'lpc_calls', numel(sens_log));
     save_ok('maxlpresidual', input, s, root, tier, input, signal, fs);
 catch err
     save_err('maxlpresidual', input, err, root, tier, input, signal, fs);
@@ -151,15 +169,23 @@ try
     [f0, vuv, srh, t] = pitch_srh(xx, fs, 50, 500, 10);
     f0(f0 <= 50) = 50;
     F0med = median(f0(f0 > 50 & f0 < 500 & vuv == 1));
+    lpc_gate_reset();
     raw = gci_sedreams(xx, fs, F0med, 1);
+    sens_raw = lpc_gate_get();
     n = round(raw * fs); n = n(n >= 1 & isfinite(n));
     V = interp1(round(t * fs), vuv, 1:length(x)); V(isnan(V)) = 0;
     n(n > numel(V)) = []; n(V(n) < 0.5) = []; n = unique(n);
+    lpc_gate_reset();
     [g, gd] = iaif_gci(xx, fs, n / fs, p_vt, p_gl, 0.99, 1);
+    sens_gci_log = lpc_gate_get();
+    [sens_gci, ~] = group_sens(sens_gci_log, 4);
+    lpc_gate_reset();
     res = lpcresidual(xx, 0.025 * fs, 0.005 * fs, fs / 1000 + 2);
+    sens_res = lpc_gate_get();
     s = struct('polarity', pol, 'F0', f0(:), 'VUV', vuv(:), 'SRH', srh(:), ...
         'F0med', F0med, 'gci_raw', raw(:), 'GCI', n(:), 'p_vt', p_vt, 'p_gl', p_gl, ...
-        'g', g(:), 'gd', gd(:), 'res', res(:));
+        'g', g(:), 'gd', gd(:), 'res', res(:), 'sens_raw', sens_raw, ...
+        'sens_gci', sens_gci, 'sens_res', sens_res);
     save_ok('chain', input, s, root, tier, input, signal, fs, 0.25);
 catch err
     save_err('chain', input, err, root, tier, input, signal, fs, 0.25);
@@ -168,6 +194,13 @@ end
 
 function save_ok(group, caseid, s, root, tier, input, signal, fs, len_s)
 if nargin < 9, len_s = 0.1; end
+if strcmp(tier, 'core')
+    for n = fieldnames(s)'
+        if strncmp(n{1}, 'sens', 4) || strcmp(n{1}, 'lpc_calls')
+            s = rmfield(s, n{1});
+        end
+    end
+end
 s.fn = 'ok'; s.id = input;
 fx_save(group, caseid, s, root, fx_meta(group, caseid, tier, input, signal, fs, len_s));
 end
