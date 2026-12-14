@@ -322,3 +322,150 @@ cvp_hmpd_phase_decompress <- function(PDM, PDD, f0s, fs, opt) {
   if (!is.null(PDD)) PDD <- as.matrix(PDD)
   .hmpd_phase_decompress(PDM, PDD, f0s, fs, opt, stats::runif)
 }
+
+#' Default options of the HMPD vocoder
+#'
+#' The options of `cvp_hmpd_analysis` (the analysis is also the encoder description `enc` of the synthesis).
+#' @return A list. `sin` holds the options passed to `cvp_sin_analysis` (least-squares, adaptive harmonic).
+#' @export
+cvp_hmpd_options <- function() list(
+  f0min = 60, f0max = 440, f0refine = FALSE, highpass = NULL,
+  sin = list(use_ls = TRUE, fharmonic = TRUE, fadapted = TRUE),
+  sin_nbat = 4, dftlen = 1024, regularstepsize = 0.005,
+  amp_enc_method = 1, amp_f0norm = TRUE, amp_log = FALSE, amp_order = 512, amp_logfn = "frq2mel", amp_def = -300,
+  pd_vtf_rm = TRUE, dc_phase = 0, polarity_inv = FALSE,
+  pdm_nbper = 6, pdm_log = FALSE, pdm_log_hb = 8, pdm_order = 512,
+  pdd_nbper = 2, pdd_log = FALSE, pdd_order = 512, usemex = FALSE)
+
+.hmpd_merge <- function(opt) {
+  d <- cvp_hmpd_options()
+  o <- utils::modifyList(d, opt[setdiff(names(opt), "sin")])
+  if ("highpass" %in% names(opt) && is.null(opt$highpass)) o["highpass"] <- list(NULL)
+  o$sin <- utils::modifyList(d$sin, as.list(opt$sin))
+  o
+}
+
+.hmpd_analysis_harmonic <- function(wav, fs, f0s, o, fn) {
+  if (!is.null(f0s)) {
+    f0s <- as.matrix(f0s)
+    if (ncol(f0s) < 2) .fail(fn, "f0s needs times and f0 in two columns")
+    f0s <- cvp_fillf0(f0s[, 1:2, drop = FALSE])
+  } else {
+    p <- cvp_pitch_srh(wav, fs, o$f0min, o$f0max, 5)
+    f0s <- cbind(p$time, p$F0s)
+    if (!any(p$VUVDecisions == 1)) warning(fn, ": no voiced segment detected in this signal; you might have to adapt the f0 range", call. = FALSE)
+    else {
+      f0s[p$VUVDecisions == 0, 2] <- 0
+      f0s <- cvp_fillf0(f0s)
+    }
+    if (isTRUE(o$f0refine)) f0s <- cvp_ahm_air_analysis2(wav, fs, f0s, list(do_final_ahm_step = FALSE))$f0sout
+  }
+  if (!is.null(o$highpass)) .fail(fn, "highpass needs ellip, which is not ported")
+  hrts <- as.vector(cvp_gen_analysis_times(wav, fs, 0, TRUE, 2, f0s, o$sin_nbat))
+  f0shr <- cvp_interp1td(f0s, hrts)
+  list(frames = cvp_sin_analysis(wav, fs, f0shr, o$sin)$frames, f0s = f0s)
+}
+
+.hmpd_analysis_features <- function(frames, fs, o, rand) {
+  irregf0s <- cbind(vapply(frames, function(x) x$t, 0), vapply(frames, function(x) x$f0, 0))
+  ae <- cvp_hmpd_amplitude_envelope_estimate(frames, fs, o)
+  AE <- ae$AE; frames <- ae$frames
+  ro <- list(pd_method = 1, pd_vtf_rm = FALSE, harm2freq = TRUE, dc_phase = if (is.null(o$dc_phase)) NA else o$dc_phase,
+             polarity_inv = o$polarity_inv, dftlen = o$dftlen)
+  PE <- .phase_rpspd(frames, fs, ro, rand)$PE
+  PDM <- cvp_hmpd_phase_mean(PE, o$pdm_nbper * o$sin_nbat)
+  PEtrend <- cvp_hmpd_phase_smooth(PE, o$pdd_nbper * o$sin_nbat)
+  PE <- PE - PEtrend
+  PDD <- cvp_hmpd_phase_deviation(PE, o$pdd_nbper * o$sin_nbat)
+  cmp <- .hmpd_features_compress(AE, PDM, PDD, fs, o, rand)
+  tt <- irregf0s[, 1]
+  uT <- .colon(0, o$regularstepsize, tt[length(tt)])
+  uf0s <- exp(cvp_interp1(tt, log(irregf0s[, 2]), uT, "linear", extrap = FALSE, fill = NaN))
+  ok <- !is.na(uf0s)
+  uT <- uT[ok]
+  list(f0s = cbind(uT, uf0s[ok]),
+       AE = cvp_irregsampling2uniformsampling(tt, cmp$AE, uT, NULL, NULL, "linear", NaN),
+       PDM = cvp_irregsampling2uniformsampling(tt, cmp$PDM, uT, cvp_unwrap, cvp_wrap, "linear", 0),
+       PDD = cvp_irregsampling2uniformsampling(tt, cmp$PDD, uT, NULL, NULL, "linear", 0))
+}
+
+.hmpd_analysis <- function(wav, fs, f0s, opt, rand) {
+  fn <- "hmpd_analysis"
+  wav <- .signal(wav, fn, "wav"); fs <- .rate(fs, fn)
+  o <- .hmpd_merge(as.list(opt))
+  if (o$amp_enc_method == 1) o$amp_order <- o$dftlen / 2
+  h <- .hmpd_analysis_harmonic(wav, fs, f0s, o, fn)
+  r <- .hmpd_analysis_features(h$frames, fs, o, rand)
+  r$opt <- o
+  r$frames <- h$frames
+  r
+}
+
+#' HMPD vocoder analysis
+#'
+#' Harmonic analysis (`cvp_sin_analysis`, adaptive least squares at four instants per period) followed by the
+#' features of the Harmonic Model + Phase Distortion vocoder: the amplitude envelope, the phase mean (PDM) and
+#' the phase deviation (PDD), resampled on a regular time grid. Without `f0s` the f0 is estimated with
+#' `cvp_pitch_srh`. Phase features use R's generator (random phases for missing harmonics). The `highpass`
+#' option (needs `ellip`) is not ported.
+#' @param wav Signal (vector).
+#' @param fs Sampling rate in Hz.
+#' @param f0s Matrix of times and f0 (zeros for unvoiced), or `NULL` to estimate it.
+#' @param opt List overriding `cvp_hmpd_options()`.
+#' @return A list: `f0s` (regular times and f0), `AE`, `PDM`, `PDD` (one row per time), `opt`, and the
+#'   sinusoidal `frames`.
+#' @export
+cvp_hmpd_analysis <- function(wav, fs, f0s = NULL, opt = list()) .hmpd_analysis(wav, fs, f0s, opt, stats::runif)
+
+.hmpd_synthesis <- function(f0s, AE, PDM, PDD, fs, wavlen, opt, rand) {
+  fn <- "hmpd_synthesis"
+  fs <- .rate(fs, fn)
+  o <- utils::modifyList(list(amp_minphasegain = 1, pd_gain = 1, rps_randunvoiced = FALSE, pdv_corrthresh = 0.75, defdbamp = -300), opt[setdiff(names(opt), "enc")])
+  o$enc <- .hmpd_merge(as.list(opt$enc))
+  f0s <- as.matrix(f0s)
+  if (ncol(f0s) < 2 || nrow(f0s) < 2) .fail(fn, "f0s needs times and f0 in two columns and at least two rows")
+  wavlen <- if (is.null(wavlen)) .mround(fs * f0s[nrow(f0s), 1]) else .whole(wavlen, fn, "wavlen")
+  unvoiced <- f0s[, 2] == 0
+  f0s <- cvp_fillf0(f0s)
+  ad <- cvp_hmpd_amplitude_decompress(AE, f0s, fs, o)
+  AH <- ad$AH; APH <- ad$APH
+  Hmax <- ncol(AH) - 1
+  RPS <- .hmpd_phase_decompress(PDM, PDD, f0s, fs, o, rand)
+  if (o$rps_randunvoiced) {
+    idx <- which(unvoiced)
+    if (length(idx)) RPS[idx, ] <- matrix(cvp_wrap(2 * pi * rand(length(idx) * ncol(RPS))), length(idx))
+  }
+  RPS <- matrix(cvp_wrap(o$pd_gain * RPS + o$amp_minphasegain * APH), nrow(RPS))
+  deflogamp <- log(10^(o$defdbamp / 20))
+  tt <- f0s[, 1]
+  f1 <- cvp_interp1_fixnan(cvp_interp1(tt, f0s[, 2], (0:(wavlen - 1)) / fs, "linear"))
+  p1 <- cumsum((2 * pi / fs) * f1)
+  syn <- numeric(wavlen)
+  for (h in seq_len(Hmax)) {
+    idxsyn <- which(f1 * h < fs / 2)
+    if (!length(idxsyn)) break
+    synts <- (idxsyn - 1) / fs
+    am <- cvp_interp1(tt, AH[, 1 + h], synts, "linear", extrap = FALSE, fill = deflogamp)
+    rpst <- cvp_interp1(tt, cvp_unwrap(RPS[, 1 + h]), synts, "spline", extrap = TRUE)
+    syn[idxsyn] <- syn[idxsyn] + 2 * exp(am) * cos(h * p1[idxsyn] + rpst)
+  }
+  list(syn = syn, opt = o)
+}
+
+#' HMPD vocoder synthesis
+#'
+#' Decodes the amplitude and phase features and sums the harmonics along the interpolated f0 and phase tracks.
+#' Random phases (beyond the features, and with `rps_randunvoiced`) use R's generator.
+#' @param f0s Matrix of times and f0 (0 marks unvoiced frames).
+#' @param AE,PDM,PDD Features from `cvp_hmpd_analysis` (`PDM`/`PDD` may be `NULL`).
+#' @param fs Sampling rate in Hz.
+#' @param wavlen Length of the output in samples (default `round(fs * last time)`).
+#' @param opt List with `enc` (the analysis options), `amp_minphasegain = 1`, `pd_gain = 1`,
+#'   `rps_randunvoiced = FALSE`, `pdv_corrthresh = 0.75`, `defdbamp = -300`.
+#' @return A list with `syn` and `opt`.
+#' @export
+cvp_hmpd_synthesis <- function(f0s, AE, PDM, PDD, fs, wavlen = NULL, opt = list()) {
+  if (!is.null(PDM)) PDM <- as.matrix(PDM)
+  if (!is.null(PDD)) PDD <- as.matrix(PDD)
+  .hmpd_synthesis(f0s, as.matrix(AE), PDM, PDD, fs, wavlen, as.list(opt), stats::runif)
+}

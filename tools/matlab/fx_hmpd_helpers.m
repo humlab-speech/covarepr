@@ -23,7 +23,7 @@ cvp_log_reset(); r = philin2philog(ph(1:20), 15, 80, 30);   % short input: empty
 fx_save('philin2philog', 'short', struct('fn', 'ok', 'philin', ph(1:20)', 'Hb', 15, 'Hmax', 80, 'order', 30, 'hsl', 0, 'r', r(:), 'u', CVP_LOG_U));
 rmpath(fullfile(fileparts(mfilename('fullpath')), 'rnglog'));
 rng(5); n = 60; PD = wrap_(cumsum(0.4*randn(n, 8)) + repmat(1:8, n, 1));
-for nb = [1 2 4]
+for nb = [1 2 4 8]
     fx_save('hmpd_phase_smooth', sprintf('nbat%d', nb), struct('fn', 'ok', 'PD', PD, 'nbat', nb, 'r', hmpd_phase_smooth(PD, nb)));
     fx_save('hmpd_phase_mean', sprintf('nbat%d', nb), struct('fn', 'ok', 'PD', PD, 'nbat', nb, 'r', hmpd_phase_mean(PD, nb)));
     fx_save('hmpd_phase_deviation', sprintf('nbat%d', nb), struct('fn', 'ok', 'PD', PD, 'nbat', nb, 'r', hmpd_phase_deviation(PD, nb)));
@@ -32,4 +32,5 @@ X = [0.1 0.5 1.2 3 0 2.5];
 fx_save('hmpd_phase_pdd_correction', 'thr1', struct('fn', 'ok', 'PDD', X, 'thr', 1, 'r', hmpd_phase_pdd_correction(X, 1)));
 fx_save('hmpd_phase_pdd_correction', 'inf', struct('fn', 'ok', 'PDD', X, 'thr', Inf, 'r', hmpd_phase_pdd_correction(X, Inf)));
 rmpath(tmp);
+function r = rand_det(m, n), r = mod(sin((1:m)'*(1:n)*12.9898) * 43758.5453, 1); end
 function p = wrap_(p), p = p - round(p/2/pi)*2*pi; end

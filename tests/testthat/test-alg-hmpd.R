@@ -73,3 +73,37 @@ test_that("hmpd_phase_decompress matches MATLAB given the same draws", {
     expect_equal(pos, length(u), label = paste(case, "draws"))
   }
 })
+
+.hmpd_cfg <- lapply(list(std = list(), noadapt = list(sin = list(fadapted = FALSE)), cep = list(amp_enc_method = 2, amp_log = TRUE, amp_order = 24),
+                  pdlog = list(pdm_log = TRUE, pdm_order = 40, pdd_log = TRUE, pdd_order = 20), noamp = list(amp_f0norm = FALSE, pd_vtf_rm = FALSE),
+                  srh = list(f0min = 70, f0max = 300)), function(o) c(list(dftlen = 256, sin_nbat = 2), o))
+.replay <- function(u) { pos <- 0; list(rand = function(n) { r <- u[pos + seq_len(n)]; pos <<- pos + n; r }, used = function() pos) }
+test_that("hmpd_analysis matches MATLAB given the same draws", {
+  for (case in fx_cases("hmpd_analysis")) {
+    f <- fx_load("hmpd_analysis", case)
+    u <- as.vector(f$u); rp <- .replay(u)
+    r <- covarepr:::.hmpd_analysis(as.vector(f$wav), f$fs, if (f$hasf0 == 1) f$f0in, .hmpd_cfg[[case]], rp$rand)
+    expect_parity(r$f0s, f$f0s, label = paste(case, "f0s"))
+    if (case == "cep") expect_parity(r$AE, f$AE, rel = 0, abs = parity_bound_hmpd_aecep, label = "cep AE")
+    else expect_parity(r$AE, f$AE, label = paste(case, "AE"))
+    d <- r$PDM - f$PDM
+    expect_parity(d - round(d / 2 / pi) * 2 * pi, 0 * d, rel = 0, abs = parity_bound_hmpd_pdm, label = paste(case, "PDM mod 2pi"))
+    inn <- 6:(nrow(r$PDD) - 5)
+    expect_parity(r$PDD[inn, ], f$PDD[inn, ], rel = 0, abs = parity_bound_hmpd_pdd_an, label = paste(case, "PDD interior"))
+    expect_true(all(is.finite(r$PDD)) && (case == "pdlog" || all(r$PDD >= 0)), label = paste(case, "PDD sane"))
+    expect_equal(rp$used(), length(u), label = paste(case, "draws"))
+  }
+})
+test_that("hmpd_synthesis matches MATLAB given the same draws", {
+  for (case in fx_cases("hmpd_synthesis")) {
+    f <- fx_load("hmpd_synthesis", case)
+    a <- fx_load("hmpd_analysis", f$src)
+    enc <- .hmpd_cfg[[f$src]]
+    opt <- list(enc = enc, rps_randunvoiced = f$ru == 1)
+    if (f$fn == "error") { expect_error(cvp_hmpd_synthesis(f$f0s, f$AE, f$PDM, f$PDD, f$fs, f$wavlen, opt), "^hmpd_"); next }
+    rp <- .replay(as.vector(f$u))
+    r <- covarepr:::.hmpd_synthesis(f$f0s, f$AE, f$PDM, f$PDD, f$fs, f$wavlen, opt, rp$rand)
+    expect_parity(r$syn, as.vector(f$syn), label = case)
+    expect_equal(rp$used(), length(f$u), label = paste(case, "draws"))
+  }
+})
