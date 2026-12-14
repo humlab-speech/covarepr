@@ -32,6 +32,7 @@ Imports: Rcpp, jsonlite, Rdpack (>= 2.0)
 LinkingTo: Rcpp, RcppArmadillo
 Suggests: testthat (>= 3.0.0), av, bench, knitr, rmarkdown
 SystemRequirements: C++17
+VignetteBuilder: knitr
 RdMacros: Rdpack
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
