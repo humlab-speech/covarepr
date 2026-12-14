@@ -5,3 +5,7 @@
 ^tests/fixtures-local$
 ^\.superpowers$
 ^\.gitignore$
+^\.claude$
+^build\.log$
+^covarepr\.Rcheck$
+^covarepr_.*\.tar\.gz$

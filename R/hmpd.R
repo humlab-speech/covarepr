@@ -290,7 +290,7 @@ cvp_hmpd_amplitude_decompress <- function(AE, f0s, fs, opt) {
       av <- cvp_hmpd_phase_pdd_correction(av, opt$pdv_corrthresh)
       hmin <- min(length(a), length(av), ncol(RPS))
       if (hmin > 0) {
-        unit <- covarepr:::cvp_wrappednormrnd_raw(0, 1, hmin, TRUE, rand(hmin))
+        unit <- cvp_wrappednormrnd_raw(0, 1, hmin, TRUE, rand(hmin))
         a[1:hmin] <- a[1:hmin] + cvp_wrap(av[1:hmin] * unit)
       }
       if (length(a) > hmin) a[(hmin + 1):length(a)] <- a[(hmin + 1):length(a)] + rand(length(a) - hmin)

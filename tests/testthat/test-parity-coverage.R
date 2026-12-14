@@ -40,6 +40,9 @@ test_that("tier filtering is monotone and defaults to core", {
 })
 
 test_that("the rate matrix has every core case and a declared full case per rate", {
+  # tools/ is .Rbuildignore'd, so the matrix is absent under R CMD check.
+  skip_if_not(file.exists(testthat::test_path("..", "..", "tools", "parity", "matrix.csv")),
+              "tools/parity/matrix.csv not shipped in built package")
   mat <- rate_matrix()
   cases <- rate_cases()
   expect_gt(nrow(mat), 0)
