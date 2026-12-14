@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"error"},"message":{"type":"char","value":"Interpolation requires at least two sample points for each grid dimension."}},"meta":{"case":"rate_vowel_8000","group":"chain","tier":"core","input":"rate_vowel_8000","signal":"vowel","fs":8000,"len_s":0.1}}

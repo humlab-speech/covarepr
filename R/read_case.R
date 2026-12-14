@@ -6,7 +6,7 @@
     on.exit(close(con))
     readBin(con, "double", n, size = 8, endian = "little")
   }
-  lapply(stats::setNames(names(man$fields), names(man$fields)), function(name) {
+  out <- lapply(stats::setNames(names(man$fields), names(man$fields)), function(name) {
     f <- man$fields[[name]]
     if (f$type == "char") return(as.character(f$value))
     size <- as.integer(f$size)
@@ -19,4 +19,7 @@
     }
     v
   })
+  # Old fixtures have no meta: treat them as the core tier.
+  attr(out, "meta") <- if (is.null(man$meta)) list() else man$meta
+  out
 }

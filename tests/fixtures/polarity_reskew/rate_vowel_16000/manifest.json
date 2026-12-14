@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"maxlp":{"type":"real","size":[1,1]},"negate":{"type":"real","size":[1,1]},"polarity":{"type":"real","size":[1,1]},"fn":{"type":"char","value":"ok"}},"meta":{"case":"rate_vowel_16000","group":"polarity_reskew","tier":"core","input":"rate_vowel_16000","signal":"vowel","fs":16000,"len_s":0.1}}

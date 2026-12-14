@@ -1,21 +1,45 @@
-# Algorithm fixtures: committed ones, plus the full-length set if it was generated locally
+# Algorithm fixtures: committed core cases, plus tests/fixtures-local when CVP_PARITY=full/all.
 alg_roots <- function() {
-  roots <- c(fx_root(), file.path(dirname(fx_root()), "fixtures-local"),
-             file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))  # SVD excerpts, tools/matlab/fx_inputs.m
-  roots[dir.exists(roots)]
+  roots <- fx_root()
+  if (tier_includes("full")) {
+    roots <- c(roots, file.path(dirname(fx_root()), "fixtures-local"),
+               file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))  # SVD excerpts
+  }
+  unique(roots[dir.exists(roots)])
 }
+input_roots <- function(root = NULL) {
+  roots <- c(root, fx_root(), file.path(dirname(fx_root()), "fixtures-local"),
+             file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))
+  unique(roots[dir.exists(roots)])
+}
+alg_cache <- new.env(parent = emptyenv())
 alg_input <- function(root, id) {
-  d <- covarepr:::.read_case(file.path(root, "inputs", id))
-  if (!is.null(d$x)) return(list(x = d$x, fs = d$fs))  # SVD cases carry their signal
-  a <- fx_load("audio", d$source)
-  list(x = a$x[d$start + seq_len(d$len)], fs = a$fs)
+  key <- paste(root, id, sep = "\r")
+  if (exists(key, envir = alg_cache, inherits = FALSE)) return(get(key, envir = alg_cache))
+  dir <- NULL
+  for (r in input_roots(root)) {
+    d <- file.path(r, "inputs", id)
+    if (dir.exists(d)) { dir <- d; break }
+  }
+  if (is.null(dir)) stop("no input fixture ", id, call. = FALSE)
+  d <- covarepr:::.read_case(dir)
+  out <- if (!is.null(d$x)) list(x = d$x, fs = d$fs) else {  # SVD/rate cases carry their signal
+    a <- fx_load("audio", d$source)
+    list(x = a$x[d$start + seq_len(d$len)], fs = a$fs)
+  }
+  assign(key, out, envir = alg_cache)
+  out
 }
 # fun(x, fs, expected); expected$fn == "error" means MATLAB raised an error and so must we
-for_cases <- function(group, fun, error = paste0("^", group, ": ")) {
+for_cases <- function(group, fun, error = paste0("^", group, ": "), tier = fx_tier()) {
   seen <- 0
+  skipped <- 0
   for (root in alg_roots()) {
-    for (case in list.files(file.path(root, group))) {
-      f <- covarepr:::.read_case(file.path(root, group, case))
+    dir <- file.path(root, group)
+    if (!dir.exists(dir)) next
+    for (case in list.files(dir)) {
+      f <- covarepr:::.read_case(file.path(dir, case))
+      if (!tier_includes(fx_tier_of(f), tier)) { skipped <- skipped + 1; next }
       i <- alg_input(root, f$id)
       f$case <- case
       if (f$fn == "error" || isTRUE(f$failed == 1)) {
@@ -27,4 +51,5 @@ for_cases <- function(group, fun, error = paste0("^", group, ": ")) {
     }
   }
   if (!seen) fail(paste("no fixtures for group", group))
+  invisible(c(seen = seen, skipped = skipped))
 }

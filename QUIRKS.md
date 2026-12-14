@@ -112,3 +112,8 @@ Through ill-conditioned designs (the Ishi band-pass) this moves results visibly:
 (`IFP`, power peaks) at 16 kHz. covarepr therefore matches `filtfilt` bit for bit only below 10000 samples;
 the creak parity tests use signals of up to 9999 samples. Longer recordings follow MATLAB only approximately.
 Filter in segments below 10000 samples to compare with MATLAB exactly.
+
+## formant_CGDZP
+- A row-vector `wave` makes MATLAB broadcast `speechData.*blackWin` into a matrix and compute something else; the port treats any vector as a column.
+- Frame size < 2 samples or shift < 1 sample: MATLAB returns degenerate output or errors in `zeros`; the port errors (`formant: ...`).
+- `formantPeakPick` merge loop never fires (`minPeakDist = 1`, strictly increasing indices); omitted.

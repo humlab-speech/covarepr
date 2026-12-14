@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"formantPeaks":{"type":"real","size":[96,5]},"t":{"type":"real","size":[96,1]},"fn":{"type":"char","value":"ok"},"fsize":{"type":"real","size":[1,1]},"fshift":{"type":"real","size":[1,1]},"id":{"type":"char","value":"syn_silence"}}}

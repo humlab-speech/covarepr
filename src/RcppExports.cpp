@@ -187,6 +187,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_formant_cgdzp_raw
+Rcpp::List cvp_formant_cgdzp_raw(const arma::vec& wave, double fs, double frameSize, double frameShift);
+RcppExport SEXP _covarepr_cvp_formant_cgdzp_raw(SEXP waveSEXP, SEXP fsSEXP, SEXP frameSizeSEXP, SEXP frameShiftSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type frameSize(frameSizeSEXP);
+    Rcpp::traits::input_parameter< double >::type frameShift(frameShiftSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_formant_cgdzp_raw(wave, fs, frameSize, frameShift));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_conv
 arma::vec cvp_conv(const arma::vec& a, const arma::vec& b);
 RcppExport SEXP _covarepr_cvp_conv(SEXP aSEXP, SEXP bSEXP) {
@@ -1065,6 +1079,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_get_ishi_params_inter_raw", (DL_FUNC) &_covarepr_cvp_get_ishi_params_inter_raw, 2},
     {"_covarepr_cvp_get_kd_creak_features_raw", (DL_FUNC) &_covarepr_cvp_get_kd_creak_features_raw, 2},
     {"_covarepr_cvp_detect_creaky_voice_raw", (DL_FUNC) &_covarepr_cvp_detect_creaky_voice_raw, 8},
+    {"_covarepr_cvp_formant_cgdzp_raw", (DL_FUNC) &_covarepr_cvp_formant_cgdzp_raw, 4},
     {"_covarepr_cvp_conv", (DL_FUNC) &_covarepr_cvp_conv, 2},
     {"_covarepr_cvp_unique", (DL_FUNC) &_covarepr_cvp_unique, 1},
     {"_covarepr_cvp_nextpow2", (DL_FUNC) &_covarepr_cvp_nextpow2, 1},

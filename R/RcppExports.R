@@ -49,6 +49,10 @@ cvp_detect_creaky_voice_raw <- function(x, fs, IW, LW, b1, b2, minis, maxis) {
     .Call(`_covarepr_cvp_detect_creaky_voice_raw`, x, fs, IW, LW, b1, b2, minis, maxis)
 }
 
+cvp_formant_cgdzp_raw <- function(wave, fs, frameSize, frameShift) {
+    .Call(`_covarepr_cvp_formant_cgdzp_raw`, wave, fs, frameSize, frameShift)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }

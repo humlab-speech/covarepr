@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"order":{"type":"real","size":[1,1]},"res":{"type":"real","size":[4410,1]},"fn":{"type":"char","value":"ok"}},"meta":{"case":"rate_vowel_44100","group":"maxlpresidual","tier":"core","input":"rate_vowel_44100","signal":"vowel","fs":44100,"len_s":0.1}}

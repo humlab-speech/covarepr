@@ -1,6 +1,33 @@
 # Readers for the MATLAB reference output written by tools/matlab/fx_save.m
 fx_root <- function() testthat::test_path("..", "fixtures")
 
+# CVP_PARITY=core (default) runs committed core cases; full adds tests/fixtures-local; all also
+# includes any future diagnostic tier. Old manifests have no meta and count as core.
+fx_tier <- function() {
+  t <- tolower(Sys.getenv("CVP_PARITY", "core"))
+  if (!nzchar(t)) t <- "core"
+  if (!t %in% c("core", "full", "all")) {
+    stop("CVP_PARITY must be core, full or all", call. = FALSE)
+  }
+  t
+}
+tier_includes <- function(case_tier, run_tier = fx_tier()) {
+  case_tier <- if (is.null(case_tier) || !length(case_tier) || !nzchar(case_tier)) "core" else case_tier
+  run_tier <- match.arg(run_tier, c("core", "full", "all"))
+  if (run_tier == "all") TRUE
+  else if (run_tier == "full") case_tier %in% c("core", "full")
+  else case_tier == "core"
+}
+fx_meta <- function(x) {
+  m <- attr(x, "meta")
+  if (is.null(m)) list() else m
+}
+fx_tier_of <- function(x) {
+  m <- fx_meta(x)
+  t <- m$tier
+  if (is.null(t) || !length(t) || !nzchar(t)) "core" else as.character(t)
+}
+
 fx_cases <- function(group) {
   cases <- list.files(file.path(fx_root(), group))
   if (!length(cases)) stop("no fixtures for group ", group)
