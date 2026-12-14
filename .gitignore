@@ -1,2 +1,4 @@
 .superpowers/
 tests/fixtures-local/
+covarepr.Rcheck/
+covarepr_*tar.gz
