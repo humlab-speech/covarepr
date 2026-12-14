@@ -30,9 +30,6 @@ jobs:
       - uses: r-lib/actions/setup-tinytex@v2
         env:
           TINYTEX_INSTALLER: TinyTeX
-      - name: Install LaTeX packages
-        run: |
-          tlmgr install amsfonts amsmath bm color ec framed hyperref inconsolata lm times url alltt
       - name: Install pkgcheck system dependencies
         run: |
           sudo apt-get update
