@@ -3,7 +3,7 @@ alg_roots <- function() {
   roots <- fx_root()
   if (tier_includes("full")) {
     roots <- c(roots, file.path(dirname(fx_root()), "fixtures-local"),
-               file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))  # full-length/SVD
+               file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))  # full-length and SVD fixtures
     if (fx_tier() == "all") roots <- c(roots, file.path(dirname(fx_root()), "fixtures-local", "parity"))
   }
   unique(roots[dir.exists(roots)])

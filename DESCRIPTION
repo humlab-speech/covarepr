@@ -31,7 +31,7 @@ Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: Rcpp, jsonlite, Rdpack (>= 2.0)
 LinkingTo: Rcpp, RcppArmadillo
-Suggests: testthat (>= 3.0.0), av, bench, knitr, rmarkdown
+Suggests: testthat (>= 3.0.0), av, knitr, rmarkdown
 SystemRequirements: C++17
 VignetteBuilder: knitr
 RdMacros: Rdpack

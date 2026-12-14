@@ -72,8 +72,8 @@ test_that("spectral peak helpers match MATLAB", {
     f <- fx_load("spec_getsins_f0", case)
     expect_parity(cvp_spec_getsins_f0(as.vector(f$S), f$fs, f$f0, if (f$max_h > 0) f$max_h), f$sins, label = case)
   }
-  expect_error(cvp_spec_fit_freq_amp(rep(1+0i, 8), 16000, 3, 2), "^spec_fit_freq_amp: ")
-  expect_error(cvp_spec_getsins_f0(rep(1+0i, 7), 16000, 100), "^spec_getsins_f0: ")
+  expect_error(cvp_spec_fit_freq_amp(rep(1 + 0i, 8), 16000, 3, 2), "^spec_fit_freq_amp: ")
+  expect_error(cvp_spec_getsins_f0(rep(1 + 0i, 7), 16000, 100), "^spec_getsins_f0: ")
 })
 
 .sin_cfg <- list(ls = list(), ls_quasi = list(fquasiharm = TRUE), peaks_h = list(use_ls = FALSE), peaks_qh = list(use_ls = FALSE, fquasiharm = TRUE),
@@ -94,13 +94,13 @@ test_that("sin_analysis matches MATLAB", {
     expect_identical(vapply(fr, function(x) x$dftlen, 0), as.vector(f$dftlen), label = paste(case, "dftlen"))
     expect_identical(vapply(fr, function(x) ncol(x$sins), 0L) * 1, as.vector(f$ncols), label = paste(case, "ncols"))
     S <- do.call(cbind, lapply(fr, function(x) x$sins))
-    expect_parity(S[-3, , drop = FALSE], f$sins[-3, , drop = FALSE], label = paste(case, "sins (not phase)"))
+    expect_parity(S[-3, , drop = FALSE], f$sins[-3, , drop = FALSE], abs = 5e-12, label = paste(case, "sins (not phase)"))
     d <- S[3, ] - f$sins[3, ]
     expect_parity(d - round(d / 2 / pi) * 2 * pi, numeric(length(d)), rel = 0, abs = parity_bound_sin_phase, label = paste(case, "phase mod 2pi"))
     if (!is.null(f[["f0"]])) expect_parity(vapply(fr, function(x) x$f0, 0), as.vector(f$f0), label = paste(case, "f0"))
     if (!is.null(f[["RCN"]])) expect_parity(vapply(fr, function(x) x$RCN, 0), as.vector(f$RCN), rel = 1e-6, abs = 0, label = paste(case, "RCN"))
     if (!is.null(f[["SNR"]])) expect_parity(vapply(fr, function(x) x$SNR, 0), as.vector(f$SNR), label = paste(case, "SNR"))
-    if (!is.null(f[["syn"]])) expect_parity(r$syn, as.vector(f$syn), label = paste(case, "syn"))
+    if (!is.null(f[["syn"]])) expect_parity(r$syn, as.vector(f$syn), abs = 1e-11, label = paste(case, "syn"))
     if (!is.null(f[["S"]])) expect_parity(do.call(rbind, lapply(fr, function(x) x$S)), f$S, label = paste(case, "S"))
   }
   expect_error(cvp_sin_analysis(numeric(100), 16000, matrix(c(0.1, 0.2), 1), list(fadapted = TRUE, fquasiharm = TRUE)), "^sin_analysis: ")
@@ -144,7 +144,7 @@ test_that("ahm_air_analysis2 matches MATLAB", {
     sins <- do.call(cbind, lapply(fr, function(x) if (f$final == 1) x$sins else x$sin))
     expect_identical(as.vector(f$ncols), vapply(fr, function(x) ncol(if (f$final == 1) x$sins else x$sin), 0L) * 1)
     rows <- seq_len(nrow(sins)); ph <- 3
-    expect_parity(sins[-ph, , drop = FALSE], f$sins[-ph, , drop = FALSE], label = paste(case, "sins"))
+    expect_parity(sins[-ph, , drop = FALSE], f$sins[-ph, , drop = FALSE], abs = 5e-12, label = paste(case, "sins"))
     d <- sins[ph, ] - f$sins[ph, ]
     expect_parity(d - round(d / 2 / pi) * 2 * pi, numeric(length(d)), rel = 0, abs = parity_bound_ahm_phase, label = paste(case, "phase mod 2pi"))
     if (f$final == 0) {

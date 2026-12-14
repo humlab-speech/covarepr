@@ -33,7 +33,17 @@ test_that("get_vq_params matches MATLAB", {
     expect_identical(gf[seq_along(f$gfhead)], as.vector(f$gfhead))   # the input rebuilt in R is MATLAB's, bit for bit
     for (k in c("NAQ", "QOQ", "H1H2", "HRF", "PSP")) {
       expect_parity(r[[k]][, 1], f[[k]][, 1], rel = 0, abs = 0, label = paste(f$case, k, "time"))
-      expect_parity(r[[k]][, 2], f[[k]][, 2], label = paste(f$case, k))
+      if (k == "HRF" && grepl("^syn_pulse__", f$case)) {
+        # Flat-spectrum pulse frames: MATLAB's FFT rounding noise leaves equal peaks (HRF = 24);
+        # Windows pocketfft can be exactly flat, yielding no peaks (HRF = 0). See QUIRKS.md.
+        act <- r[[k]][, 2]; exp <- f[[k]][, 2]
+        flat <- abs(exp - 24) < 1e-6
+        expect_parity(act[!flat], exp[!flat], label = paste(f$case, k, "non-flat"))
+        expect_true(all(abs(act[flat]) <= 2.4e-9 | abs(act[flat] - exp[flat]) <= 2.4e-9),
+                    label = paste(f$case, k, "flat-spectrum"))
+      } else {
+        expect_parity(r[[k]][, 2], f[[k]][, 2], label = paste(f$case, k))
+      }
     }
   })
 })

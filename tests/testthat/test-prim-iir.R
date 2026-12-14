@@ -70,7 +70,7 @@ test_that("band-pass numerators have MATLAB's shape, and its gain where conditio
     f <- fx_load("iir", case)
     b <- design_of(f)$b
     k <- 0:f$n
-    shape <- numeric(2 * f$n + 1)  # (1 - z^-2)^n
+    shape <- numeric(2 * f$n + 1)  # coefficients of (1 - z^-2) raised to n
     shape[2 * k + 1] <- (-1)^k * choose(f$n, k)
     expect_parity(b / b[1], shape)
     gain_bound <- c(ishi_8000 = 5e-10, ishi_16000 = 1e-5)[case]  # measured 1.2e-10 and 2.8e-6

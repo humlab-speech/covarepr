@@ -33,4 +33,4 @@ for c = {'g_basic', 101, 50, 128, f0s; 'g_noverlap', 101, 80, 128, f0s; 'g_even_
     fx_save('fcht', nm, out);
 end
 [X, F, T, as] = fchtgram(sig(1:50), win, 50, 128, fs, f0s);
-fx_save('fcht', 'g_noframe', struct('fn', 'ok', 'x', sig(1:50), 'win', win, 'noverlap', 50, 'dftlen', 128, 'fs', fs, 'f0s', f0s, 'X', X, 'F', F(:), 'T', T(:), 'as', as(:)));
+fx_save('fcht', 'g_noframe', struct('fn', 'ok', 'sig', sig(1:50), 'win', win, 'noverlap', 50, 'dftlen', 128, 'fs', fs, 'f0s', f0s, 'X', X, 'F', F(:), 'T', T(:), 'as', as(:)));

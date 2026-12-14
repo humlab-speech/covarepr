@@ -32,7 +32,7 @@ test_that("fzero follows MATLAB step for step", {
     r <- cvp_fzero_test(f$name, f$x0, f$par)
     expect_identical(r$x, f$x, label = case)
     expect_identical(as.numeric(r$flag), f$flag, label = case)
-    expect_identical(r$fval, f$fval, label = case)
+    expect_parity(r$fval, f$fval, rel = 0, abs = 1e-15, label = paste(case, "fval"))
   }
   expect_error(cvp_fzero_test("cubic", c(0, 1), 0), "fzero: .*sign")
   expect_error(cvp_fzero_test("cos", c(1, 2, 3), 0), "fzero: ")

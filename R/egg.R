@@ -85,7 +85,7 @@ cvp_nombredepics <- function(s, f0, Fe, seuil, BW) {
   for (d in D) y <- y + .gauspuls(tt - d, f0, BW)
   interc <- .xcorr(y, s)
   interc <- interc[N:(2 * N - 1)]
-  head <- interc[1:min(.fix(3 * d0 / 2), length(interc))]
+  head <- interc[seq_len(min(.fix(3 * d0 / 2), length(interc)))]
   indmax <- which(head == max(head))
   if (all(indmax < d0 / 2)) intercsel <- interc[(indmax[1] + .fix(d0 / 2)):min(N, indmax[1] + .fix(3 * d0 / 2))]
   else intercsel <- interc[max(1, indmax[1] - .fix(d0 / 2)):min(N, indmax[1] + .fix(d0 / 2))]

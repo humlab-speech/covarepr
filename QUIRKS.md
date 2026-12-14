@@ -98,6 +98,12 @@ number of array elements" in MATLAB. covarepr raises `mdq: at least two distinct
 ## `peakslope`: silence
 An all-zero band gives `log10(0) = -Inf`; MATLAB's `polyfit` then returns NaN and the slope is set to 0. Same here.
 
+## `get_vq_params`: HRF on flat-spectrum synthetic pulse frames
+On `syn_pulse`, some frames have a flat magnitude spectrum. MATLAB's FFT rounding noise leaves equal
+harmonic peaks, so the harmonic-to-peak ratio is `HRF = 24`; macOS and Linux pocketfft agree closely.
+Windows pocketfft can produce an exactly flat spectrum with no strict local maxima, leaving `HRF = 0`.
+The tests accept either value on those frames.
+
 ## `cpp`: the high-pass is the scalar 0.03
 `cpp.m` has `HPfilt_b = [1 - 0.97]`, which MATLAB reads as one number (0.03), not the pre-emphasis `[1 -0.97]`.
 The signal is only scaled; reproduced. The second output column is a sample number, not seconds.

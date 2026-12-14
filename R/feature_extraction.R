@@ -205,7 +205,7 @@ cvp_covarep_feature_extraction <- function(x, fs, sample_rate = 0.01) .covarep_f
     v <- match("VUV", names)
     if (!is.na(v)) sig[, v] <- as.numeric(sig[, v] > 0.5)
     colnames(sig) <- names
-    out <<- cbind(out, as.data.frame(sig, check.names = FALSE))
+    assign("out", cbind(out, as.data.frame(sig, check.names = FALSE)), envir = parent.frame())
   }
   for (feature in ft) {
     if (any(startsWith(names(out), feature))) next

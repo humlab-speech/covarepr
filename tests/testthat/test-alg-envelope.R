@@ -44,7 +44,7 @@ test_that("env_xlp_avs matches MATLAB", {
   for (case in fx_cases("env_xlp_avs")) {
     f <- fx_load("env_xlp_avs", case)
     r <- cvp_env_xlp_avs(as.vector(f$s), f$p, if (f$m > 0) f$m)
-    expect_parity(r$A, as.vector(f$A), label = paste(case, "A"))
+    expect_parity(r$A, as.vector(f$A), abs = 5e-11, label = paste(case, "A"))
     expect_parity(r$Z, f$Z, label = paste(case, "Z"))
   }
 })

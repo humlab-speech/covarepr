@@ -37,7 +37,13 @@ test_that("hmpd_amplitude_envelope_estimate matches MATLAB", {
     f <- fx_load("hmpd_amplitude_envelope_estimate", case)
     r <- cvp_hmpd_amplitude_envelope_estimate(.frames_pack(f), f$fs, list(dftlen = 1024, amp_def = -300, amp_f0norm = f$amp_f0norm == 1, pd_vtf_rm = f$pd_vtf_rm == 1))
     expect_parity(r$AE, f$AE, label = paste(case, "AE"))
-    expect_parity(do.call(cbind, lapply(r$frames, function(x) x$sins)), f$sins2, label = paste(case, "sins"))
+    s <- do.call(cbind, lapply(r$frames, function(x) x$sins))
+    e <- f$sins2
+    nonph <- setdiff(seq_len(nrow(e)), 3)
+    expect_parity(s[nonph, , drop = FALSE], e[nonph, , drop = FALSE], label = paste(case, "sins"))
+    d <- s[3, ] - e[3, ]
+    expect_parity(d - round(d / 2 / pi) * 2 * pi, numeric(length(d)), rel = 0, abs = parity_bound_sin_phase,
+                  label = paste(case, "sins phase mod 2pi"))
   }
 })
 test_that("hmpd_features_compress matches MATLAB", {
