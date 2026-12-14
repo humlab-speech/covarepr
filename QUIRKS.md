@@ -117,3 +117,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - A row-vector `wave` makes MATLAB broadcast `speechData.*blackWin` into a matrix and compute something else; the port treats any vector as a column.
 - Frame size < 2 samples or shift < 1 sample: MATLAB returns degenerate output or errors in `zeros`; the port errors (`formant: ...`).
 - `formantPeakPick` merge loop never fires (`minPeakDist = 1`, strictly increasing indices); omitted.
+
+## getVowelSpace
+- `mode` is validated only when called with 2 or 3 arguments; with `scaling` given, any non-`"polygon"` value means triangle. Reproduced.
+- `pdist2(..., 'seuclidean')` scales by the std of the first input (the reference vowels), not of the centroids.
+- Plotting (`plot_formants`) not ported. Hull area by monotone chain; collinear or fewer than three distinct points error like qhull (`getVowelSpace: convex hull ...`); near-collinear cases may differ from qhull's tolerance.

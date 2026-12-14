@@ -19,3 +19,36 @@ cvp_formant_cgdzp <- function(wave, fs, frameSize = 30, frameShift = 10) {
   cvp_formant_cgdzp_raw(.signal(wave, fn, "wave"), .rate(fs, fn), .number(frameSize, fn, "frameSize"),
                         .number(frameShift, fn, "frameShift"))
 }
+
+#' Vowel space area ratio
+#'
+#' Clusters the first two formants of a speaker with k-means started at
+#' reference vowels and returns the area spanned by the clusters nearest to the
+#' corner vowels, relative to the area of the reference vowels.
+#'
+#' @param formant_data Matrix with one row per observation and the formants in the
+#'   columns, at least two, e.g. `formantPeaks` from [cvp_formant_cgdzp()].
+#' @param gender `1` male (default), `0` female, `2` child.
+#' @param mode `"triangle"` (default) or `"polygon"`.
+#' @param scaling Bark-scale the formants before clustering.
+#' @return A list: `ratio` and the 12 `centroids`. Fewer than 1000 observations
+#'   inside the plausible range give a warning, `ratio = 0` and no centroids.
+#' @references Sandoval, S., Berisha, V., Utianski, R. L., Liss, J. M. and Spanias,
+#'   A. (2013). Automatic assessment of vowel space area. *J. Acoust. Soc. Am.*
+#'   134(5), EL477-EL483.
+#' @export
+cvp_get_vowel_space <- function(formant_data, gender = 1, mode = "triangle", scaling = FALSE) {
+  fn <- "getVowelSpace"
+  if (!is.matrix(formant_data) || !is.numeric(formant_data)) .fail(fn, "formant_data must be a numeric matrix")
+  if (missing(gender) && missing(mode) && missing(scaling))
+    warning(fn, ": no gender specified. assumes male gender.", call. = FALSE)
+  if (!isTRUE(gender %in% c(0, 1, 2)))
+    .fail(fn, "wrong use of gender variable; permitted values: 1 .. male; 0 .. female; 2 .. child")
+  # MATLAB checks the mode only when scaling is not given
+  if (missing(scaling) && !isTRUE(mode %in% c("triangle", "polygon")))
+    .fail(fn, "mode must be \"triangle\" or \"polygon\"")
+  r <- cvp_get_vowel_space_raw(formant_data, gender, identical(mode, "polygon"), .flag(scaling, fn, "scaling"))
+  if (r$too_few) warning(fn, ": More formant observations are required for this method to work robustly.", call. = FALSE)
+  r$too_few <- NULL
+  r
+}

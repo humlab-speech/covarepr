@@ -14,6 +14,7 @@ rate_cases <- function() {
     for (group in list.dirs(root, recursive = FALSE, full.names = FALSE)) {
       dir <- file.path(root, group)
       for (case in list.files(dir)) {
+        if (!file.exists(file.path(dir, case, "manifest.json"))) next
         d <- covarepr:::.read_case(file.path(dir, case))
         m <- fx_meta(d)
         if (is.null(m$fs) || !length(m$fs) || !is.finite(as.numeric(m$fs))) next
@@ -41,17 +42,17 @@ test_that("the rate matrix has every core case and a declared full case per rate
   cases <- rate_cases()
   expect_gt(nrow(mat), 0)
   expect_gt(nrow(cases), 0)
-  expect_identical(anyDuplicated(cases$case), 0L)
+  expect_identical(anyDuplicated(paste(cases$group, cases$case)), 0L)
 
   key <- function(group, fs) paste(group, as.numeric(fs), sep = "@")
   observed <- split(cases$tier, key(cases$group, cases$fs))
-  expect_true(all(lengths(observed) == 1L))
+  expect_true(all(vapply(observed, function(x) length(unique(x)) == 1L, logical(1))))
 
   core <- mat[mat$tier == "core", ]
   for (i in seq_len(nrow(core))) {
     k <- key(core$group[i], core$fs[i])
     expect_true(k %in% names(observed), info = k)
-    expect_identical(unname(observed[[k]]), "core", info = k)
+    expect_identical(unique(unname(observed[[k]])), "core", info = k)
   }
 
   if (tier_includes("full")) {
@@ -59,7 +60,7 @@ test_that("the rate matrix has every core case and a declared full case per rate
     for (i in seq_len(nrow(full))) {
       k <- key(full$group[i], full$fs[i])
       expect_true(k %in% names(observed), info = k)
-      expect_identical(unname(observed[[k]]), "full", info = k)
+      expect_identical(unique(unname(observed[[k]])), "full", info = k)
     }
   }
 

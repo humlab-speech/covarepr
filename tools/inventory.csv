@@ -287,7 +287,7 @@
 "feature_extraction/filterbanks/util/Util.m","Util","public","out","filterbanks out of scope","out"
 "feature_extraction/modified_group_delay_feature.m","modified_group_delay_feature","public","M2","","todo"
 "formant/formant_CGDZP.m","formant_CGDZP","public","done","","done"
-"formant/getVowelSpace.m","getVowelSpace","public","M2","","todo"
+"formant/getVowelSpace.m","getVowelSpace","public","done","","done"
 "glottalsource/complex_cepstrum.m","complex_cepstrum","public","M2","","todo"
 "glottalsource/cpp.m","cpp","public","done","","done"
 "glottalsource/creaky_voice_detection/detect_creaky_voice.m","detect_creaky_voice","public","done","","done"

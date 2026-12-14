@@ -53,6 +53,10 @@ cvp_formant_cgdzp_raw <- function(wave, fs, frameSize, frameShift) {
     .Call(`_covarepr_cvp_formant_cgdzp_raw`, wave, fs, frameSize, frameShift)
 }
 
+cvp_get_vowel_space_raw <- function(formant_data, gender, polygon, scaling) {
+    .Call(`_covarepr_cvp_get_vowel_space_raw`, formant_data, gender, polygon, scaling)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }
