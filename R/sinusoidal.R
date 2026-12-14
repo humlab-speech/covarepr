@@ -258,3 +258,190 @@ cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
   sins[4, ] <- seq_len(max_h)
   cbind(.sins_dc(S), sins)
 }
+
+.winfn <- function(w, n, fn) {
+  if (is.function(w)) return(as.vector(w(n)))
+  switch(as.character(w), blackman = cvp_blackman(n), hamming = cvp_hamming(n), hann = cvp_hann(n), hanning = cvp_hanning(n),
+         .fail(fn, "win_fn must be \"blackman\", \"hamming\", \"hann\", \"hanning\" or a function of the length"))
+}
+.winnorm <- function(win, normstr) {
+  if (is.null(normstr) || !nzchar(normstr)) return(win)
+  win / eval(parse(text = normstr), list(win = win))
+}
+
+#' Sinusoidal analysis
+#'
+#' Analyses a signal frame by frame (centres at `f0s[, 1]`) with a window of a few periods: by least
+#' squares on a harmonic or quasi-harmonic (or adaptive harmonic) basis, or by picking the peaks of
+#' the windowed spectrum. Optionally resynthesises by overlap-add. The `fmapin`/`fmapout` entries,
+#' the progress bar, `debug` output and the spectrogram plot are not ported.
+#' @param wav Signal (vector).
+#' @param fs Sampling rate in Hz.
+#' @param f0s Matrix: analysis times in column 1, f0 in column 2 (a single column of times
+#'   allows only the non-harmonic peak picking).
+#' @param opt List overriding the defaults: `win_durf0sync = TRUE`, `win_durnbper = 3`,
+#'   `win_dur = 0.03`, `win_fn = "blackman"` (or "hamming", "hann", "hanning", or a function of the
+#'   length), `win_dropoutside = TRUE`, `fharmonic = TRUE`, `fquasiharm = FALSE`, `fadapted = FALSE`,
+#'   `use_ls = TRUE`, `win_ls_marg = 0.1`, `normstr = "sum(win)"` (R expression in `win`), `dftlen = NULL`,
+#'   `osf = 2`, `frames_keepspec = FALSE`, `funique = TRUE`, `resyn = FALSE`.
+#' @return A list: `frames` (each a list with `t`, `f0`, `winlen`, `dftlen`, `sins`, and `RCN` for least
+#'   squares, `S` with `frames_keepspec`, `SNR` with `resyn`), `syn` (the resynthesis or `NULL`) and `opt`.
+#' @export
+cvp_sin_analysis <- function(wav, fs, f0s, opt = list()) {
+  fn <- "sin_analysis"
+  wav <- .signal(wav, fn, "wav"); fs <- .rate(fs, fn)
+  o <- utils::modifyList(list(win_durf0sync = TRUE, win_durnbper = 3, win_dur = 0.03, win_fn = "blackman", win_dropoutside = TRUE,
+                              fharmonic = TRUE, fquasiharm = FALSE, fadapted = FALSE, use_ls = TRUE, win_ls_marg = 0.1,
+                              normstr = "sum(win)", dftlen = NULL, osf = 2, frames_keepspec = FALSE, funique = TRUE, resyn = FALSE),
+                         as.list(opt))
+  if (is.null(opt$normstr) && "normstr" %in% names(opt)) o["normstr"] <- list(NULL)
+  f0s <- as.matrix(f0s)
+  if (!is.numeric(f0s) || ncol(f0s) < 1 || nrow(f0s) < 1) .fail(fn, "f0s must be a numeric matrix with times in column 1 and f0 in column 2")
+  if (o$fquasiharm) o$fharmonic <- TRUE
+  if (o$use_ls) o$fharmonic <- TRUE
+  if (!o$use_ls && o$fquasiharm) o$fharmonic <- TRUE
+  if (ncol(f0s) > 1 && any(f0s[, 2] <= 0)) .fail(fn, "if a fundamental frequency is specified, it cannot be zero")
+  if (o$fharmonic) {
+    if (ncol(f0s) < 2) .fail(fn, "an input f0 curve is necessary for the harmonic model")
+    o$win_durf0sync <- TRUE
+  }
+  if (o$fadapted) {
+    if (ncol(f0s) < 2) .fail(fn, "an input f0 curve is necessary for adaptivity")
+    if (!o$use_ls) .fail(fn, "adaptivity with peak picking is not possible; use the LS solution")
+    if (o$fquasiharm) .fail(fn, "adaptivity + quasi-harmonicity (aQHM) not implemented")
+  }
+  nw <- length(wav)
+  syn <- wins <- NULL
+  if (o$resyn) { syn <- numeric(nw); wins <- numeric(nw) }
+  T <- f0s[, 1]
+  if (o$fadapted) {
+    times <- (0:(nw - 1)) / fs
+    f1 <- cvp_interp1_extrapbounds(cvp_interp1(f0s[, 1], f0s[, 2], times, "spline", extrap = TRUE))
+    p1 <- cumsum(2 * pi * f1 / fs)
+  }
+  nextpow2 <- function(x) ceiling(log2(x))
+  if (!o$win_durf0sync) {
+    winlen <- if (ncol(f0s) > 1) .mround(o$win_durnbper * fs / exp(stats::median(log(f0s[, 2]))) / 2) * 2 + 1
+              else .mround(o$win_dur * fs / 2) * 2 + 1
+    win <- .winnorm(.winfn(o$win_fn, winlen, fn), o$normstr)
+    dftlen <- if (!is.null(o$dftlen)) o$dftlen else 2^(nextpow2(winlen) + o$osf)
+    W <- cvp_delay2spec((winlen - 1) / 2, dftlen)
+  }
+  frames <- vector("list", length(T))
+  fr <- list()
+  for (ind in seq_along(T)) {
+    T[ind] <- .mround(T[ind] * fs) / fs
+    fr$t <- T[ind]
+    if (o$win_durf0sync) {
+      f0 <- f0s[ind, 2]
+      fr$f0 <- f0
+      winlen <- if (o$fadapted) cvp_get_optimal_winlen(f0s, fs, ind, o) else .mround(o$win_durnbper * fs / f0 / 2) * 2 + 1
+      win <- .winfn(o$win_fn, winlen, fn)
+      dftlen <- if (!is.null(o$dftlen)) o$dftlen else 2^(nextpow2(winlen) + o$osf)
+      W <- cvp_delay2spec((winlen - 1) / 2, dftlen)
+    }
+    fr$winlen <- winlen; fr$dftlen <- dftlen
+    winids <- seq(-(winlen - 1) / 2, by = 1, length.out = winlen)
+    idscenter <- .mround(T[ind] * fs) + 1
+    ids <- idscenter + winids
+    if (o$win_dropoutside) {
+      if (ids[1] < 1 || ids[winlen] > nw) { T[ind] <- NA; next }
+      iddx <- seq_len(winlen); idsb <- ids; wavsel <- wav[ids]
+    } else {
+      iddx <- which(ids >= 1 & ids <= nw); idsb <- ids[iddx]
+      wavsel <- numeric(winlen); wavsel[iddx] <- wav[idsb]
+    }
+    if (o$use_ls) {
+      if (o$fadapted) {
+        m <- max(f1[idsb])
+        Ho <- floor((fs / 2 - m / 2) / m)
+        p1sel <- if (length(idsb) < winlen) cvp_interp1(idsb, p1[idsb], ids, "nearest", extrap = TRUE) else p1[ids]
+        pm <- (p1sel - p1[idscenter]) %o% (-Ho:Ho)
+        Ew <- win * (cos(pm) + 1i * sin(pm))
+        R <- Conj(t(Ew)) %*% Ew
+        fr$RCN <- rcond(R)
+        x <- solve(R, Conj(t(Ew)) %*% (wavsel * win))
+        ak <- as.vector(x)[(Ho + 1):length(x)]
+        cf0 <- f1[idscenter]
+        fr$sins <- rbind(cf0 * (0:Ho), Mod(ak), Arg(ak), 0:Ho, 0)
+      } else {
+        Ho <- floor((fs / 2 - f0 / 2) / f0)
+        fk <- f0 * (-Ho:Ho); Nbk <- length(fk)
+        pm <- winids %o% (2 * pi * fk / fs)
+        E <- cos(pm) + 1i * sin(pm)
+        if (o$fquasiharm) {
+          E <- cbind(E, winids * E)
+          Ew <- win * E
+          R <- Conj(t(Ew)) %*% Ew
+          fr$RCN <- rcond(R)
+          x <- as.vector(solve(R, Conj(t(Ew)) %*% (wavsel * win)))
+          ak <- x[(Ho + 1):Nbk]
+        } else {
+          Ew <- win * E
+          R <- Conj(t(Ew)) %*% Ew
+          fr$RCN <- rcond(R)
+          ak <- as.vector(solve(R, Conj(t(Ew)) %*% (wavsel * win)))
+          ak <- ak[(Ho + 1):length(ak)]
+        }
+        fr$sins <- rbind(fk[(Ho + 1):Nbk], Mod(ak), Arg(ak), 0:Ho, 0)
+      }
+    } else {
+      if (o$win_durf0sync) win <- .winnorm(win, o$normstr)
+      S <- as.vector(stats::fft(c(wavsel * win, numeric(max(dftlen - winlen, 0)))[1:dftlen])) * W
+      if (o$fharmonic) {
+        fr$sins <- cvp_spec_getsins_f0(S, fs, f0)
+        if (!o$fquasiharm) fr$sins[1, ] <- stats::median(diff(fr$sins[1, ])) * (0:(ncol(fr$sins) - 1))
+      } else {
+        fr$sins <- cvp_spec_getsins(S, fs)
+        if (o$funique) {   # unique(): first occurrence of each frequency, ascending
+          ord <- order(fr$sins[1, ])
+          fr$sins <- fr$sins[, ord[!duplicated(fr$sins[1, ord])], drop = FALSE]
+        }
+      }
+      if (o$frames_keepspec) fr$S <- cvp_spec2hspec(S)
+    }
+    if (o$resyn) {
+      y <- 2 * cvp_sin2sig(fr$sins, fs, winlen)$s
+      fr$SNR <- 20 * log10(stats::sd(wavsel) / stats::sd(wavsel - y))
+      syn[idsb] <- syn[idsb] + y[iddx] * win[iddx]
+      wins[idsb] <- wins[idsb] + win[iddx]
+    }
+    frames[[ind]] <- fr
+  }
+  keep <- which(!is.na(T))
+  if (!length(keep)) .fail(fn, "all windows lie outside the signal")
+  frames <- frames[keep]
+  if (o$resyn) { i <- wins > 0; syn[i] <- syn[i] / wins[i] }
+  list(frames = frames, syn = syn, opt = o)
+}
+
+#' Overlap-add synthesis from sinusoidal frames
+#'
+#' Resynthesises each frame with `cvp_sin2sig`, doubles it (real signal), windows and overlap-adds,
+#' then normalises by the sum of the windows.
+#' @param frames List of frames from `cvp_sin_analysis` (`t`, `winlen`, `sins`).
+#' @param wavlen Length of the output in samples.
+#' @param fs Sampling rate in Hz.
+#' @param opt List with `win_fn` (default `"hanning"`) and `syn_dc` (default `TRUE`: keep the DC component).
+#' @return A list with `syn`, `fs` and `opt`.
+#' @export
+cvp_sin_synthesis_ola <- function(frames, wavlen, fs, opt = list()) {
+  fn <- "sin_synthesis_ola"
+  fs <- .rate(fs, fn); wavlen <- .whole(wavlen, fn, "wavlen")
+  o <- utils::modifyList(list(win_fn = "hanning", syn_dc = TRUE), as.list(opt))
+  if (!is.list(frames) || !all(vapply(frames, function(x) is.list(x) && !is.null(x$t) && !is.null(x$winlen) && !is.null(x$sins), TRUE)))
+    .fail(fn, "frames must be a list of frames with t, winlen and sins")
+  syn <- wins <- numeric(wavlen)
+  for (fr in frames) {
+    win <- .winfn(o$win_fn, fr$winlen, fn)
+    ids <- .mround(fr$t * fs) + 1 + seq(-(fr$winlen - 1) / 2, by = 1, length.out = fr$winlen)
+    if (ids[1] < 1 || ids[length(ids)] > wavlen) .fail(fn, "part of the frame is out of the signal")
+    sins <- if (o$syn_dc) fr$sins else fr$sins[, -1, drop = FALSE]
+    y <- 2 * cvp_sin2sig(sins, fs, fr$winlen)$s
+    syn[ids] <- syn[ids] + y * win
+    wins[ids] <- wins[ids] + win
+  }
+  i <- wins > 0
+  syn[i] <- syn[i] / wins[i]
+  list(syn = syn, fs = fs, opt = o)
+}

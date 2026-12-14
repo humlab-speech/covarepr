@@ -212,3 +212,9 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `spec_fit_freq_amp`: at the first and last bin `freq` is the bin index (not Hz) and `amp` the log amplitude, and `p` is not assigned (MATLAB errors if it is requested); reproduced (`p = NULL`). `zp` needs `wintype = 2` (Hann).
 - `spec_getsins`, `spec_getsins_f0`: need an even-length spectrum (`end/2+1`).
 - The parabolic fit is ill-conditioned for peaks of the numerical noise floor (a pure synthetic sum of sinusoids has them): the amplitude of such a peak differs from MATLAB by 1.5e-10 relative, just over the default tolerance. The fixtures therefore add 1e-3 noise to the synthetic signal.
+
+## sin_analysis, sin_synthesis_ola (M4.5)
+- Phases of `sin_analysis` agree with MATLAB to 5.7e-10 rad (bound 1e-9 rad approved 2026-12-14, compared modulo 2*pi: the sign of a zero imaginary part puts the angle of a real negative amplitude at +pi or -pi). Frequencies, amplitudes and the resynthesis agree at the default tolerance; `RCN` (reciprocal condition estimate) only to 1e-6 relative.
+- Not ported: `fmapin`/`fmapout`, `debug` output (progress bar, spectrogram plot). `win_fn` is a name ("blackman", "hamming", "hann", "hanning") or an R function of the length; `normstr` is an R expression in `win` (`"sum(win)"`, `"max(win)"`). Adaptive quasi-harmonic (aQHM) errors in both. If every window lies outside the signal MATLAB returns no `frames` (error); the port errors.
+- Frames are lists (`t`, `f0` only in f0-synchronous mode, `winlen`, `dftlen`, `sins`, plus `RCN`, `SNR` or `S`).
+- `sin_synthesis_ola` errors when a frame sticks out of the signal (`win_dropoutside = FALSE` analysis frames at the edges), as MATLAB.
