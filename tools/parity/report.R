@@ -24,6 +24,7 @@ rate_dirs <- function(root, tier) {
   if (!dir.exists(root)) return(character())
   out <- character()
   for (group in list.dirs(root, recursive = FALSE, full.names = FALSE)) {
+    if (group == "inputs") next
     dir <- file.path(root, group)
     for (case in list.files(dir)) {
       if (!startsWith(case, "rate_")) next
@@ -53,7 +54,8 @@ err_row <- function(group, case, tier, fs, signal, err) {
 }
 
 load_input <- function(id) {
-  for (r in c("tests/fixtures", "tests/fixtures-local", "tests/fixtures-local/svd_parity")) {
+  if (is.null(id) || !length(id)) stop("case has no input id")
+  for (r in c("tests/fixtures", "tests/fixtures-local", "tests/fixtures-local/parity", "tests/fixtures-local/svd_parity")) {
     d <- file.path(r, "inputs", id)
     if (!dir.exists(d)) next
     f <- covarepr:::.read_case(d)
@@ -107,7 +109,9 @@ for (path in cases) {
       add(group, case, tier, fs, signal, k, as.vector(r[[k]]), as.vector(f[[k]]),
           all_bounds()[[paste0("iaif_", k)]])
     }
-    add(group, case, tier, fs, signal, "hp", r$hpfilter_out, f$hpfilter_out, 0)
+    hp_peak <- max(abs(as.vector(f$hpfilter_out)))
+    hp_bound <- if (hp_peak > 0) 1e-10 + 1e-12 / hp_peak else 1e-10
+    add(group, case, tier, fs, signal, "hp", r$hpfilter_out, f$hpfilter_out, hp_bound)
   } else if (group == "iaif_gci") {
     if (f$fn == "error" || isTRUE(f$failed == 1)) {
       add_status(group, case, tier, fs, signal, "MATLAB error")

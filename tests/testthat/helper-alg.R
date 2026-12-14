@@ -3,12 +3,14 @@ alg_roots <- function() {
   roots <- fx_root()
   if (tier_includes("full")) {
     roots <- c(roots, file.path(dirname(fx_root()), "fixtures-local"),
-               file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))  # SVD excerpts
+               file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))  # full-length/SVD
+    if (fx_tier() == "all") roots <- c(roots, file.path(dirname(fx_root()), "fixtures-local", "parity"))
   }
   unique(roots[dir.exists(roots)])
 }
 input_roots <- function(root = NULL) {
   roots <- c(root, fx_root(), file.path(dirname(fx_root()), "fixtures-local"),
+             file.path(dirname(fx_root()), "fixtures-local", "parity"),
              file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))
   unique(roots[dir.exists(roots)])
 }
@@ -40,7 +42,9 @@ for_cases <- function(group, fun, error = paste0("^", group, ": "), tier = fx_ti
     for (case in list.files(dir)) {
       f <- covarepr:::.read_case(file.path(dir, case))
       if (!tier_includes(fx_tier_of(f), tier)) { skipped <- skipped + 1; next }
-      i <- alg_input(root, f$id)
+      input_id <- if (!is.null(f$id)) f$id else fx_meta(f)$input
+      if (is.null(input_id) || !length(input_id)) stop("case has no input id: ", case, call. = FALSE)
+      i <- alg_input(root, input_id)
       f$case <- case
       if (f$fn == "error" || isTRUE(f$failed == 1)) {
         expect_error(fun(i$x, i$fs, f), error, info = case)

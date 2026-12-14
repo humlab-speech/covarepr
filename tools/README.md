@@ -1,6 +1,15 @@
 # Developing covarepr
 
 - Test, no MATLAB needed: `Rscript -e 'devtools::test()'`
+  - `CVP_PARITY=core` (default) runs the committed core fixtures. `CVP_PARITY=full` also runs
+    `tests/fixtures-local` (full-length/SVD); `all` adds the diagnostic rate matrix under
+    `tests/fixtures-local/parity` (expected to fail until its bounds are decided). Every manifest has a tier
+    (`tools/matlab/fx_meta.m`); old manifests count as core.
+  - Rate sweep: `tools/matlab/run.sh fx_rate` writes 0.1 s speech/vowel cases at all tabulated
+    rates (chain uses 0.25 s). 8/11.025 kHz are core; 16 kHz and above are diagnostic under
+    `tests/fixtures-local/parity` until their bounds are approved.
+  - Failure report, no bounds changed: `Rscript tools/parity/report.R full tools/reports/parity_rate_full.csv`
+    (see `tools/reports/parity_rate_full.md`).
 - Check: `R CMD build . && R CMD check --as-cran covarepr_*.tar.gz`
 - Help pages and NAMESPACE are generated from `R/`: `Rscript -e 'roxygen2::roxygenise()'`
 - Reference MATLAB sources: COVAREP commit `5a2be5d`, expected at `../covarep` (or `COVAREP_DIR`).

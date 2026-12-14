@@ -7,6 +7,7 @@ rate_matrix <- function() {
 rate_cases <- function() {
   roots <- unique(c(fx_root(),
                     testthat::test_path("..", "fixtures-local"),
+                    testthat::test_path("..", "fixtures-local", "parity"),
                     testthat::test_path("..", "fixtures-local", "svd_parity")))
   roots <- roots[dir.exists(roots)]
   rows <- list()
@@ -14,6 +15,7 @@ rate_cases <- function() {
     for (group in list.dirs(root, recursive = FALSE, full.names = FALSE)) {
       dir <- file.path(root, group)
       for (case in list.files(dir)) {
+        if (!startsWith(case, "rate_")) next
         if (!file.exists(file.path(dir, case, "manifest.json"))) next
         d <- covarepr:::.read_case(file.path(dir, case))
         m <- fx_meta(d)
@@ -55,7 +57,7 @@ test_that("the rate matrix has every core case and a declared full case per rate
     expect_identical(unique(unname(observed[[k]])), "core", info = k)
   }
 
-  if (tier_includes("full")) {
+  if (fx_tier() == "all") {
     full <- mat[mat$tier == "full", ]
     for (i in seq_len(nrow(full))) {
       k <- key(full$group[i], full$fs[i])

@@ -29,3 +29,30 @@ test_that("GCIs are exact outside the listed cases, and listed cases cannot get 
   expect_failure(expect_gci(two, e, "arctic_bdl1__med_p0_m1"))
   expect_failure(expect_gci(one[-1], e, "arctic_bdl1__med_p0_m1"))
 })
+
+test_that("parity_stats reports the error shape and location-free summary", {
+  s <- parity_stats(c(1, 2, 3), c(1, 2, 3))
+  expect_identical(s$n, 3L)
+  expect_identical(s$n_diff, 0L)
+  expect_identical(s$bit_exact, 1)
+  expect_identical(s$max_rel_peak, 0)
+  expect_identical(s$p99, 0)
+
+  s <- parity_stats(c(1, 2.5, 3), c(1, 2, 3))
+  expect_identical(s$n_diff, 1L)
+  expect_equal(s$max_rel_peak, 0.5 / 3)
+  expect_lt(s$bit_exact, 1)
+
+  s <- parity_stats(c(1, NA, 3), c(1, 2, 3))
+  expect_identical(s$n_diff, 1L)
+  expect_identical(s$bit_exact, 2 / 3)
+
+  s <- parity_stats(1:2, 1:3)
+  expect_identical(s$note, "shape")
+})
+
+test_that("old fixtures are core and metadata is read", {
+  f <- fx_load("polarity_reskew", "a1__plain")
+  expect_identical(fx_tier_of(f), "core")
+  expect_identical(fx_meta(f), list())
+})
