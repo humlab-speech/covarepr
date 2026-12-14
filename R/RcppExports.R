@@ -57,6 +57,10 @@ cvp_get_vowel_space_raw <- function(formant_data, gender, polygon, scaling) {
     .Call(`_covarepr_cvp_get_vowel_space_raw`, formant_data, gender, polygon, scaling)
 }
 
+cvp_complex_cepstrum_raw <- function(wave, fs, gci, f0, vuv) {
+    .Call(`_covarepr_cvp_complex_cepstrum_raw`, wave, fs, gci, f0, vuv)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }

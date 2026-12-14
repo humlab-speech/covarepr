@@ -215,6 +215,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_complex_cepstrum_raw
+Rcpp::List cvp_complex_cepstrum_raw(const arma::vec& wave, double fs, const arma::vec& gci, const arma::vec& f0, const arma::vec& vuv);
+RcppExport SEXP _covarepr_cvp_complex_cepstrum_raw(SEXP waveSEXP, SEXP fsSEXP, SEXP gciSEXP, SEXP f0SEXP, SEXP vuvSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type wave(waveSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type gci(gciSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type f0(f0SEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type vuv(vuvSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_complex_cepstrum_raw(wave, fs, gci, f0, vuv));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_conv
 arma::vec cvp_conv(const arma::vec& a, const arma::vec& b);
 RcppExport SEXP _covarepr_cvp_conv(SEXP aSEXP, SEXP bSEXP) {
@@ -1095,6 +1110,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_detect_creaky_voice_raw", (DL_FUNC) &_covarepr_cvp_detect_creaky_voice_raw, 8},
     {"_covarepr_cvp_formant_cgdzp_raw", (DL_FUNC) &_covarepr_cvp_formant_cgdzp_raw, 4},
     {"_covarepr_cvp_get_vowel_space_raw", (DL_FUNC) &_covarepr_cvp_get_vowel_space_raw, 4},
+    {"_covarepr_cvp_complex_cepstrum_raw", (DL_FUNC) &_covarepr_cvp_complex_cepstrum_raw, 5},
     {"_covarepr_cvp_conv", (DL_FUNC) &_covarepr_cvp_conv, 2},
     {"_covarepr_cvp_unique", (DL_FUNC) &_covarepr_cvp_unique, 1},
     {"_covarepr_cvp_nextpow2", (DL_FUNC) &_covarepr_cvp_nextpow2, 1},

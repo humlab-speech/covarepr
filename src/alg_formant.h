@@ -17,3 +17,12 @@ struct VowelSpace { double ratio; arma::mat centroids; bool too_few; };   // too
 VowelSpace get_vowel_space(const arma::mat& formant_data, int gender, bool polygon, bool scaling);
 
 }
+
+namespace cvp {
+
+struct GlottalSourceEst { arma::vec source; bool tabulated; };
+// glottalsource/complex_cepstrum.m. gci in seconds; f0 and vuv one per 10 ms frame. Errors start "complex_cepstrum: "
+GlottalSourceEst complex_cepstrum(const arma::vec& wave, double fs, const arma::vec& gci, const arma::vec& f0,
+                                  const arma::vec& vuv);
+
+}

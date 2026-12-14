@@ -52,3 +52,27 @@ cvp_get_vowel_space <- function(formant_data, gender = 1, mode = "triangle", sca
   r$too_few <- NULL
   r
 }
+
+#' Glottal source by complex cepstrum decomposition
+#'
+#' Estimates the glottal flow derivative by isolating the maximum-phase
+#' (anti-causal) component of each voiced glottal cycle, in a window centred on
+#' the closure instant.
+#'
+#' @param wave Speech signal, a numeric vector.
+#' @param fs Sampling rate in Hz.
+#' @param gci Glottal closure instants in seconds, e.g. from [cvp_gci_sedreams()].
+#' @param f0,vuv F0 in Hz and voicing decision (0/1) every 10 ms, e.g. from
+#'   [cvp_pitch_srh()].
+#' @return A numeric vector the length of `wave`. Warns when no tabulated low-pass
+#'   design exists for `fs`.
+#' @references Drugman, T., Bozkurt, B. and Dutoit, T. (2011). Causal-anticausal
+#'   decomposition of speech using complex cepstrum for glottal source estimation.
+#'   *Speech Communication*, 53(6), 855-866.
+#' @export
+cvp_complex_cepstrum <- function(wave, fs, gci, f0, vuv) {
+  fn <- "complex_cepstrum"
+  r <- cvp_complex_cepstrum_raw(.signal(wave, fn, "wave"), .rate(fs, fn), .signal(gci, fn, "gci"),
+                                .signal(f0, fn, "f0"), .signal(vuv, fn, "vuv"))
+  .parity_warning(r, fn, fs)$GlottalSource
+}

@@ -122,3 +122,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `mode` is validated only when called with 2 or 3 arguments; with `scaling` given, any non-`"polygon"` value means triangle. Reproduced.
 - `pdist2(..., 'seuclidean')` scales by the std of the first input (the reference vowels), not of the centroids.
 - Plotting (`plot_formants`) not ported. Hull area by monotone chain; collinear or fewer than three distinct points error like qhull (`getVowelSpace: convex hull ...`); near-collinear cases may differ from qhull's tolerance.
+
+## complex_cepstrum
+- Errors agree with MATLAB's in kind (index out of range from `gci`/`T0`, cutoff outside (0,1) for fs <= 8.2 kHz) and are reported as `complex_cepstrum: ...`.
+- Output agrees to 2e-11 .. 5e-8 of the peak: the log-spectrum/unwrap/exp chain amplifies FFT rounding. Bound PROPOSED 1e-7 of peak (helper-bounds-ccep.R).
+- `f0`/`vuv` of K frames longer than the signal grow MATLAB's per-sample arrays; reproduced. A `gci` past that end errors.
