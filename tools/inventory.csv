@@ -401,7 +401,7 @@
 "rpkg/tools/matlab/fx_windows.m","fx_windows","public","out","not COVAREP library code","out"
 "rpkg/tools/matlab/report_deps.m","report_deps","public","out","not COVAREP library code","out"
 "sinusoidal/ahm_air_analysis2.m","ahm_air_analysis2","public","M4","","todo"
-"sinusoidal/hm_synthesis4.m","hm_synthesis4","public","M4","","todo"
+"sinusoidal/hm_synthesis4.m","hm_synthesis4","public","done","","done"
 "sinusoidal/private/get_optimal_winlen.m","get_optimal_winlen","private","done","","done"
 "sinusoidal/private/interp1_extrapbounds.m","interp1_extrapbounds","private","done","","done"
 "sinusoidal/private/mainlobebw.m","mainlobebw","private","done","","done"

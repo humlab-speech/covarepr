@@ -115,3 +115,15 @@ test_that("sin_synthesis_ola matches MATLAB", {
     expect_parity(cvp_sin_synthesis_ola(fr, f$wavlen, f$fs, list(syn_dc = f$syn_dc == 1))$syn, as.vector(f$syn), label = case)
   }
 })
+
+test_that("hm_synthesis4 matches MATLAB", {
+  for (case in fx_cases("hm_synthesis4")) {
+    f <- fx_load("hm_synthesis4", case)
+    nc <- as.vector(f$ncols); ends <- cumsum(nc); starts <- ends - nc + 1
+    frames <- lapply(seq_len(f$nf), function(i) list(t = f$t[i], f0 = f$f0[i],
+                      sins = if (nc[i] > 0) f$sins[, starts[i]:ends[i], drop = FALSE] else NULL))
+    r <- cvp_hm_synthesis4(frames, f$wavlen, f$fs, list(syn_dc = f$syn_dc == 1))
+    expect_parity(r$syn, as.vector(f$syn), label = case)
+  }
+  expect_error(cvp_hm_synthesis4(list(list(t = 0, f0 = 100, sins = matrix(1, 3, 2))), 100, 16000), "^hm_synthesis4: ")
+})

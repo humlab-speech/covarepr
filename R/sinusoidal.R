@@ -445,3 +445,53 @@ cvp_sin_synthesis_ola <- function(frames, wavlen, fs, opt = list()) {
   syn[i] <- syn[i] / wins[i]
   list(syn = syn, fs = fs, opt = o)
 }
+
+#' Harmonic synthesis with interpolated amplitude and phase tracks
+#'
+#' Resynthesises a signal from frames of harmonic parameters: the f0 curve is spline-interpolated and
+#' integrated, and for each harmonic the amplitude is interpolated linearly (log scale) and the phase
+#' (relative to the integrated f0) by a complex spline. Harmonics above Nyquist are not synthesised. The
+#' `usemex` option (linear interpolation) is not ported.
+#' @param frames List of frames, each a list with `t`, `f0` and `sins` (rows frequency, amplitude, phase;
+#'   DC first; `NULL` or empty for a frame without parameters).
+#' @param wavlen Length of the output in samples.
+#' @param fs Sampling rate in Hz.
+#' @param opt List with `syn_dc` (default `TRUE`: synthesise the DC component).
+#' @return A list with `syn`, `fs` and `opt`.
+#' @export
+cvp_hm_synthesis4 <- function(frames, wavlen, fs, opt = list()) {
+  fn <- "hm_synthesis4"
+  fs <- .rate(fs, fn); wavlen <- .whole(wavlen, fn, "wavlen")
+  o <- utils::modifyList(list(syn_dc = TRUE), as.list(opt))
+  if (!is.list(frames) || length(frames) < 2 || !all(vapply(frames, function(x) is.list(x) && is.numeric(x$t) && is.numeric(x$f0), TRUE)))
+    .fail(fn, "frames must be a list of at least two frames with t, f0 and sins")
+  if (wavlen < 2) .fail(fn, "wavlen must be at least 2")
+  nt <- length(frames)
+  T <- vapply(frames, function(x) as.double(x$t), 0)
+  f0 <- vapply(frames, function(x) as.double(x$f0), 0)
+  aks <- lapply(frames, function(x) if (length(x$sins)) x$sins[2, ] * exp(1i * x$sins[3, ]) else complex(0))
+  defamp <- log(10^(-300 / 20))
+  times <- (0:(wavlen - 1)) / fs
+  f1 <- cvp_interp1_extrapbounds(cvp_interp1(T, f0, times, "spline", extrap = TRUE))
+  p1 <- cumsum(2 * pi * f1 / fs)
+  p1at <- cvp_interp1_extrapbounds(cvp_interp1(times, p1, T, "linear"))
+  Hmax <- max(vapply(aks, length, 0) - 1, 0)
+  syn <- numeric(wavlen)
+  Text <- c(times[1] - (T[2] - T[1]), T, times[wavlen] + (T[nt] - T[nt - 1]))
+  track <- function(aa, def) { am <- cvp_interp1q(Text, c(def, aa, def), times); am[is.na(am)] <- def; am }
+  if (o$syn_dc) {
+    if (any(vapply(aks, length, 0) < 1)) .fail(fn, "every frame needs a DC component when syn_dc is TRUE")
+    syn <- syn + track(vapply(aks, function(a) Re(a[1]), 0), 0)
+  }
+  for (h in seq_len(Hmax)) {
+    has <- vapply(aks, length, 0) - 1 >= h
+    phi <- ifelse(has, vapply(aks, function(a) if (length(a) > h) Arg(a[1 + h]) else 0, 0), 0)
+    rp <- phi - h * p1at
+    ph <- Arg(cvp_interp1(T, exp(1i * rp), times, "spline", extrap = TRUE)) + h * p1
+    aa <- ifelse(has, vapply(aks, function(a) if (length(a) > h) log(Mod(a[1 + h])) else defamp, 0), defamp)
+    am <- exp(track(aa, defamp))
+    idx <- which(f1 * h < fs / 2)
+    syn[idx] <- syn[idx] + 2 * am[idx] * cos(ph[idx])
+  }
+  list(syn = syn, fs = fs, opt = o)
+}

@@ -218,3 +218,6 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - Not ported: `fmapin`/`fmapout`, `debug` output (progress bar, spectrogram plot). `win_fn` is a name ("blackman", "hamming", "hann", "hanning") or an R function of the length; `normstr` is an R expression in `win` (`"sum(win)"`, `"max(win)"`). Adaptive quasi-harmonic (aQHM) errors in both. If every window lies outside the signal MATLAB returns no `frames` (error); the port errors.
 - Frames are lists (`t`, `f0` only in f0-synchronous mode, `winlen`, `dftlen`, `sins`, plus `RCN`, `SNR` or `S`).
 - `sin_synthesis_ola` errors when a frame sticks out of the signal (`win_dropoutside = FALSE` analysis frames at the edges), as MATLAB.
+
+## hm_synthesis4 (M4.6)
+- `hm_synthesis4`: only the non-mex interpolation path is ported (`usemex` would switch to linear interpolation); debug output and `fmapin`/`fmapout` dropped. A frame without parameters is allowed only with `syn_dc = FALSE` (with the DC MATLAB indexes an empty vector). At least two frames are needed (the edge anchors use `T(2)-T(1)`).
