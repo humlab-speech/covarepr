@@ -340,7 +340,7 @@
 "glottalsource/peakslope.m","peakslope","public","done","","done"
 "glottalsource/pitch_srh.m","pitch_srh","public","done","","done"
 "glottalsource/polarity_reskew.m","polarity_reskew","public","done","","done"
-"glottalsource/rd_msp.m","rd_msp","public","M4","","todo"
+"glottalsource/rd_msp.m","rd_msp","public","done","","done"
 "glottalsource/se_vq/private/GCI_creak_postproc.m","GCI_creak_postproc","private","done","","done"
 "glottalsource/se_vq/private/get_MBS_GCI_intervals.m","get_MBS_GCI_intervals","private","done","","done"
 "glottalsource/se_vq/private/get_MBS.m","get_MBS","private","done","","done"

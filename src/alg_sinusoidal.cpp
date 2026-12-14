@@ -35,4 +35,51 @@ double mainlobebw(const arma::vec& win, double fs) {
   return 2 * fs * m.x / dftlen;
 }
 
+
+namespace {
+double optimfn_rd(double Rd, double fs, double f0, const arma::cx_vec& M) {
+  const arma::uword K = M.n_elem;
+  const Rd2 t = Rd2tetpta(arma::vec{Rd});
+  arma::vec fk(K - 1);
+  for (arma::uword k = 0; k + 1 < K; ++k) fk(k) = f0 * (k + 1.0);
+  const arma::cx_vec G = gfm_spec_lf(fk, fs, 1 / f0, 1, t.te(0), t.tp(0), t.ta(0));
+  arma::cx_vec N(K);
+  N(0) = M(0) / std::complex<double>(std::numeric_limits<double>::epsilon(), 0);
+  for (arma::uword k = 1; k < K; ++k) N(k) = M(k) / G(k - 1);
+  N(K - 1) = std::abs(N(K - 2));
+  N(0) = std::abs(N(1));
+  arma::cx_mat row(1, K);                        // hspec2spec of a column conjugates it
+  for (arma::uword k = 0; k < K; ++k) row(0, k) = std::conj(N(k));
+  const arma::cx_vec full = arma::cx_vec(hspec2spec(row, true).row(0).st());
+  const arma::cx_vec R = full / spec2minphasespec(full).M;
+  const arma::uword o = std::min<arma::uword>(R.n_elem - 1, 8);
+  arma::vec P(o + 1);
+  for (arma::uword i = 0; i <= o; ++i) P(i) = std::arg(R(i));
+  arma::vec d(o);
+  for (arma::uword i = 0; i < o; ++i) d(i) = P(i + 1) - P(i) - P(1);
+  const arma::vec w = wrap(d);
+  if (o < 3) return arma::datum::nan;            // mean of an empty range
+  return arma::mean(arma::square(w.subvec(1, o - 1)));
+}
+}
+
+RdFit rd_msp_frame(const arma::cx_vec& M, double fs, double f0, int search_method) {
+  if (M.n_elem < 3) throw std::invalid_argument("rd_msp: the harmonic model needs at least three components");
+  const double lo = 0.3, hi = 2.5;
+  auto f = [&](double Rd) { return optimfn_rd(Rd, fs, f0, M); };
+  RdFit r;
+  if (search_method == 1) {
+    double best = arma::datum::inf; r.Rd = arma::datum::nan; r.err = arma::datum::nan;
+    for (int k = 0; k <= 22; ++k) {
+      const double Rd = k == 22 ? hi : lo + k * 0.1;
+      const double e = f(Rd);
+      if (k == 0 || e < best) { best = e; r.Rd = Rd; r.err = e; }   // min(): first of equal, NaN never wins
+    }
+  } else if (search_method == 2) {
+    const Min m = fminbnd(f, lo, hi, 0.01, 32);
+    r.Rd = m.x; r.err = m.fval;
+  } else throw std::invalid_argument("rd_msp: search_method must be 1 or 2");
+  return r;
+}
+
 }

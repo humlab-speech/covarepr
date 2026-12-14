@@ -1166,6 +1166,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_rd_msp_frame_raw
+Rcpp::NumericVector cvp_rd_msp_frame_raw(const arma::cx_vec& M, double fs, double f0, int method);
+RcppExport SEXP _covarepr_cvp_rd_msp_frame_raw(SEXP MSEXP, SEXP fsSEXP, SEXP f0SEXP, SEXP methodSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::cx_vec& >::type M(MSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type f0(f0SEXP);
+    Rcpp::traits::input_parameter< int >::type method(methodSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_rd_msp_frame_raw(M, fs, f0, method));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_fcht_raw
 arma::cx_vec cvp_fcht_raw(const arma::vec& x, double ahat, double N, const arma::vec& ks);
 RcppExport SEXP _covarepr_cvp_fcht_raw(SEXP xSEXP, SEXP ahatSEXP, SEXP NSEXP, SEXP ksSEXP) {
@@ -1486,6 +1500,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_rng_test", (DL_FUNC) &_covarepr_cvp_rng_test, 3},
     {"_covarepr_cvp_se_vq_raw", (DL_FUNC) &_covarepr_cvp_se_vq_raw, 4},
     {"_covarepr_cvp_mainlobebw_raw", (DL_FUNC) &_covarepr_cvp_mainlobebw_raw, 2},
+    {"_covarepr_cvp_rd_msp_frame_raw", (DL_FUNC) &_covarepr_cvp_rd_msp_frame_raw, 4},
     {"_covarepr_cvp_fcht_raw", (DL_FUNC) &_covarepr_cvp_fcht_raw, 4},
     {"_covarepr_cvp_fchtgram_raw", (DL_FUNC) &_covarepr_cvp_fchtgram_raw, 6},
     {"_covarepr_cvp_gba2hspec_frame_raw", (DL_FUNC) &_covarepr_cvp_gba2hspec_frame_raw, 4},

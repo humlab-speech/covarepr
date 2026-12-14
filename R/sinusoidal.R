@@ -113,3 +113,37 @@ cvp_get_optimal_winlen <- function(f0s, fs, ind, opt) {
   }
   winlen
 }
+
+#' Rd estimate from sinusoidal frames (MSP)
+#'
+#' For each frame builds the harmonic model (`cvp_sin2shm`), divides out the LF model spectrum for
+#' a trial Rd and measures the phase-distortion deviation of the minimum-phase-removed residual;
+#' Rd (0.3 to 2.5) minimises it, by Brent's method or a grid of 0.1. The progress bar and the
+#' unimplemented `gmodel = 2` are not ported.
+#' @param frames A list of frames, each a list with `t`, `f0` (Hz) and `sins` (rows frequency,
+#'   amplitude, phase; DC first).
+#' @param fs Sampling rate in Hz.
+#' @param opt List with `search_method` (1 grid, 2 Brent; default 2).
+#' @return Matrix with one row per frame: time, Rd and a quality `1 - sqrt(err) / pi`.
+#' @export
+cvp_rd_msp <- function(frames, fs, opt = list()) {
+  fn <- "rd_msp"
+  fs <- .rate(fs, fn)
+  o <- utils::modifyList(list(gmodel = 1, search_method = 2), as.list(opt))
+  if (!is.list(frames) || !length(frames) || !all(vapply(frames, function(x)
+    is.list(x) && is.numeric(x$t) && is.numeric(x$f0) && is.numeric(x$sins) && length(dim(x$sins)) == 2 && nrow(x$sins) >= 3, TRUE)))
+    .fail(fn, "frames must be a list of lists with t, f0 and a 3-row sins matrix")
+  if (!o$search_method %in% 1:2) .fail(fn, "search_method must be 1 or 2")
+  rds <- matrix(NA_real_, length(frames), 3)
+  for (n in seq_along(frames)) {
+    fr <- frames[[n]]
+    rds[n, 1] <- fr$t
+    M <- cvp_sin2shm(fr$sins, list(nbh = ncol(fr$sins)))
+    M <- M[seq_len(length(M) / 2 + 1)]
+    if (length(M) < 9) warning(fn, ": the order of the harmonic model is too low for a reliable Rd estimate (is the f0 estimate too high for the sampling rate?)", call. = FALSE)
+    r <- cvp_rd_msp_frame_raw(M, fs, fr$f0, as.integer(o$search_method))
+    rds[n, 2] <- r[1]
+    rds[n, 3] <- 1 - sqrt(r[2]) / pi
+  }
+  rds
+}

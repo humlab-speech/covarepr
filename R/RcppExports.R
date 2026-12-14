@@ -361,6 +361,10 @@ cvp_mainlobebw_raw <- function(win, fs) {
     .Call(`_covarepr_cvp_mainlobebw_raw`, win, fs)
 }
 
+cvp_rd_msp_frame_raw <- function(M, fs, f0, method) {
+    .Call(`_covarepr_cvp_rd_msp_frame_raw`, M, fs, f0, method)
+}
+
 cvp_fcht_raw <- function(x, ahat, N, ks) {
     .Call(`_covarepr_cvp_fcht_raw`, x, ahat, N, ks)
 }

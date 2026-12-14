@@ -47,3 +47,12 @@ test_that("get_optimal_winlen matches MATLAB", {
     expect_identical(cvp_get_optimal_winlen(f$f0s, f$fs, f$ind, opt), as.vector(f$winlen), label = case)
   }
 })
+
+test_that("rd_msp matches MATLAB", {
+  for (case in fx_cases("rd_msp")) {
+    f <- fx_load("rd_msp", case)
+    frames <- lapply(seq_len(f$nf), function(n) list(t = f$t[n], f0 = f$f0[n], sins = f[[paste0("sins", n)]]))
+    expect_parity(cvp_rd_msp(frames, f$fs, list(search_method = f$search_method)), f$rds, label = case)
+  }
+  expect_error(cvp_rd_msp(list(), 16000), "^rd_msp: ")
+})

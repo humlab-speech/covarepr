@@ -204,3 +204,6 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `sin2sig`: `deriv = 1` references an undefined variable in the `.m`; the port accepts `deriv = 0` only.
 - `mainlobebw`, `get_optimal_winlen`, `interp1_extrapbounds` are private in COVAREP; they are exported as `cvp_*` and were compared against copies of the private files. `interp1_extrapbounds` of an all-NaN vector returns it unchanged, as MATLAB.
 - `mainlobebw`: a window whose spectrum never goes negative (no lobe edge) is an error in both.
+
+## rd_msp (M4.3)
+- `rd_msp`: the progress bar and the `gmodel` option (only the LF model exists in the `.m`) are not ported; `opt$debug` plots are dropped. Brent search uses `MaxIter = 32`, `TolX = 0.01`; the grid is `0.3:0.1:2.5`. The fit goes through the conjugating `hspec2spec` on a column, as in the `.m`. Fewer than nine harmonics warns, as MATLAB.
