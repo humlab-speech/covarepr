@@ -7,6 +7,7 @@
 #'
 #' A 64-row RGB map for displaying phase from `-pi` to `pi`.
 #' @return A 64-by-3 matrix of red, green and blue in `[0, 1]`.
+#' @family spectrum and wrapped-normal utilities
 #' @export
 cvp_circmap <- function() cvp_circmap_raw()
 
@@ -45,6 +46,7 @@ cvp_wrappednormcdf <- function(x, m, s, N = 10) {
 #'   whole (MATLAB would leave a row vector unaveraged with `dim = 1`).
 #' @param dim `1` average down the columns, `2` along the rows.
 #' @return A list with `m` and `s`, one value per column (row).
+#' @family spectrum and wrapped-normal utilities
 #' @export
 cvp_wrappednormestim <- function(angles, dim = 1) {
   fn <- "wrappednormestim"
@@ -61,6 +63,7 @@ cvp_wrappednormestim <- function(angles, dim = 1) {
 #' @param n Number of draws.
 #' @param pregen Use the cached inverse-cdf table (coarser, much faster after the first call).
 #' @return Angles in `[-pi, pi]`.
+#' @family spectrum and wrapped-normal utilities
 #' @export
 cvp_wrappednormrnd <- function(mu, sigma, n, pregen = FALSE) {
   fn <- "wrappednormrnd"
@@ -74,6 +77,7 @@ cvp_wrappednormrnd <- function(mu, sigma, n, pregen = FALSE) {
 #' @param delay Delay in samples, a single number.
 #' @param dftlen Number of bins.
 #' @return A complex vector of length `dftlen`.
+#' @family spectrum and wrapped-normal utilities
 #' @export
 cvp_delay2spec <- function(delay, dftlen) {
   fn <- "delay2spec"
@@ -85,6 +89,7 @@ cvp_delay2spec <- function(delay, dftlen) {
 #' @param S Full spectrum of even length.
 #' @return The first `length(S) / 2 + 1` bins. An odd length is an error, as in
 #'   MATLAB, where the odd branch assigns the wrong variable.
+#' @family spectrum and wrapped-normal utilities
 #' @export
 cvp_spec2hspec <- function(S) {
   fn <- "spec2hspec"
@@ -97,6 +102,8 @@ cvp_spec2hspec <- function(S) {
 #' Zeros become `eps` times a uniform random number, to keep logarithms finite.
 #' @param x Numeric vector.
 #' @return `x` with zeros replaced (R's generator; `set.seed` applies).
+#' @family spectrum and wrapped-normal utilities
+#' @keywords internal
 #' @export
 cvp_replacezeros <- function(x) {
   fn <- "replacezeros"
@@ -112,6 +119,7 @@ cvp_replacezeros <- function(x) {
 #' @param dftlen Number of bins.
 #' @param fs Sampling rate in Hz.
 #' @return A complex vector.
+#' @family spectrum and wrapped-normal utilities
 #' @export
 cvp_spec_derivative <- function(dftlen, fs) {
   fn <- "spec_derivative"

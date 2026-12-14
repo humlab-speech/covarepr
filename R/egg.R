@@ -21,6 +21,8 @@
 #' @param s Signal.
 #' @param seuil Relative threshold (at most 1) or approximate period in samples.
 #' @return A list with the peak values `val` and indices `ind` (1-based).
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_picdetect <- function(s, seuil = 0) {
   fn <- "PicDetect"
@@ -66,6 +68,8 @@ cvp_picdetect <- function(s, seuil = 0) {
 #' @param seuil Peak threshold relative to the maximum.
 #' @param BW Fractional bandwidth of the pulses.
 #' @return Number of peaks.
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_nombredepics <- function(s, f0, Fe, seuil, BW) {
   fn <- "NombredePics"
@@ -116,6 +120,7 @@ cvp_nombredepics <- function(s, f0, Fe, seuil, BW) {
 #' @param method `"max"` (default), `"first"` or `"last"`: which cross-correlation peak gives the closing instant.
 #' @return A list with `Oq` (0 if undetermined), `f0`, and the numbers of closing and opening peaks
 #'   (`npicferm`, `npicouver`; -1 if not computed).
+#' @family EGG analysis
 #' @export
 cvp_decom <- function(s, fs, f0 = NULL, method = NULL) {
   fn <- "decom"
@@ -161,6 +166,7 @@ cvp_decom <- function(s, fs, f0 = NULL, method = NULL) {
 #' @param f0 `NULL` (estimate, range 80 to 1500 Hz), a single f0 or the range `c(f0min, f0max)`.
 #' @param method `"35"`, `"50"` or `"howard"`.
 #' @return A list with `Oq` (0 if undetermined) and `f0`.
+#' @family EGG analysis
 #' @export
 cvp_oq_egg <- function(s, fs, f0 = NULL, method) {
   fn <- "oq_egg"
@@ -220,6 +226,7 @@ cvp_oq_egg <- function(s, fs, f0 = NULL, method) {
 #' @param f0s `NULL`, or a matrix of times and f0.
 #' @param method See `cvp_decom`.
 #' @return A list with `Oq`, `f0`, `npicferm`, `npicouver` and the frame centres `atimes` (s).
+#' @family EGG analysis
 #' @export
 cvp_decom_sig <- function(s, fs, f0s = NULL, method = NULL) {
   fn <- "decom_sig"
@@ -244,6 +251,7 @@ cvp_decom_sig <- function(s, fs, f0s = NULL, method = NULL) {
 #' @param f0 `NULL` or the argument of `cvp_oq_egg`, the same for every frame.
 #' @param method `"35"`, `"50"` or `"howard"`.
 #' @return A list with `Oq`, `f0` and the frame centres `atimes` (s).
+#' @family EGG analysis
 #' @export
 cvp_oq_egg_sig <- function(s, fs, f0 = NULL, method) {
   fn <- "oq_egg_sig"
@@ -268,6 +276,8 @@ cvp_oq_egg_sig <- function(s, fs, f0 = NULL, method) {
 #' @param dSIG Vector.
 #' @param C_SMOO Smoothing step (positive whole number).
 #' @return Vector as long as `dSIG`.
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_smoo <- function(dSIG, C_SMOO) {
   fn <- "smoo"
@@ -286,6 +296,7 @@ cvp_smoo <- function(dSIG, C_SMOO) {
 #' @param thresh Threshold.
 #' @return Two-column matrix of the first and last sample (1-based) of each excursion above `thresh`.
 #'   An error if there is none (COVAREP draws a figure there).
+#' @family EGG analysis
 #' @export
 cvp_rim <- function(dSIG, thresh) {
   fn <- "rim"
@@ -316,6 +327,7 @@ cvp_rim <- function(dSIG, thresh) {
 #' @param dSIG Differentiated (and smoothed) signal.
 #' @param COEF Four numbers: sampling rate, smoothing step, `toggle` (1: threshold from the largest opening peak) and the fixed threshold.
 #' @return Matrix as `cvp_rim`.
+#' @family EGG analysis
 #' @export
 cvp_cro <- function(dSIG, COEF) {
   fn <- "CRO"
@@ -365,6 +377,8 @@ cvp_cro <- function(dSIG, COEF) {
 #' @param method Peak selection method.
 #' @param propthresh Relative height for a secondary peak to count.
 #' @return A list: `TGEI` (columns sample position, amplitude, time in s), `valid` (2 if the cycle is flagged by method 4).
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_ampos <- function(SIG, rims, resampC, Ts, method, propthresh) {
   fn <- "AMPOS"
@@ -391,6 +405,8 @@ cvp_ampos <- function(SIG, rims, resampC, Ts, method, propthresh) {
 #' @param TGEI Matrix from `cvp_ampos`.
 #' @param maxF F0 ceiling in Hz.
 #' @return Codes per peak: 0 single, 1 first of a multiple closing, 2 middle, 3 last.
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_detectmult <- function(TGEI, maxF) {
   n <- nrow(TGEI)
@@ -412,6 +428,8 @@ cvp_detectmult <- function(TGEI, maxF) {
 #' @param method Selection method (0 highest, 1 first, 2 last, 3 barycentre). Method 4 only works when a previous
 #'   cycle left a selection behind (as in COVAREP, which then reuses it); otherwise it is an error.
 #' @return A list with `simppeak` (columns time in s, amplitude) and `BUND`, the number of peaks merged per multiple cycle.
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_simp <- function(TGEI, doublepeaks, method) {
   fn <- "simp"
@@ -500,6 +518,8 @@ cvp_simp <- function(TGEI, doublepeaks, method) {
 #' @param Method Handling of multiple closing peaks: 0 highest, 1 first, 2 last, 3 barycentre.
 #' @return A list with `results` (one row per cycle: start and end time of the cycle in s, f0, closing amplitude, `Oq`, the
 #'   smoothed minimum derivative, `OqS`, `Oqval`, `OqvalS`), the smoothed derivative `SdSIG`, `SIG` and the derivative `dSIG`.
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_peakdet <- function(SIG, FS, F0, smoothingstep, Method) {
   fn <- "peakdet"
@@ -533,6 +553,8 @@ cvp_peakdet <- function(SIG, FS, F0, smoothingstep, Method) {
 #' Zeroes the last non-zero line of `datasheet` when it repeats the one before (by its first column).
 #' @param datasheet Numeric matrix.
 #' @return The matrix, with that line set to 0.
+#' @family EGG analysis
+#' @keywords internal
 #' @export
 cvp_trimmer <- function(datasheet) {
   if (!is.numeric(datasheet) || length(dim(datasheet)) != 2) .fail("trimmer", "datasheet must be a numeric matrix")

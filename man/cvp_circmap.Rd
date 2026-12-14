@@ -12,3 +12,13 @@ A 64-by-3 matrix of red, green and blue in \verb{[0, 1]}.
 \description{
 A 64-row RGB map for displaying phase from \code{-pi} to \code{pi}.
 }
+\seealso{
+Other spectrum and wrapped-normal utilities:
+\code{\link[=cvp_delay2spec]{cvp_delay2spec()}},
+\code{\link[=cvp_replacezeros]{cvp_replacezeros()}},
+\code{\link[=cvp_spec2hspec]{cvp_spec2hspec()}},
+\code{\link[=cvp_spec_derivative]{cvp_spec_derivative()}},
+\code{\link[=cvp_wrappednormestim]{cvp_wrappednormestim()}},
+\code{\link[=cvp_wrappednormrnd]{cvp_wrappednormrnd()}}
+}
+\concept{spectrum and wrapped-normal utilities}

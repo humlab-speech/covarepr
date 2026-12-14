@@ -33,3 +33,12 @@ Based on \insertCite{Hillenbrand1994;textual}{covarepr}.
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other voice quality:
+\code{\link[=cvp_detect_creaky_voice]{cvp_detect_creaky_voice()}},
+\code{\link[=cvp_get_vq_params]{cvp_get_vq_params()}},
+\code{\link[=cvp_mdq]{cvp_mdq()}},
+\code{\link[=cvp_peakslope]{cvp_peakslope()}},
+\code{\link[=cvp_se_vq]{cvp_se_vq()}}
+}
+\concept{voice quality}

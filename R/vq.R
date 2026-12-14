@@ -19,6 +19,7 @@
 #' ps <- cvp_peakslope(speech, fs)
 #' @references
 #'   \insertAllCited{}
+#' @family voice quality
 #' @export
 cvp_peakslope <- function(s, fs) {
   fn <- "peakslope"
@@ -46,6 +47,7 @@ cvp_peakslope <- function(s, fs) {
 #'
 #' @references
 #'   \insertAllCited{}
+#' @family voice quality
 #' @export
 cvp_mdq <- function(res, fs, GCI) {
   fn <- "mdq"
@@ -75,6 +77,7 @@ cvp_mdq <- function(res, fs, GCI) {
 #'
 #' @references
 #'   \insertAllCited{}
+#' @family voice quality
 #' @export
 cvp_cpp <- function(x, fs, smoothOpt = FALSE, normOpt = c("mean", "line", "nonorm")) {
   fn <- "cpp"
@@ -107,6 +110,7 @@ cvp_cpp <- function(x, fs, smoothOpt = FALSE, normOpt = c("mean", "line", "nonor
 #'
 #' @references
 #'   \insertAllCited{}
+#' @family voice quality
 #' @export
 cvp_get_vq_params <- function(gf, gfd, fs, GCI) {
   fn <- "get_vq_params"
@@ -136,6 +140,7 @@ cvp_get_vq_params <- function(gf, gfd, fs, GCI) {
 #' @seealso [cvp_gci_sedreams()]
 #' @references
 #'   \insertAllCited{}
+#' @family voice quality
 #' @export
 cvp_se_vq <- function(x, fs, F0mean, creak = NULL) {
   fn <- "se_vq"
@@ -171,6 +176,7 @@ cvp_se_vq <- function(x, fs, F0mean, creak = NULL) {
 #'
 #' @references
 #'   \insertAllCited{}
+#' @family voice quality
 #' @export
 cvp_detect_creaky_voice <- function(x, fs) {
   fn <- "detect_creaky_voice"

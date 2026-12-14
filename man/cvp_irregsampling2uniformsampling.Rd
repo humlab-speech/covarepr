@@ -35,3 +35,13 @@ Each column of \code{X} (sampled at times \code{T}) is interpolated onto \code{n
 outside \code{T} get \code{def}. \code{fn} and \code{ifn} transform the data before and after
 interpolating. The \code{usemex} option of the MATLAB function is not needed.
 }
+\seealso{
+Other interpolation helpers:
+\code{\link[=cvp_gen_analysis_times]{cvp_gen_analysis_times()}},
+\code{\link[=cvp_harmscale2hertzscale]{cvp_harmscale2hertzscale()}},
+\code{\link[=cvp_interp1_fixnan]{cvp_interp1_fixnan()}},
+\code{\link[=cvp_interp1ordered]{cvp_interp1ordered()}},
+\code{\link[=cvp_interp1td]{cvp_interp1td()}}
+}
+\concept{interpolation helpers}
+\keyword{internal}

@@ -11,6 +11,7 @@
 #'   (`NULL` or 0 for no limit), `prevpow2 = FALSE` (shorten to a power of two plus one) and
 #'   `dc_extrap = 1` (0 keep the DC, 1 use |M(2)|; 2 needs `lin2db`/`db2lin`, which COVAREP lacks).
 #' @return Complex vector of length `2 * nharm - 2`.
+#' @family sinusoidal modelling
 #' @export
 cvp_sin2shm <- function(sins, opt = list()) {
   fn <- "sin2shm"
@@ -43,6 +44,7 @@ cvp_sin2shm <- function(sins, opt = list()) {
 #' @param winlen Number of samples.
 #' @param deriv Only 0 (COVAREP's derivative branch references an undefined variable).
 #' @return A list with the signal `s` and the times `t` in seconds.
+#' @family sinusoidal modelling
 #' @export
 cvp_sin2sig <- function(sins, fs, winlen, deriv = 0) {
   fn <- "sin2sig"
@@ -58,6 +60,8 @@ cvp_sin2sig <- function(sins, fs, winlen, deriv = 0) {
 #' Fill leading and trailing NaN with the nearest valid value
 #' @param x Numeric vector.
 #' @return `x` with NaN at the ends replaced; interior NaN are kept.
+#' @family sinusoidal modelling
+#' @keywords internal
 #' @export
 cvp_interp1_extrapbounds <- function(x) {
   x <- .signal(x, "interp1_extrapbounds", "x")
@@ -76,6 +80,8 @@ cvp_interp1_extrapbounds <- function(x) {
 #' @param win Window (vector).
 #' @param fs Sampling rate in Hz.
 #' @return Bandwidth in Hz.
+#' @family sinusoidal modelling
+#' @keywords internal
 #' @export
 cvp_mainlobebw <- function(win, fs) cvp_mainlobebw_raw(.signal(win, "mainlobebw", "win"), .rate(fs, "mainlobebw"))
 
@@ -88,6 +94,7 @@ cvp_mainlobebw <- function(win, fs) cvp_mainlobebw_raw(.signal(win, "mainlobebw"
 #' @param ind Row of `f0s` (1-based) at the window centre.
 #' @param opt List with `win_durnbper`, `use_ls`, `fquasiharm` and `win_ls_marg`.
 #' @return Odd window length in samples.
+#' @family sinusoidal modelling
 #' @export
 cvp_get_optimal_winlen <- function(f0s, fs, ind, opt) {
   fn <- "get_optimal_winlen"
@@ -125,6 +132,7 @@ cvp_get_optimal_winlen <- function(f0s, fs, ind, opt) {
 #' @param fs Sampling rate in Hz.
 #' @param opt List with `search_method` (1 grid, 2 Brent; default 2).
 #' @return Matrix with one row per frame: time, Rd and a quality `1 - sqrt(err) / pi`.
+#' @family sinusoidal modelling
 #' @export
 cvp_rd_msp <- function(frames, fs, opt = list()) {
   fn <- "rd_msp"
@@ -157,6 +165,7 @@ cvp_rd_msp <- function(frames, fs, opt = list()) {
 #' @param wintype Window of the correction; only `2` (Hann). Needed when `zp` is given.
 #' @return A list with `freq` (Hz), `amp` (linear) and the parabola `p`. COVAREP quirk, kept: at the first
 #'   and last bin `freq` is the bin index itself and `amp` the log amplitude, and `p` is `NULL`.
+#' @family sinusoidal modelling
 #' @export
 cvp_spec_fit_freq_amp <- function(S, fs, index, zp = NULL, wintype = NULL) {
   fn <- "spec_fit_freq_amp"
@@ -200,6 +209,7 @@ cvp_spec_fit_freq_amp <- function(S, fs, index, zp = NULL, wintype = NULL) {
 #' @param fs Sampling rate in Hz.
 #' @param zp,wintype Optional bias correction, see `cvp_spec_fit_freq_amp`.
 #' @return A 5-row matrix, DC first.
+#' @family sinusoidal modelling
 #' @export
 cvp_spec_getsins <- function(S, fs, zp = NULL, wintype = NULL) {
   fn <- "spec_getsins"
@@ -227,6 +237,7 @@ cvp_spec_getsins <- function(S, fs, zp = NULL, wintype = NULL) {
 #' @param f0 Fundamental frequency in Hz.
 #' @param max_h Largest harmonic number (default: all below Nyquist).
 #' @return A 5-row matrix, DC first.
+#' @family sinusoidal modelling
 #' @export
 cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
   fn <- "spec_getsins_f0"
@@ -286,6 +297,7 @@ cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
 #'   `osf = 2`, `frames_keepspec = FALSE`, `funique = TRUE`, `resyn = FALSE`.
 #' @return A list: `frames` (each a list with `t`, `f0`, `winlen`, `dftlen`, `sins`, and `RCN` for least
 #'   squares, `S` with `frames_keepspec`, `SNR` with `resyn`), `syn` (the resynthesis or `NULL`) and `opt`.
+#' @family sinusoidal modelling
 #' @export
 cvp_sin_analysis <- function(wav, fs, f0s, opt = list()) {
   fn <- "sin_analysis"
@@ -424,6 +436,7 @@ cvp_sin_analysis <- function(wav, fs, f0s, opt = list()) {
 #' @param fs Sampling rate in Hz.
 #' @param opt List with `win_fn` (default `"hanning"`) and `syn_dc` (default `TRUE`: keep the DC component).
 #' @return A list with `syn`, `fs` and `opt`.
+#' @family sinusoidal modelling
 #' @export
 cvp_sin_synthesis_ola <- function(frames, wavlen, fs, opt = list()) {
   fn <- "sin_synthesis_ola"
@@ -458,6 +471,7 @@ cvp_sin_synthesis_ola <- function(frames, wavlen, fs, opt = list()) {
 #' @param fs Sampling rate in Hz.
 #' @param opt List with `syn_dc` (default `TRUE`: synthesise the DC component).
 #' @return A list with `syn`, `fs` and `opt`.
+#' @family sinusoidal modelling
 #' @export
 cvp_hm_synthesis4 <- function(frames, wavlen, fs, opt = list()) {
   fn <- "hm_synthesis4"
@@ -514,6 +528,7 @@ cvp_hm_synthesis4 <- function(frames, wavlen, fs, opt = list()) {
 #' @return A list with the refined f0 curve `f0sout` (times and f0), `frames` and `opt`. Without the final step
 #'   each frame holds `t`, `winlen`, `Hmax`, `H`, `RCN`, `f0` and `sin` (rows frequency, amplitude, phase,
 #'   harmonic number).
+#' @family sinusoidal modelling
 #' @export
 cvp_ahm_air_analysis2 <- function(wav, fs, f0sin, opt = list()) {
   fn <- "ahm_air_analysis2"

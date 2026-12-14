@@ -26,3 +26,10 @@ With vectors \code{b} and \code{a} (either may be \code{NULL} for 1) one spectru
 \code{b} or \code{a} is a matrix, each row is one frame and \code{g} has one value per frame.
 A single coefficient is a pure gain.
 }
+\seealso{
+Other spectral analysis:
+\code{\link[=cvp_drugmanunwrapping]{cvp_drugmanunwrapping()}},
+\code{\link[=cvp_fcht]{cvp_fcht()}},
+\code{\link[=cvp_fchtgram]{cvp_fchtgram()}}
+}
+\concept{spectral analysis}

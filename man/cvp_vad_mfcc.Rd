@@ -24,3 +24,9 @@ Based on \insertCite{Drugman2015vad;textual}{covarepr}.
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other voice activity detection:
+\code{\link[=cvp_vad_drugman]{cvp_vad_drugman()}},
+\code{\link[=cvp_vad_srh]{cvp_vad_srh()}}
+}
+\concept{voice activity detection}

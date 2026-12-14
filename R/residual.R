@@ -23,6 +23,7 @@
 #' speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 #' r <- cvp_lpcresidual(speech, 0.025 * fs, 0.005 * fs, fs / 1000 + 2)
 #' plot(r$res[1:800], type = "l")
+#' @family linear prediction residuals
 #' @export
 cvp_lpcresidual <- function(x, L, shift, order) {
   fn <- "lpcresidual"
@@ -53,6 +54,7 @@ cvp_lpcresidual <- function(x, L, shift, order) {
 #' plot(res[1:800], type = "l")
 #' @references
 #'   \insertAllCited{}
+#' @family linear prediction residuals
 #' @export
 cvp_maxlpresidual <- function(s, fs, order) {
   fn <- "maxlpresidual"

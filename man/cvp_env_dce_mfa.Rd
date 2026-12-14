@@ -41,3 +41,17 @@ Multi-frame analysis (DCE-MFA): one cepstrum for all frames with a log-energy
 correction per frame, iterated until the error improves by less than 0.1\%.
 The frequency-\code{scale} option is not ported.
 }
+\seealso{
+Other spectral envelope estimation:
+\code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},
+\code{\link[=cvp_env_dap]{cvp_env_dap()}},
+\code{\link[=cvp_env_dce_sfa]{cvp_env_dce_sfa()}},
+\code{\link[=cvp_env_dli_mfa]{cvp_env_dli_mfa()}},
+\code{\link[=cvp_env_extrap_sins_dcny]{cvp_env_extrap_sins_dcny()}},
+\code{\link[=cvp_env_interp]{cvp_env_interp()}},
+\code{\link[=cvp_env_te]{cvp_env_te()}},
+\code{\link[=cvp_env_xlp_avs]{cvp_env_xlp_avs()}},
+\code{\link[=cvp_phase_rpspd]{cvp_phase_rpspd()}},
+\code{\link[=cvp_polystab2]{cvp_polystab2()}}
+}
+\concept{spectral envelope estimation}

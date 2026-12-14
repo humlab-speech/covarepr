@@ -37,3 +37,9 @@ speech <- polarity * speech
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other pitch, polarity and closure instants:
+\code{\link[=cvp_gci_sedreams]{cvp_gci_sedreams()}},
+\code{\link[=cvp_pitch_srh]{cvp_pitch_srh()}}
+}
+\concept{pitch, polarity and closure instants}

@@ -6,6 +6,8 @@
 #' remaining NaN with the nearest value.
 #' @param f0sin Matrix with times in column 1 and f0 in column 2.
 #' @return Matrix of the same shape.
+#' @family HMPD vocoder
+#' @keywords internal
 #' @export
 cvp_fillf0 <- function(f0sin) {
   fn <- "fillf0"
@@ -26,6 +28,8 @@ cvp_fillf0 <- function(f0sin) {
 #' @param Hmax Number of harmonics.
 #' @param order Number of log-scale bins.
 #' @return Vector of length `Hmax` with the (fractional) log-scale index of each harmonic.
+#' @family HMPD vocoder
+#' @keywords internal
 #' @export
 cvp_hlin2hlog <- function(Hb, Hmax, order) {
   fn <- "hlin2hlog"
@@ -68,6 +72,8 @@ cvp_hlin2hlog <- function(Hb, Hmax, order) {
 #' @param Hb Either the index map from `cvp_hlin2hlog` (then leave `Hmax` and `order` out), or `Hb` as there.
 #' @param Hmax,order As in `cvp_hlin2hlog`.
 #' @return Phases on the log scale, `order` values.
+#' @family HMPD vocoder
+#' @keywords internal
 #' @export
 cvp_philin2philog <- function(philin, Hb, Hmax = NULL, order = NULL) {
   fn <- "philin2philog"
@@ -136,6 +142,7 @@ cvp_hmpd_phase_deviation <- function(PD, nbat) {
 #' @param PDD Numeric array.
 #' @param thr Threshold (`Inf` leaves `PDD` unchanged).
 #' @return Array like `PDD`.
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_phase_pdd_correction <- function(PDD, thr) {
   if (!is.numeric(PDD)) .fail("hmpd_phase_pdd_correction", "PDD must be numeric")
@@ -158,6 +165,7 @@ cvp_hmpd_phase_pdd_correction <- function(PDD, thr) {
 #' @param fs Sampling rate in Hz.
 #' @param opt List with `dftlen`, `amp_def`, `amp_f0norm` and `pd_vtf_rm`.
 #' @return A list with the envelopes `AE` (one row per frame, `dftlen/2 + 1` bins), the updated `frames`.
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_amplitude_envelope_estimate <- function(frames, fs, opt) {
   fn <- "hmpd_amplitude_envelope_estimate"
@@ -227,6 +235,7 @@ cvp_hmpd_amplitude_envelope_estimate <- function(frames, fs, opt) {
 #' @param opt List with `amp_enc_method`, `amp_log`, `amp_order`, `pdm_log`, `pdm_log_hb`, `pdm_order`,
 #'   `pdd_log`, `pdd_order`, `dftlen`.
 #' @return A list with the compressed `AE`, `PDM`, `PDD`.
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_features_compress <- function(AE, PDM, PDD, fs, opt) {
   fs <- .rate(fs, "hmpd_features_compress")
@@ -241,6 +250,7 @@ cvp_hmpd_features_compress <- function(AE, PDM, PDD, fs, opt) {
 #' @param opt List with `defdbamp` and `enc` (a list with `dftlen`, `amp_enc_method` 0 harmonic amplitudes,
 #'   1 envelope; `amp_f0norm`). Method 2 (cepstral) fails in COVAREP and is an error here.
 #' @return A list with the log amplitudes `AH` and the minimum-phase phases `APH` (columns: DC and harmonics).
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_amplitude_decompress <- function(AE, f0s, fs, opt) {
   fn <- "hmpd_amplitude_decompress"
@@ -315,6 +325,7 @@ cvp_hmpd_amplitude_decompress <- function(AE, f0s, fs, opt) {
 #' @param fs Sampling rate in Hz.
 #' @param opt List with `pdv_corrthresh` and `enc` (`dftlen`, `pdm_log`, `pdd_log`; `pdd_log = TRUE` fails in COVAREP and is an error here).
 #' @return Matrix of phases, one row per frame, DC plus harmonics.
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_phase_decompress <- function(PDM, PDD, f0s, fs, opt) {
   fs <- .rate(fs, "hmpd_phase_decompress")
@@ -327,6 +338,7 @@ cvp_hmpd_phase_decompress <- function(PDM, PDD, f0s, fs, opt) {
 #'
 #' The options of `cvp_hmpd_analysis` (the analysis is also the encoder description `enc` of the synthesis).
 #' @return A list. `sin` holds the options passed to `cvp_sin_analysis` (least-squares, adaptive harmonic).
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_options <- function() list(
   f0min = 60, f0max = 440, f0refine = FALSE, highpass = NULL,
@@ -414,6 +426,7 @@ cvp_hmpd_options <- function() list(
 #' @param opt List overriding `cvp_hmpd_options()`.
 #' @return A list: `f0s` (regular times and f0), `AE`, `PDM`, `PDD` (one row per time), `opt`, and the
 #'   sinusoidal `frames`.
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_analysis <- function(wav, fs, f0s = NULL, opt = list()) .hmpd_analysis(wav, fs, f0s, opt, stats::runif)
 
@@ -463,6 +476,7 @@ cvp_hmpd_analysis <- function(wav, fs, f0s = NULL, opt = list()) .hmpd_analysis(
 #' @param opt List with `enc` (the analysis options), `amp_minphasegain = 1`, `pd_gain = 1`,
 #'   `rps_randunvoiced = FALSE`, `pdv_corrthresh = 0.75`, `defdbamp = -300`.
 #' @return A list with `syn` and `opt`.
+#' @family HMPD vocoder
 #' @export
 cvp_hmpd_synthesis <- function(f0s, AE, PDM, PDD, fs, wavlen = NULL, opt = list()) {
   if (!is.null(PDM)) PDM <- as.matrix(PDM)

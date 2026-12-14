@@ -22,3 +22,17 @@ Cepstral (mel) coding of the amplitude envelope (\code{amp_enc_method = 2} with 
 averaging of the phase mean (\code{pdm_log}) and mel-cepstral coding of the phase deviation (\code{pdd_log}).
 The linear-cepstrum amplitude coding needs \code{spec2rcc}, which COVAREP lacks (MATLAB fails; the port errors).
 }
+\seealso{
+Other HMPD vocoder:
+\code{\link[=cvp_fillf0]{cvp_fillf0()}},
+\code{\link[=cvp_hlin2hlog]{cvp_hlin2hlog()}},
+\code{\link[=cvp_hmpd_amplitude_decompress]{cvp_hmpd_amplitude_decompress()}},
+\code{\link[=cvp_hmpd_amplitude_envelope_estimate]{cvp_hmpd_amplitude_envelope_estimate()}},
+\code{\link[=cvp_hmpd_analysis]{cvp_hmpd_analysis()}},
+\code{\link[=cvp_hmpd_options]{cvp_hmpd_options()}},
+\code{\link[=cvp_hmpd_phase_decompress]{cvp_hmpd_phase_decompress()}},
+\code{\link[=cvp_hmpd_phase_pdd_correction]{cvp_hmpd_phase_pdd_correction()}},
+\code{\link[=cvp_hmpd_synthesis]{cvp_hmpd_synthesis()}},
+\code{\link[=cvp_philin2philog]{cvp_philin2philog()}}
+}
+\concept{HMPD vocoder}

@@ -31,3 +31,10 @@ Based on \insertCite{Drugman2015unwrap;textual}{covarepr}.
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other spectral analysis:
+\code{\link[=cvp_fcht]{cvp_fcht()}},
+\code{\link[=cvp_fchtgram]{cvp_fchtgram()}},
+\code{\link[=cvp_gba2hspec]{cvp_gba2hspec()}}
+}
+\concept{spectral analysis}

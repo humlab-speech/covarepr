@@ -6,6 +6,7 @@
 #' Liljencrants-Fant model (Fant 1995 regression).
 #' @param Rd Numeric vector.
 #' @return A list with `te`, `tp` and `ta`, relative to the period.
+#' @family glottal flow models
 #' @export
 cvp_Rd2tetpta <- function(Rd) {
   if (!is.numeric(Rd) || !length(Rd)) .fail("Rd2tetpta", "Rd must be a non-empty numeric vector")
@@ -22,6 +23,7 @@ cvp_Rd2tetpta <- function(Rd) {
 #' @param Ee Excitation strength.
 #' @param te,tp,ta Relative times of the model (see `cvp_Rd2tetpta`).
 #' @return A complex vector, one value per `f`.
+#' @family glottal flow models
 #' @export
 cvp_gfm_spec_lf <- function(f, fs, T0, Ee, te, tp, ta) {
   fn <- "gfm_spec_lf"

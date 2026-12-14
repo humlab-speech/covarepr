@@ -15,3 +15,14 @@ cvp_replacezeros(x)
 \description{
 Zeros become \code{eps} times a uniform random number, to keep logarithms finite.
 }
+\seealso{
+Other spectrum and wrapped-normal utilities:
+\code{\link[=cvp_circmap]{cvp_circmap()}},
+\code{\link[=cvp_delay2spec]{cvp_delay2spec()}},
+\code{\link[=cvp_spec2hspec]{cvp_spec2hspec()}},
+\code{\link[=cvp_spec_derivative]{cvp_spec_derivative()}},
+\code{\link[=cvp_wrappednormestim]{cvp_wrappednormestim()}},
+\code{\link[=cvp_wrappednormrnd]{cvp_wrappednormrnd()}}
+}
+\concept{spectrum and wrapped-normal utilities}
+\keyword{internal}

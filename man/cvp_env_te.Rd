@@ -41,3 +41,17 @@ curve is within \code{prec} dB of the data. The result is complex: \code{exp} of
 transform of the cepstrum, i.e. the minimum-phase envelope. The \code{winlen} argument
 of the MATLAB function (not implemented there) is left out.
 }
+\seealso{
+Other spectral envelope estimation:
+\code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},
+\code{\link[=cvp_env_dap]{cvp_env_dap()}},
+\code{\link[=cvp_env_dce_mfa]{cvp_env_dce_mfa()}},
+\code{\link[=cvp_env_dce_sfa]{cvp_env_dce_sfa()}},
+\code{\link[=cvp_env_dli_mfa]{cvp_env_dli_mfa()}},
+\code{\link[=cvp_env_extrap_sins_dcny]{cvp_env_extrap_sins_dcny()}},
+\code{\link[=cvp_env_interp]{cvp_env_interp()}},
+\code{\link[=cvp_env_xlp_avs]{cvp_env_xlp_avs()}},
+\code{\link[=cvp_phase_rpspd]{cvp_phase_rpspd()}},
+\code{\link[=cvp_polystab2]{cvp_polystab2()}}
+}
+\concept{spectral envelope estimation}

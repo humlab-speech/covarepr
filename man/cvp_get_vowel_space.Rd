@@ -36,3 +36,11 @@ Based on \insertCite{Sandoval2013;textual}{covarepr}.
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other formant and cepstral analysis:
+\code{\link[=cvp_complex_cepstrum]{cvp_complex_cepstrum()}},
+\code{\link[=cvp_formant_cgdzp]{cvp_formant_cgdzp()}},
+\code{\link[=cvp_maximum_voiced_frequency]{cvp_maximum_voiced_frequency()}},
+\code{\link[=cvp_modified_group_delay_feature]{cvp_modified_group_delay_feature()}}
+}
+\concept{formant and cepstral analysis}

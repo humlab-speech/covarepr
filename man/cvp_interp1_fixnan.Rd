@@ -18,3 +18,13 @@ valid range are extrapolated.}
 \description{
 Fill NaN by interpolating the valid samples
 }
+\seealso{
+Other interpolation helpers:
+\code{\link[=cvp_gen_analysis_times]{cvp_gen_analysis_times()}},
+\code{\link[=cvp_harmscale2hertzscale]{cvp_harmscale2hertzscale()}},
+\code{\link[=cvp_interp1ordered]{cvp_interp1ordered()}},
+\code{\link[=cvp_interp1td]{cvp_interp1td()}},
+\code{\link[=cvp_irregsampling2uniformsampling]{cvp_irregsampling2uniformsampling()}}
+}
+\concept{interpolation helpers}
+\keyword{internal}

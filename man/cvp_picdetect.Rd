@@ -18,3 +18,21 @@ A list with the peak values \code{val} and indices \code{ind} (1-based).
 With \code{seuil <= 1} the local maxima at least \code{seuil} times the global maximum; with \code{seuil > 1} the peaks of a
 quasi-periodic signal of about \code{seuil} samples per period, tracked from period to period.
 }
+\seealso{
+Other EGG analysis:
+\code{\link[=cvp_ampos]{cvp_ampos()}},
+\code{\link[=cvp_cro]{cvp_cro()}},
+\code{\link[=cvp_decom]{cvp_decom()}},
+\code{\link[=cvp_decom_sig]{cvp_decom_sig()}},
+\code{\link[=cvp_detectmult]{cvp_detectmult()}},
+\code{\link[=cvp_nombredepics]{cvp_nombredepics()}},
+\code{\link[=cvp_oq_egg]{cvp_oq_egg()}},
+\code{\link[=cvp_oq_egg_sig]{cvp_oq_egg_sig()}},
+\code{\link[=cvp_peakdet]{cvp_peakdet()}},
+\code{\link[=cvp_rim]{cvp_rim()}},
+\code{\link[=cvp_simp]{cvp_simp()}},
+\code{\link[=cvp_smoo]{cvp_smoo()}},
+\code{\link[=cvp_trimmer]{cvp_trimmer()}}
+}
+\concept{EGG analysis}
+\keyword{internal}

@@ -26,3 +26,17 @@ the phase deviation (PDD), resampled on a regular time grid. Without \code{f0s} 
 \code{cvp_pitch_srh}. Phase features use R's generator (random phases for missing harmonics). The \code{highpass}
 option (needs \code{ellip}) is not ported.
 }
+\seealso{
+Other HMPD vocoder:
+\code{\link[=cvp_fillf0]{cvp_fillf0()}},
+\code{\link[=cvp_hlin2hlog]{cvp_hlin2hlog()}},
+\code{\link[=cvp_hmpd_amplitude_decompress]{cvp_hmpd_amplitude_decompress()}},
+\code{\link[=cvp_hmpd_amplitude_envelope_estimate]{cvp_hmpd_amplitude_envelope_estimate()}},
+\code{\link[=cvp_hmpd_features_compress]{cvp_hmpd_features_compress()}},
+\code{\link[=cvp_hmpd_options]{cvp_hmpd_options()}},
+\code{\link[=cvp_hmpd_phase_decompress]{cvp_hmpd_phase_decompress()}},
+\code{\link[=cvp_hmpd_phase_pdd_correction]{cvp_hmpd_phase_pdd_correction()}},
+\code{\link[=cvp_hmpd_synthesis]{cvp_hmpd_synthesis()}},
+\code{\link[=cvp_philin2philog]{cvp_philin2philog()}}
+}
+\concept{HMPD vocoder}

@@ -23,3 +23,13 @@ columns values), held constant outside the table. \code{fn} and \code{ifn} trans
 values before and after interpolating (e.g. \code{log} and \code{exp}). The previous/next
 index and factor outputs of the MATLAB function are not returned.
 }
+\seealso{
+Other interpolation helpers:
+\code{\link[=cvp_gen_analysis_times]{cvp_gen_analysis_times()}},
+\code{\link[=cvp_harmscale2hertzscale]{cvp_harmscale2hertzscale()}},
+\code{\link[=cvp_interp1_fixnan]{cvp_interp1_fixnan()}},
+\code{\link[=cvp_interp1ordered]{cvp_interp1ordered()}},
+\code{\link[=cvp_irregsampling2uniformsampling]{cvp_irregsampling2uniformsampling()}}
+}
+\concept{interpolation helpers}
+\keyword{internal}

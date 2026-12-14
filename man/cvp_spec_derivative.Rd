@@ -20,3 +20,13 @@ reproduced: for even \code{dftlen} the half spectrum is conjugated (\code{hspec2
 transposes a column with \verb{'}), so the factor is \code{-i * 2 * pi * f} with a zero at
 Nyquist; for odd \code{dftlen} the mirrored half is not conjugated.
 }
+\seealso{
+Other spectrum and wrapped-normal utilities:
+\code{\link[=cvp_circmap]{cvp_circmap()}},
+\code{\link[=cvp_delay2spec]{cvp_delay2spec()}},
+\code{\link[=cvp_replacezeros]{cvp_replacezeros()}},
+\code{\link[=cvp_spec2hspec]{cvp_spec2hspec()}},
+\code{\link[=cvp_wrappednormestim]{cvp_wrappednormestim()}},
+\code{\link[=cvp_wrappednormrnd]{cvp_wrappednormrnd()}}
+}
+\concept{spectrum and wrapped-normal utilities}

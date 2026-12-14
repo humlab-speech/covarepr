@@ -34,3 +34,10 @@ Based on \insertCite{Kepesi2006;textual}{covarepr}.
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other spectral analysis:
+\code{\link[=cvp_drugmanunwrapping]{cvp_drugmanunwrapping()}},
+\code{\link[=cvp_fcht]{cvp_fcht()}},
+\code{\link[=cvp_gba2hspec]{cvp_gba2hspec()}}
+}
+\concept{spectral analysis}

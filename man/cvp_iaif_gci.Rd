@@ -50,3 +50,9 @@ plot(flow$g[1001:1400], type = "l", ylab = "glottal flow")
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other glottal inverse filtering:
+\code{\link[=cvp_iaif]{cvp_iaif()}},
+\code{\link[=cvp_iaif_ola]{cvp_iaif_ola()}}
+}
+\concept{glottal inverse filtering}

@@ -23,3 +23,17 @@ Rebuilds the relative phase shift of the harmonics of each frame from the phase 
 deviation \code{PDD} (random wrapped normal phase with the deviation as spread, then a cumulative sum); harmonics
 beyond the features get random phase. Uses R's generator.
 }
+\seealso{
+Other HMPD vocoder:
+\code{\link[=cvp_fillf0]{cvp_fillf0()}},
+\code{\link[=cvp_hlin2hlog]{cvp_hlin2hlog()}},
+\code{\link[=cvp_hmpd_amplitude_decompress]{cvp_hmpd_amplitude_decompress()}},
+\code{\link[=cvp_hmpd_amplitude_envelope_estimate]{cvp_hmpd_amplitude_envelope_estimate()}},
+\code{\link[=cvp_hmpd_analysis]{cvp_hmpd_analysis()}},
+\code{\link[=cvp_hmpd_features_compress]{cvp_hmpd_features_compress()}},
+\code{\link[=cvp_hmpd_options]{cvp_hmpd_options()}},
+\code{\link[=cvp_hmpd_phase_pdd_correction]{cvp_hmpd_phase_pdd_correction()}},
+\code{\link[=cvp_hmpd_synthesis]{cvp_hmpd_synthesis()}},
+\code{\link[=cvp_philin2philog]{cvp_philin2philog()}}
+}
+\concept{HMPD vocoder}

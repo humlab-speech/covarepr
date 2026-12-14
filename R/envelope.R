@@ -5,6 +5,8 @@
 #' @param bw Bandwidth(s) in Hz.
 #' @param fs Sampling rate in Hz.
 #' @return `exp(-pi * bw / fs)`, same shape as `bw`.
+#' @family spectral envelope estimation
+#' @keywords internal
 #' @export
 cvp_bandwidth2rootradius <- function(bw, fs) {
   if (!is.numeric(bw)) .fail("bandwidth2rootradius", "bw must be numeric")
@@ -32,6 +34,7 @@ cvp_bandwidth2rootradius <- function(bw, fs) {
 #' @param method `"linear"`, `"nearest"` or `"spline"`.
 #' @param extrap `NULL` (the method's default), a fill value, or `"extrap"`.
 #' @return Column vector, the envelope (linear amplitude) at the bins.
+#' @family spectral envelope estimation
 #' @export
 cvp_env_interp <- function(sins, fs, dftlen, extrap_dcny = 0, method = "linear", extrap = NULL) {
   fn <- "env_interp"
@@ -82,6 +85,7 @@ cvp_env_interp <- function(sins, fs, dftlen, extrap_dcny = 0, method = "linear",
 #' @param method `0` extend with steps of `mf0`; `1` (default) spread the missing span evenly in steps of about `mf0`.
 #' @param mf0 Median frequency step; default the median spacing of `sins`.
 #' @return The extended matrix with two rows.
+#' @family spectral envelope estimation
 #' @export
 cvp_env_extrap_sins_dcny <- function(sins, fs, method = 1, mf0 = NULL) {
   fn <- "env_extrap_sins_dcny"
@@ -244,6 +248,7 @@ cvp_env_swlp_ste <- function(s, p, m = NULL, k = 1) {
 #' @param m Length of the recursive average (default `p`).
 #' @return A list with the polynomial `A` (leading 1) and the `(p + 1)`-by-`(N + p)`
 #'   weights `Z`.
+#' @family spectral envelope estimation
 #' @export
 cvp_env_xlp_avs <- function(s, p, m = NULL) {
   fn <- "env_xlp_avs"
@@ -352,6 +357,7 @@ cvp_env_xlp_avs <- function(s, p, m = NULL) {
 #' @param gamma Optional generalised-log exponent (`NULL` is the plain log).
 #' @return A list: `E` (half spectra, one row each), the cepstra `cc` of the rows that
 #'   did not converge, and the iteration count `n`.
+#' @family spectral envelope estimation
 #' @export
 cvp_env_te <- function(S, order, mode = 513, maxit = 200, prec = 2, presmooth_factor = 2, gamma = NULL) {
   fn <- "env_te"
@@ -401,6 +407,7 @@ cvp_env_te <- function(S, order, mode = 513, maxit = 200, prec = 2, presmooth_fa
 #' @param lr Regularisation (default 0.035).
 #' @param dftlen Length of the transform for `E`.
 #' @return A list with the cepstrum `cc` (length `order + 1`) and the half-spectrum `E`.
+#' @family spectral envelope estimation
 #' @export
 cvp_env_dce_sfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw = NULL, lr = NULL, dftlen = 4096) {
   fn <- "env_dce_sfa"
@@ -427,6 +434,7 @@ cvp_env_dce_sfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw 
 #' @param lr Regularisation (default 0).
 #' @return A list: the cepstrum `cc`, the log-energy corrections `Dk`, the half-spectrum `E`
 #'   and `a`, the corrected log amplitudes of each frame.
+#' @family spectral envelope estimation
 #' @export
 cvp_env_dce_mfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw = NULL, lr = NULL, dftlen = 4096) {
   fn <- "env_dce_mfa"
@@ -482,6 +490,7 @@ cvp_env_dce_mfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw 
 #' @param dftlen Even number of bins of the full spectrum.
 #' @param extrap_dcny Add DC and Nyquist components first.
 #' @return The half-spectrum envelope (`dftlen / 2 + 1` values, linear amplitude).
+#' @family spectral envelope estimation
 #' @export
 cvp_env_dli_mfa <- function(af, fs, dftlen, extrap_dcny = TRUE) {
   fn <- "env_dli_mfa"
@@ -540,6 +549,8 @@ cvp_env_dli_mfa <- function(af, fs, dftlen, extrap_dcny = TRUE) {
 #' @param a Polynomial coefficients (descending powers, leading nonzero first).
 #' @param modmax Largest root modulus.
 #' @return Column vector of coefficients.
+#' @family spectral envelope estimation
+#' @keywords internal
 #' @export
 cvp_polystab2 <- function(a, modmax = 1) {
   fn <- "polystab2"
@@ -574,6 +585,7 @@ cvp_polystab2 <- function(a, modmax = 1) {
 #' @param opt List overriding the defaults `maxit = 50`, `alpha = 0.5`,
 #'   `dISthresh = 10e-7` and `minbw = NULL` (minimum pole bandwidth in Hz).
 #' @return A list with the gain `g`, the AR polynomial `a` (leading 1) and the half spectrum `E`.
+#' @family spectral envelope estimation
 #' @export
 cvp_env_dap <- function(sins, fs, order, dftlen = 4096, opt = list()) {
   fn <- "env_dap"
@@ -623,6 +635,7 @@ cvp_env_dap <- function(sins, fs, order, dftlen = 4096, opt = list()) {
 #'   `harm2freq = FALSE` and `dftlen = 4096`. The `usemex` option is not needed.
 #' @return A list with the phase matrix `PE` (one row per frame, wrapped), the amplitude
 #'   envelopes `AE` (`NULL` without `pd_vtf_rm`) and the options used.
+#' @family spectral envelope estimation
 #' @export
 cvp_phase_rpspd <- function(frames, fs, opt = list()) .phase_rpspd(frames, fs, opt, stats::runif)
 

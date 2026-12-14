@@ -42,3 +42,13 @@ at least two valid values is interpolated onto the bins \verb{0 .. dftlen/2} of 
 \code{dftlen}-point spectrum; other rows stay NaN. With \code{dcval}, a value is added at
 0 Hz and at 0.95 f0.
 }
+\seealso{
+Other interpolation helpers:
+\code{\link[=cvp_gen_analysis_times]{cvp_gen_analysis_times()}},
+\code{\link[=cvp_interp1_fixnan]{cvp_interp1_fixnan()}},
+\code{\link[=cvp_interp1ordered]{cvp_interp1ordered()}},
+\code{\link[=cvp_interp1td]{cvp_interp1td()}},
+\code{\link[=cvp_irregsampling2uniformsampling]{cvp_irregsampling2uniformsampling()}}
+}
+\concept{interpolation helpers}
+\keyword{internal}

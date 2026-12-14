@@ -18,3 +18,13 @@ A complex vector of length \code{dftlen}.
 The complex factor that delays a signal by \code{delay} samples, on \code{dftlen} bins in
 FFT order (the bin at Nyquist of an even length is the sign of its real part).
 }
+\seealso{
+Other spectrum and wrapped-normal utilities:
+\code{\link[=cvp_circmap]{cvp_circmap()}},
+\code{\link[=cvp_replacezeros]{cvp_replacezeros()}},
+\code{\link[=cvp_spec2hspec]{cvp_spec2hspec()}},
+\code{\link[=cvp_spec_derivative]{cvp_spec_derivative()}},
+\code{\link[=cvp_wrappednormestim]{cvp_wrappednormestim()}},
+\code{\link[=cvp_wrappednormrnd]{cvp_wrappednormrnd()}}
+}
+\concept{spectrum and wrapped-normal utilities}

@@ -29,3 +29,10 @@ Based on \insertCite{Weruaga2007;textual}{covarepr}.
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other spectral analysis:
+\code{\link[=cvp_drugmanunwrapping]{cvp_drugmanunwrapping()}},
+\code{\link[=cvp_fchtgram]{cvp_fchtgram()}},
+\code{\link[=cvp_gba2hspec]{cvp_gba2hspec()}}
+}
+\concept{spectral analysis}

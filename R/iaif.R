@@ -35,6 +35,7 @@
 #' plot(r$g, type = "l", ylab = "glottal flow")
 #' @references
 #'   \insertAllCited{}
+#' @family glottal inverse filtering
 #' @export
 cvp_iaif <- function(x, fs, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1, hpfilter_in = numeric(0)) {
   fn <- "iaif"
@@ -71,6 +72,7 @@ cvp_iaif <- function(x, fs, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1, hpfi
 #' plot(flow$g[1001:1400], type = "l", ylab = "glottal flow")
 #' @references
 #'   \insertAllCited{}
+#' @family glottal inverse filtering
 #' @export
 cvp_iaif_gci <- function(x, fs, GCI, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1) {
   fn <- "iaif_gci"
@@ -107,6 +109,7 @@ cvp_iaif_gci <- function(x, fs, GCI, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt 
 #' plot(flow$g[1001:1400], type = "l", ylab = "glottal flow")
 #' @references
 #'   \insertAllCited{}
+#' @family glottal inverse filtering
 #' @export
 cvp_iaif_ola <- function(x, fs, winLen = NULL, winShift = NULL, p_vt = NULL, p_gl = NULL, d = 0.99,
                          hpfilt = 1) {

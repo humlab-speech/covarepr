@@ -37,4 +37,8 @@ plot(r$res[1:800], type = "l")
 }
 \seealso{
 \code{\link[=cvp_maxlpresidual]{cvp_maxlpresidual()}}
+
+Other linear prediction residuals:
+\code{\link[=cvp_maxlpresidual]{cvp_maxlpresidual()}}
 }
+\concept{linear prediction residuals}

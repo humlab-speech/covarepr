@@ -27,3 +27,21 @@ the derivative or the opening peaks. Henrich et al.'s \code{peakdet} returns for
 closing amplitude and open quotients by the derivative (\code{Oq}, \code{OqS} smoothed) and by the opening-peak
 method (\code{Oqval}, \code{OqvalS}).
 }
+\seealso{
+Other EGG analysis:
+\code{\link[=cvp_ampos]{cvp_ampos()}},
+\code{\link[=cvp_cro]{cvp_cro()}},
+\code{\link[=cvp_decom]{cvp_decom()}},
+\code{\link[=cvp_decom_sig]{cvp_decom_sig()}},
+\code{\link[=cvp_detectmult]{cvp_detectmult()}},
+\code{\link[=cvp_nombredepics]{cvp_nombredepics()}},
+\code{\link[=cvp_oq_egg]{cvp_oq_egg()}},
+\code{\link[=cvp_oq_egg_sig]{cvp_oq_egg_sig()}},
+\code{\link[=cvp_picdetect]{cvp_picdetect()}},
+\code{\link[=cvp_rim]{cvp_rim()}},
+\code{\link[=cvp_simp]{cvp_simp()}},
+\code{\link[=cvp_smoo]{cvp_smoo()}},
+\code{\link[=cvp_trimmer]{cvp_trimmer()}}
+}
+\concept{EGG analysis}
+\keyword{internal}

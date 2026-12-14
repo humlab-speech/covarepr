@@ -35,3 +35,8 @@ plot(res[1:800], type = "l")
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other linear prediction residuals:
+\code{\link[=cvp_lpcresidual]{cvp_lpcresidual()}}
+}
+\concept{linear prediction residuals}

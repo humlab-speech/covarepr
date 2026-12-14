@@ -14,6 +14,7 @@
 #'   centres in seconds. Both are empty when the signal is shorter than one frame.
 #' @references
 #'   \insertAllCited{}
+#' @family formant and cepstral analysis
 #' @export
 cvp_formant_cgdzp <- function(wave, fs, frameSize = 30, frameShift = 10) {
   fn <- "formant_CGDZP"
@@ -38,6 +39,7 @@ cvp_formant_cgdzp <- function(wave, fs, frameSize = 30, frameShift = 10) {
 #'   inside the plausible range give a warning, `ratio = 0` and no centroids.
 #' @references
 #'   \insertAllCited{}
+#' @family formant and cepstral analysis
 #' @export
 cvp_get_vowel_space <- function(formant_data, gender = 1, mode = "triangle", scaling = FALSE) {
   fn <- "getVowelSpace"
@@ -72,6 +74,7 @@ cvp_get_vowel_space <- function(formant_data, gender = 1, mode = "triangle", sca
 #'   design exists for `fs`.
 #' @references
 #'   \insertAllCited{}
+#' @family formant and cepstral analysis
 #' @export
 cvp_complex_cepstrum <- function(wave, fs, gci, f0, vuv) {
   fn <- "complex_cepstrum"
@@ -98,6 +101,7 @@ cvp_complex_cepstrum <- function(wave, fs, gci, f0, vuv) {
 #'   `ts`, the frame centres in seconds.
 #' @references
 #'   \insertAllCited{}
+#' @family formant and cepstral analysis
 #' @export
 cvp_modified_group_delay_feature <- function(speech, fs, rho = 0.4, gamma = 0.9, num_coeff = 12, frame_shift = 0.010) {
   fn <- "modified_group_delay_feature"
@@ -124,6 +128,7 @@ cvp_modified_group_delay_feature <- function(speech, fs, rho = 0.4, gamma = 0.9,
 #'   in MATLAB.
 #' @references
 #'   \insertAllCited{}
+#' @family formant and cepstral analysis
 #' @export
 cvp_maximum_voiced_frequency <- function(wave, Fs, f0, t) {
   fn <- "maximum_voiced_frequency"

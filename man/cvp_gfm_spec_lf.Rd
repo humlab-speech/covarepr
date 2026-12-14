@@ -24,3 +24,8 @@ A complex vector, one value per \code{f}.
 Analytic spectrum of the Liljencrants-Fant model at the frequencies \code{f}
 (Fant 1985, Doval et al. 2006). Do not include 0 Hz in \code{f}: the formula divides by zero there.
 }
+\seealso{
+Other glottal flow models:
+\code{\link[=cvp_Rd2tetpta]{cvp_Rd2tetpta()}}
+}
+\concept{glottal flow models}

@@ -7,6 +7,8 @@
 #' @param xi Query points, increasing.
 #' @param yid Value outside `[x[1], x[length(x)]]`.
 #' @return Interpolated values, one per `xi`.
+#' @family interpolation helpers
+#' @keywords internal
 #' @export
 cvp_interp1ordered <- function(x, y, xi, yid) {
   fn <- "interp1ordered"
@@ -24,6 +26,8 @@ cvp_interp1ordered <- function(x, y, xi, yid) {
 #' @param fn,ifn Optional transform and its inverse.
 #' @return A vector of the interpolated values for one `t`; for several `t` a
 #'   matrix with `t` in the first column.
+#' @family interpolation helpers
+#' @keywords internal
 #' @export
 cvp_interp1td <- function(values, t, fn = NULL, ifn = NULL) {
   f <- "interp1td"
@@ -55,6 +59,8 @@ cvp_interp1td <- function(values, t, fn = NULL, ifn = NULL) {
 #' @param method `"nearest"` (default), `"linear"` or `"spline"`; values outside the
 #'   valid range are extrapolated.
 #' @return `x` with the NaN replaced; unchanged when it holds none.
+#' @family interpolation helpers
+#' @keywords internal
 #' @export
 cvp_interp1_fixnan <- function(x, method = "nearest") {
   fn <- "interp1_fixnan"
@@ -77,6 +83,8 @@ cvp_interp1_fixnan <- function(x, method = "nearest") {
 #' @param method `"linear"`, `"nearest"` or `"spline"`.
 #' @param def Value outside the range of `T`.
 #' @return Matrix with `length(nT)` rows and `ncol(X)` columns.
+#' @family interpolation helpers
+#' @keywords internal
 #' @export
 cvp_irregsampling2uniformsampling <- function(T, X, nT, fn = NULL, ifn = NULL, method = "linear", def = NaN) {
   f <- "irregsampling2uniformsampling"
@@ -105,6 +113,8 @@ cvp_irregsampling2uniformsampling <- function(T, X, nT, fn = NULL, ifn = NULL, m
 #' @param method `"linear"`, `"nearest"` or `"spline"`.
 #' @param extrap `NULL` (the method's default), a fill value, or `"extrap"`.
 #' @return A list with the matrix `X` and the frequency axis `F`.
+#' @family interpolation helpers
+#' @keywords internal
 #' @export
 cvp_harmscale2hertzscale <- function(X, f0s, fs, dftlen, dcval = NULL, fn = NULL, ifn = NULL, method = "linear", extrap = NULL) {
   f <- "harmscale2hertzscale"
@@ -153,6 +163,8 @@ cvp_harmscale2hertzscale <- function(X, f0s, fs, dftlen, dcval = NULL, fn = NULL
 #'   (time, f0) and the number of instants per f0 value (method 1) or per period
 #'   (method 2).
 #' @return Column vector of times in seconds.
+#' @family interpolation helpers
+#' @keywords internal
 #' @export
 cvp_gen_analysis_times <- function(wav, fs, tmargin, usesampletimes = TRUE, method = 3, ...) {
   fn <- "gen_analysis_times"

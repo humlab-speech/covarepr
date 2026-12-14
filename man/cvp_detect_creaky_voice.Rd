@@ -38,3 +38,12 @@ samples, so results for longer signals follow COVAREP only approximately
 \references{
 \insertAllCited{}
 }
+\seealso{
+Other voice quality:
+\code{\link[=cvp_cpp]{cvp_cpp()}},
+\code{\link[=cvp_get_vq_params]{cvp_get_vq_params()}},
+\code{\link[=cvp_mdq]{cvp_mdq()}},
+\code{\link[=cvp_peakslope]{cvp_peakslope()}},
+\code{\link[=cvp_se_vq]{cvp_se_vq()}}
+}
+\concept{voice quality}

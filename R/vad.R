@@ -15,6 +15,7 @@
 #'   with five zeros at both ends.
 #' @references
 #'   \insertAllCited{}
+#' @family voice activity detection
 #' @export
 cvp_vad_srh <- function(res, fs, F0min, F0max) {
   fn <- "VAD_SRH"
@@ -33,6 +34,7 @@ cvp_vad_srh <- function(res, fs, F0min, F0max) {
 #' @return A matrix with 13 rows and one column per frame.
 #' @references
 #'   \insertAllCited{}
+#' @family voice activity detection
 #' @export
 cvp_vad_mfcc <- function(wave, fs) {
   fn <- "VAD_MFCC"
@@ -55,6 +57,7 @@ cvp_vad_mfcc <- function(wave, fs) {
 #'   and `t`, the frame times in seconds.
 #' @references
 #'   \insertAllCited{}
+#' @family voice activity detection
 #' @export
 cvp_vad_drugman <- function(wave, fs) {
   fn <- "VAD_Drugman"

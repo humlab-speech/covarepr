@@ -13,6 +13,7 @@
 #' @return Complex vector of the transform.
 #' @references
 #'   \insertAllCited{}
+#' @family spectral analysis
 #' @export
 cvp_fcht <- function(x, ahat, N = length(x), ks = numeric(0)) {
   fn <- "fcht"
@@ -40,6 +41,7 @@ cvp_fcht <- function(x, ahat, N = length(x), ks = numeric(0)) {
 #'   the relative F0 slope of each frame divided by `fs`.
 #' @references
 #'   \insertAllCited{}
+#' @family spectral analysis
 #' @export
 cvp_fchtgram <- function(x, win, noverlap, dftlen, fs, f0s) {
   fn <- "fchtgram"
@@ -65,6 +67,7 @@ cvp_fchtgram <- function(x, win, noverlap, dftlen, fs, f0s) {
 #' @param dftlen Length of the full spectrum.
 #' @return A complex vector of `dftlen / 2 + 1` bins (`(dftlen - 1) / 2 + 1` for
 #'   odd `dftlen`), or a matrix with one row per frame.
+#' @family spectral analysis
 #' @export
 cvp_gba2hspec <- function(g, b = NULL, a = NULL, dftlen) {
   fn <- "gba2hspec"
@@ -101,6 +104,7 @@ cvp_gba2hspec <- function(g, b = NULL, a = NULL, dftlen) {
 #'   below the sampling rate.
 #' @references
 #'   \insertAllCited{}
+#' @family spectral analysis
 #' @export
 cvp_drugmanunwrapping <- function(x, Nfft = NULL) {
   fn <- "drugmanunwrapping"

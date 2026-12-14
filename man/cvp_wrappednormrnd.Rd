@@ -21,3 +21,13 @@ Draws by inverting the numerically integrated wrapped normal cdf at uniform
 random numbers (R's generator; \code{set.seed} applies). The cdf takes about a
 second to compute; \code{pregen = TRUE} keeps an inverse table for the session.
 }
+\seealso{
+Other spectrum and wrapped-normal utilities:
+\code{\link[=cvp_circmap]{cvp_circmap()}},
+\code{\link[=cvp_delay2spec]{cvp_delay2spec()}},
+\code{\link[=cvp_replacezeros]{cvp_replacezeros()}},
+\code{\link[=cvp_spec2hspec]{cvp_spec2hspec()}},
+\code{\link[=cvp_spec_derivative]{cvp_spec_derivative()}},
+\code{\link[=cvp_wrappednormestim]{cvp_wrappednormestim()}}
+}
+\concept{spectrum and wrapped-normal utilities}

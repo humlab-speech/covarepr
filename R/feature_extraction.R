@@ -19,6 +19,7 @@
 #' @param sample_rate Step of the output in seconds (default 0.01).
 #' @return A list with `formants` (one row per output time, NaN replaced by 0, as COVAREP saves them),
 #'   `vowelSpace` and `time` (the sample indices, 1-based, of the output rows).
+#' @family whole-signal feature extraction
 #' @export
 cvp_covarep_formant_extraction <- function(x, fs, sample_rate = 0.01) {
   fn <- "COVAREP_formant_extraction"
@@ -105,6 +106,7 @@ cvp_covarep_formant_extraction <- function(x, fs, sample_rate = 0.01) {
 #' @param sample_rate Time step in seconds (default 0.01).
 #' @return A list with `features` (matrix with named columns, NaN replaced by 0) and `time`, the 1-based sample
 #'   numbers of its rows.
+#' @family whole-signal feature extraction
 #' @export
 cvp_covarep_feature_extraction <- function(x, fs, sample_rate = 0.01) .covarep_feature_extraction(x, fs, sample_rate, stats::runif)
 
@@ -239,5 +241,6 @@ cvp_covarep_feature_extraction <- function(x, fs, sample_rate = 0.01) .covarep_f
 #'   `d = 0.99`, `LP_winLen = 0.025`, `LP_winShift = 0.005`, `fharmonic`, `use_ls`, `dftlen`. (`frames_keepspec` sets
 #'   `dftlen`, as in COVAREP.) The `save_mat`/`save_csv` options are not used.
 #' @return A data frame with `time` (seconds, plus `start`) and one column per feature.
+#' @family whole-signal feature extraction
 #' @export
 cvp_covarep_feature_formant_extraction_perfile <- function(x, fs, options = list()) .covarep_feature_formant_extraction(x, fs, as.list(options), stats::runif)

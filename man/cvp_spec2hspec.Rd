@@ -16,3 +16,13 @@ MATLAB, where the odd branch assigns the wrong variable.
 \description{
 Half spectrum of a full spectrum
 }
+\seealso{
+Other spectrum and wrapped-normal utilities:
+\code{\link[=cvp_circmap]{cvp_circmap()}},
+\code{\link[=cvp_delay2spec]{cvp_delay2spec()}},
+\code{\link[=cvp_replacezeros]{cvp_replacezeros()}},
+\code{\link[=cvp_spec_derivative]{cvp_spec_derivative()}},
+\code{\link[=cvp_wrappednormestim]{cvp_wrappednormestim()}},
+\code{\link[=cvp_wrappednormrnd]{cvp_wrappednormrnd()}}
+}
+\concept{spectrum and wrapped-normal utilities}

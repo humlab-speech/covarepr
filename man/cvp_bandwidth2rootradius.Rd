@@ -17,3 +17,18 @@ cvp_bandwidth2rootradius(bw, fs)
 \description{
 Pole radius from a bandwidth
 }
+\seealso{
+Other spectral envelope estimation:
+\code{\link[=cvp_env_dap]{cvp_env_dap()}},
+\code{\link[=cvp_env_dce_mfa]{cvp_env_dce_mfa()}},
+\code{\link[=cvp_env_dce_sfa]{cvp_env_dce_sfa()}},
+\code{\link[=cvp_env_dli_mfa]{cvp_env_dli_mfa()}},
+\code{\link[=cvp_env_extrap_sins_dcny]{cvp_env_extrap_sins_dcny()}},
+\code{\link[=cvp_env_interp]{cvp_env_interp()}},
+\code{\link[=cvp_env_te]{cvp_env_te()}},
+\code{\link[=cvp_env_xlp_avs]{cvp_env_xlp_avs()}},
+\code{\link[=cvp_phase_rpspd]{cvp_phase_rpspd()}},
+\code{\link[=cvp_polystab2]{cvp_polystab2()}}
+}
+\concept{spectral envelope estimation}
+\keyword{internal}

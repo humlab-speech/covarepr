@@ -21,3 +21,17 @@ For each frame interpolates the log harmonic amplitudes (\code{cvp_env_interp}, 
 replaced by \code{amp_def} dB), optionally normalises by \code{sqrt(f0)}, and (with \code{pd_vtf_rm}) removes the
 minimum-phase vocal tract phase from the harmonic phases (kept as a sixth row of \code{sins}).
 }
+\seealso{
+Other HMPD vocoder:
+\code{\link[=cvp_fillf0]{cvp_fillf0()}},
+\code{\link[=cvp_hlin2hlog]{cvp_hlin2hlog()}},
+\code{\link[=cvp_hmpd_amplitude_decompress]{cvp_hmpd_amplitude_decompress()}},
+\code{\link[=cvp_hmpd_analysis]{cvp_hmpd_analysis()}},
+\code{\link[=cvp_hmpd_features_compress]{cvp_hmpd_features_compress()}},
+\code{\link[=cvp_hmpd_options]{cvp_hmpd_options()}},
+\code{\link[=cvp_hmpd_phase_decompress]{cvp_hmpd_phase_decompress()}},
+\code{\link[=cvp_hmpd_phase_pdd_correction]{cvp_hmpd_phase_pdd_correction()}},
+\code{\link[=cvp_hmpd_synthesis]{cvp_hmpd_synthesis()}},
+\code{\link[=cvp_philin2philog]{cvp_philin2philog()}}
+}
+\concept{HMPD vocoder}

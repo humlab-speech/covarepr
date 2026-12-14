@@ -26,3 +26,17 @@ optionally after removing the minimum-phase vocal tract phase estimated from the
 amplitude envelope. Harmonics a frame lacks get random phase (R's generator; \code{set.seed}
 applies).
 }
+\seealso{
+Other spectral envelope estimation:
+\code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},
+\code{\link[=cvp_env_dap]{cvp_env_dap()}},
+\code{\link[=cvp_env_dce_mfa]{cvp_env_dce_mfa()}},
+\code{\link[=cvp_env_dce_sfa]{cvp_env_dce_sfa()}},
+\code{\link[=cvp_env_dli_mfa]{cvp_env_dli_mfa()}},
+\code{\link[=cvp_env_extrap_sins_dcny]{cvp_env_extrap_sins_dcny()}},
+\code{\link[=cvp_env_interp]{cvp_env_interp()}},
+\code{\link[=cvp_env_te]{cvp_env_te()}},
+\code{\link[=cvp_env_xlp_avs]{cvp_env_xlp_avs()}},
+\code{\link[=cvp_polystab2]{cvp_polystab2()}}
+}
+\concept{spectral envelope estimation}

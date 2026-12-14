@@ -22,3 +22,19 @@ A list with \code{syn}, \code{fs} and \code{opt}.
 Resynthesises each frame with \code{cvp_sin2sig}, doubles it (real signal), windows and overlap-adds,
 then normalises by the sum of the windows.
 }
+\seealso{
+Other sinusoidal modelling:
+\code{\link[=cvp_ahm_air_analysis2]{cvp_ahm_air_analysis2()}},
+\code{\link[=cvp_get_optimal_winlen]{cvp_get_optimal_winlen()}},
+\code{\link[=cvp_hm_synthesis4]{cvp_hm_synthesis4()}},
+\code{\link[=cvp_interp1_extrapbounds]{cvp_interp1_extrapbounds()}},
+\code{\link[=cvp_mainlobebw]{cvp_mainlobebw()}},
+\code{\link[=cvp_rd_msp]{cvp_rd_msp()}},
+\code{\link[=cvp_sin2shm]{cvp_sin2shm()}},
+\code{\link[=cvp_sin2sig]{cvp_sin2sig()}},
+\code{\link[=cvp_sin_analysis]{cvp_sin_analysis()}},
+\code{\link[=cvp_spec_fit_freq_amp]{cvp_spec_fit_freq_amp()}},
+\code{\link[=cvp_spec_getsins]{cvp_spec_getsins()}},
+\code{\link[=cvp_spec_getsins_f0]{cvp_spec_getsins_f0()}}
+}
+\concept{sinusoidal modelling}
