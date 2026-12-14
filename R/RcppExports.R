@@ -61,6 +61,10 @@ cvp_complex_cepstrum_raw <- function(wave, fs, gci, f0, vuv) {
     .Call(`_covarepr_cvp_complex_cepstrum_raw`, wave, fs, gci, f0, vuv)
 }
 
+cvp_modified_group_delay_raw <- function(speech, fs, rho, gamma, num_coeff, frame_shift) {
+    .Call(`_covarepr_cvp_modified_group_delay_raw`, speech, fs, rho, gamma, num_coeff, frame_shift)
+}
+
 cvp_conv <- function(a, b) {
     .Call(`_covarepr_cvp_conv`, a, b)
 }

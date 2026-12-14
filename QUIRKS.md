@@ -127,3 +127,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - Errors agree with MATLAB's in kind (index out of range from `gci`/`T0`, cutoff outside (0,1) for fs <= 8.2 kHz) and are reported as `complex_cepstrum: ...`.
 - Output agrees to 2e-11 .. 5e-8 of the peak: the log-spectrum/unwrap/exp chain amplifies FFT rounding. Bound PROPOSED 1e-7 of peak (helper-bounds-ccep.R).
 - `f0`/`vuv` of K frames longer than the signal grow MATLAB's per-sample arrays; reproduced. A `gci` past that end errors.
+
+## modified_group_delay_feature
+- The .m reads a file with `wavread`, removed from MATLAB; fixtures use a stand-in (`tools/matlab/shim/wavread.m`) returning the signal. The port takes a signal.
+- Signals shorter than one 25 ms frame error in both (MATLAB: "Index in position 1 exceeds array bounds"; port: `modified_group_delay_feature: ...`).
+- Fixtures hold every 11th spectrogram column (size budget); the cepstral features are complete.

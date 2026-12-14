@@ -26,3 +26,11 @@ GlottalSourceEst complex_cepstrum(const arma::vec& wave, double fs, const arma::
                                   const arma::vec& vuv);
 
 }
+
+namespace cvp {
+
+struct Mgd { arma::mat grp_phase, cep; arma::vec ts; };   // 257 x frames, frames x num_coeff, seconds
+// feature_extraction/modified_group_delay_feature.m on a signal (the .m reads a file with the removed wavread)
+Mgd modified_group_delay_feature(const arma::vec& speech, double fs, double rho, double gamma, int num_coeff, double frame_shift);
+
+}

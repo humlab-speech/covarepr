@@ -230,6 +230,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_modified_group_delay_raw
+Rcpp::List cvp_modified_group_delay_raw(const arma::vec& speech, double fs, double rho, double gamma, double num_coeff, double frame_shift);
+RcppExport SEXP _covarepr_cvp_modified_group_delay_raw(SEXP speechSEXP, SEXP fsSEXP, SEXP rhoSEXP, SEXP gammaSEXP, SEXP num_coeffSEXP, SEXP frame_shiftSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type speech(speechSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< double >::type rho(rhoSEXP);
+    Rcpp::traits::input_parameter< double >::type gamma(gammaSEXP);
+    Rcpp::traits::input_parameter< double >::type num_coeff(num_coeffSEXP);
+    Rcpp::traits::input_parameter< double >::type frame_shift(frame_shiftSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_modified_group_delay_raw(speech, fs, rho, gamma, num_coeff, frame_shift));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_conv
 arma::vec cvp_conv(const arma::vec& a, const arma::vec& b);
 RcppExport SEXP _covarepr_cvp_conv(SEXP aSEXP, SEXP bSEXP) {
@@ -1111,6 +1127,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_formant_cgdzp_raw", (DL_FUNC) &_covarepr_cvp_formant_cgdzp_raw, 4},
     {"_covarepr_cvp_get_vowel_space_raw", (DL_FUNC) &_covarepr_cvp_get_vowel_space_raw, 4},
     {"_covarepr_cvp_complex_cepstrum_raw", (DL_FUNC) &_covarepr_cvp_complex_cepstrum_raw, 5},
+    {"_covarepr_cvp_modified_group_delay_raw", (DL_FUNC) &_covarepr_cvp_modified_group_delay_raw, 6},
     {"_covarepr_cvp_conv", (DL_FUNC) &_covarepr_cvp_conv, 2},
     {"_covarepr_cvp_unique", (DL_FUNC) &_covarepr_cvp_unique, 1},
     {"_covarepr_cvp_nextpow2", (DL_FUNC) &_covarepr_cvp_nextpow2, 1},

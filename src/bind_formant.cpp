@@ -20,3 +20,10 @@ Rcpp::List cvp_complex_cepstrum_raw(const arma::vec& wave, double fs, const arma
   const cvp::GlottalSourceEst r = cvp::complex_cepstrum(wave, fs, gci, f0, vuv);
   return Rcpp::List::create(Rcpp::Named("GlottalSource") = r.source, Rcpp::Named("tabulated") = r.tabulated);
 }
+
+// [[Rcpp::export]]
+Rcpp::List cvp_modified_group_delay_raw(const arma::vec& speech, double fs, double rho, double gamma, double num_coeff,
+                                        double frame_shift) {
+  const cvp::Mgd r = cvp::modified_group_delay_feature(speech, fs, rho, gamma, static_cast<int>(num_coeff), frame_shift);
+  return Rcpp::List::create(Rcpp::Named("grp_phase") = r.grp_phase, Rcpp::Named("cep") = r.cep, Rcpp::Named("ts") = r.ts);
+}

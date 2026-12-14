@@ -76,3 +76,27 @@ cvp_complex_cepstrum <- function(wave, fs, gci, f0, vuv) {
                                 .signal(f0, fn, "f0"), .signal(vuv, fn, "vuv"))
   .parity_warning(r, fn, fs)$GlottalSource
 }
+
+#' Modified group delay features
+#'
+#' Modified group delay spectrogram and cepstral features of 25 ms frames, after
+#' pre-emphasis, as used for detecting synthetic and converted speech. Unlike the
+#' MATLAB original this takes a signal, not a file name.
+#'
+#' @param speech Speech signal, a numeric vector.
+#' @param fs Sampling rate in Hz.
+#' @param rho,gamma Shape parameters of the modified group delay spectrum.
+#' @param num_coeff Number of cepstral coefficients (at most 256).
+#' @param frame_shift Frame shift in seconds.
+#' @return A list: `grp_phase`, the 257-bin modified group delay spectrogram with
+#'   one column per frame; `cep`, one row per frame and `num_coeff` columns; and
+#'   `ts`, the frame centres in seconds.
+#' @references Wu, Z., Chng, E. S. and Li, H. (2012). Detecting converted speech
+#'   and natural speech for anti-spoofing attack in speaker recognition.
+#'   *Proc. Interspeech*.
+#' @export
+cvp_modified_group_delay_feature <- function(speech, fs, rho = 0.4, gamma = 0.9, num_coeff = 12, frame_shift = 0.010) {
+  fn <- "modified_group_delay_feature"
+  cvp_modified_group_delay_raw(.signal(speech, fn, "speech"), .rate(fs, fn), .number(rho, fn, "rho"), .number(gamma, fn, "gamma"),
+                               .number(num_coeff, fn, "num_coeff"), .number(frame_shift, fn, "frame_shift"))
+}
