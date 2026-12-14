@@ -29,3 +29,33 @@ test_that("COVAREP_feature_extraction matches MATLAB given the same draws", {
     else expect_parity(a, e, label = nm[j])
   }
 })
+
+.pf_cfg <- list(all = list(), subset = list(features = c("f0", "VUV", "NAQ", "peakSlope", "F")),
+                window = list(start = 0.1, stop = 0.9, features = c("f0", "VUV", "MDQ", "vowelSpace", "VAD"), gender = 1),
+                cep = list(features = c("MCEP", "Rd"), mcep_order = 12), hmpd = list(features = c("HMPDM", "HMPDD"), hmpdm_order = 16, hmpdd_order = 8))
+test_that("COVAREP_feature_formant_extraction_perfile matches MATLAB given the same draws", {
+  for (case in fx_cases("COVAREP_feature_formant_extraction_perfile")) {
+    f <- fx_load("COVAREP_feature_formant_extraction_perfile", case)
+    if (case == "f0max") {   # MATLAB returns nothing (missing end), the port errors
+      expect_error(cvp_covarep_feature_formant_extraction_perfile(as.vector(f$x), f$fs, list(F0max = 400)), "^COVAREP_feature_formant_extraction_perfile: ")
+      next
+    }
+    u <- as.vector(f$u); pos <- 0
+    rand <- function(n) { r <- u[pos + seq_len(n)]; pos <<- pos + n; r }
+    r <- suppressWarnings(covarepr:::.covarep_feature_formant_extraction(as.vector(f$x), f$fs, .pf_cfg[[case]], rand))
+    nm <- strsplit(f$names, ",")[[1]]
+    expect_equal(names(r), nm, label = paste(case, "names"))
+    expect_equal(dim(as.matrix(r)), dim(f$values), label = paste(case, "dim"))
+    expect_equal(pos, length(u), label = paste(case, "draws"))
+    dd <- grep("^HMPDD_", nm)
+    nz <- if (length(dd)) which(rowSums(abs(f$values[, dd, drop = FALSE])) > 0) else integer(0)
+    edge <- if (length(nz)) c(nz[seq_len(parity_feat_hmpdd_edge_rows)], rev(nz)[seq_len(parity_feat_hmpdd_edge_rows)]) else integer(0)
+    for (j in seq_along(nm)) {
+      a <- r[[j]]; e <- f$values[, j]
+      if (nm[j] == "Rd") expect_parity(a, e, rel = 0, abs = parity_bound_feat_rd, label = paste(case, nm[j]))
+      else if (nm[j] == "Rd_conf") expect_parity(a, e, rel = 0, abs = parity_bound_feat_rdconf, label = paste(case, nm[j]))
+      else if (j %in% dd && length(edge)) expect_parity(a[-edge], e[-edge], label = paste(case, nm[j]))
+      else expect_parity(a, e, label = paste(case, nm[j]))
+    }
+  }
+})

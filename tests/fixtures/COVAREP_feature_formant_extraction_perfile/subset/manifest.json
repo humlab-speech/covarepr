@@ -1,0 +1,1 @@
+{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"ok"},"x":{"type":"real","size":[19201,1]},"fs":{"type":"real","size":[1,1]},"cfg":{"type":"real","size":[1,1]},"values":{"type":"real","size":[120,10]},"names":{"type":"char","value":"time,f0,VUV,NAQ,peakSlope,F1,F2,F3,F4,F5"},"u":{"type":"real","size":[0,1]}},"meta":{}}
