@@ -232,3 +232,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `hmpd_phase_deviation`: `z < 1` is a branch; where the filtered magnitude is within one ulp of 1 MATLAB returns 0 and the port up to 1.5e-8 (absolute bound 2e-8 approved 2026-12-14, `helper-bounds-hmpd.R`).
 - `philin2philog`: empty bins take random phases (R's generator; tests replay MATLAB's draws). `hlin2hlog` with `order > Hmax` makes the Bezier x-values non-monotone, so MATLAB's `interp1` and the port both fail.
 - `fillf0`, `hlin2hlog`, `philin2philog`, `hmpd_phase_*` are private in COVAREP; exported as `cvp_*` and compared against copies of the private files.
+
+## HMPD features (M5.2)
+- Private functions, exported as `cvp_*` and compared against copies of the private files. Frames are lists with `t`, `f0` and a 5-row `sins`; options are R lists with the MATLAB field names (`enc` nested).
+- `hmpd_amplitude_decompress` with `enc.amp_enc_method = 2` and `hmpd_phase_decompress` with `enc.pdd_log` fail in MATLAB: `fwcep2hspec` needs a column but a row is passed (and `cc2hspec`/`spec2rcc`/`spec2cc`/`mfcc2spec` do not exist); the port errors for those. The compression side (`hmpd_features_compress`, mel cepstra through `hspec2fwcep`) works and is compared; its linear-cepstrum branch (`spec2rcc`) is an error. Only the mel warp (`amp_logfn = frq2mel`) is supported.
+- `hmpd_amplitude_envelope_estimate`: NaN of `env_interp` (outside the sinusoid range) become `db2mag(amp_def)`; `usemex` not ported. `hmpd_phase_decompress`: wrapped normal draws use the pregenerated table (R's generator; tests replay MATLAB's draws and check the count).

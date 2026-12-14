@@ -49,6 +49,7 @@ cvp_hlin2hlog <- function(Hb, Hmax, order) {
 
 .philin2philog <- function(philin, hsl, order, rand) {
   hsl <- .mround(hsl[seq_len(min(length(hsl), length(philin)))])
+  philin <- philin[seq_along(hsl)]    # a shorter logical index must not recycle
   philog <- rep(NaN, order)
   for (h in seq_len(order)) {
     idx <- hsl == h
@@ -142,4 +143,182 @@ cvp_hmpd_phase_pdd_correction <- function(PDD, thr) {
   if (thr == Inf) return(PDD)
   PDD[which(PDD > thr)] <- 2
   PDD
+}
+
+.mel_only <- function(logfn, name) {
+  if (!is.null(logfn) && !identical(logfn, "frq2mel")) .fail(name, "only the mel scale (amp_logfn = \"frq2mel\" or NULL) is supported")
+}
+
+#' HMPD amplitude envelope estimation
+#'
+#' For each frame interpolates the log harmonic amplitudes (`cvp_env_interp`, NaN outside the range,
+#' replaced by `amp_def` dB), optionally normalises by `sqrt(f0)`, and (with `pd_vtf_rm`) removes the
+#' minimum-phase vocal tract phase from the harmonic phases (kept as a sixth row of `sins`).
+#' @param frames List of frames with `f0` and a 5-row `sins` (DC first), from `cvp_sin_analysis`.
+#' @param fs Sampling rate in Hz.
+#' @param opt List with `dftlen`, `amp_def`, `amp_f0norm` and `pd_vtf_rm`.
+#' @return A list with the envelopes `AE` (one row per frame, `dftlen/2 + 1` bins), the updated `frames`.
+#' @export
+cvp_hmpd_amplitude_envelope_estimate <- function(frames, fs, opt) {
+  fn <- "hmpd_amplitude_envelope_estimate"
+  fs <- .rate(fs, fn)
+  need <- c("dftlen", "amp_def", "amp_f0norm", "pd_vtf_rm")
+  if (!is.list(opt) || !all(need %in% names(opt))) .fail(fn, "opt needs ", paste(need, collapse = ", "))
+  if (!is.list(frames) || !length(frames)) .fail(fn, "frames must be a non-empty list")
+  half <- opt$dftlen / 2 + 1
+  AE <- matrix(0, length(frames), half)
+  F <- fs * (0:(opt$dftlen / 2)) / opt$dftlen
+  for (n in seq_along(frames)) {
+    sins <- frames[[n]]$sins
+    E <- as.vector(cvp_env_interp(sins[1:2, -1, drop = FALSE], fs, opt$dftlen, TRUE, "linear"))
+    E[is.na(E)] <- 10^(opt$amp_def / 20)
+    if (opt$amp_f0norm) E <- E / sqrt(frames[[n]]$f0)
+    AE[n, ] <- Mod(E)
+    if (opt$pd_vtf_rm) {
+      lE <- cvp_hspec2minphaseloghspec(E)
+      vtfp <- cvp_interp1(F, Im(lE), sins[1, ], "linear", extrap = FALSE, fill = 0)
+      sins[3, ] <- cvp_wrap(sins[3, ] - vtfp)
+      frames[[n]]$sins <- rbind(sins, vtfp)
+    }
+  }
+  list(AE = AE, frames = frames)
+}
+
+.hmpd_features_compress <- function(AE, PDM, PDD, fs, opt, rand) {
+  fn <- "hmpd_features_compress"
+  if (opt$amp_enc_method == 1) AEC <- AE
+  else {
+    AEC <- matrix(0, nrow(AE), 1 + opt$amp_order)
+    for (n in seq_len(nrow(AE))) {
+      if (opt$amp_enc_method == 2) {
+        if (!isTRUE(opt$amp_log)) .fail(fn, "linear cepstral coefficients need spec2rcc, which COVAREP does not contain")
+        .mel_only(opt$amp_logfn, fn)
+        AEC[n, ] <- cvp_hspec2fwcep_raw(as.complex(AE[n, ]), fs, opt$amp_order)
+      }
+    }
+  }
+  if (!isTRUE(opt$pdm_log)) PDMC <- PDM
+  else {
+    PDMC <- matrix(0, nrow(PDM), 1 + opt$pdm_order)
+    hsl <- cvp_hlin2hlog(opt$pdm_log_hb, opt$dftlen / 2, 1 + opt$pdm_order)
+    ord <- hsl[length(hsl)]
+    for (n in seq_len(nrow(PDM))) PDMC[n, ] <- .philin2philog(PDM[n, ], hsl, ord, rand)
+  }
+  if (!isTRUE(opt$pdd_log)) PDDC <- PDD
+  else {
+    PDDC <- matrix(0, nrow(PDD), 1 + opt$pdd_order)
+    for (n in seq_len(nrow(PDD))) {
+      X <- PDD[n, ]
+      X[1] <- X[2]
+      X[X == 0] <- 0.001
+      PDDC[n, ] <- cvp_hspec2fwcep_raw(as.complex(X), fs, opt$pdd_order)
+    }
+  }
+  list(AE = AEC, PDM = PDMC, PDD = PDDC)
+}
+
+#' Compress HMPD features
+#'
+#' Cepstral (mel) coding of the amplitude envelope (`amp_enc_method = 2` with `amp_log`), log-scale
+#' averaging of the phase mean (`pdm_log`) and mel-cepstral coding of the phase deviation (`pdd_log`).
+#' The linear-cepstrum amplitude coding needs `spec2rcc`, which COVAREP lacks (MATLAB fails; the port errors).
+#' @param AE,PDM,PDD Feature matrices, one frame per row.
+#' @param fs Sampling rate in Hz.
+#' @param opt List with `amp_enc_method`, `amp_log`, `amp_order`, `pdm_log`, `pdm_log_hb`, `pdm_order`,
+#'   `pdd_log`, `pdd_order`, `dftlen`.
+#' @return A list with the compressed `AE`, `PDM`, `PDD`.
+#' @export
+cvp_hmpd_features_compress <- function(AE, PDM, PDD, fs, opt) {
+  fs <- .rate(fs, "hmpd_features_compress")
+  .hmpd_features_compress(as.matrix(AE), as.matrix(PDM), as.matrix(PDD), fs, opt, stats::runif)
+}
+
+#' Decompress the HMPD amplitude to harmonic log amplitudes and phases
+#'
+#' @param AE Encoded amplitude, one frame per row.
+#' @param f0s Matrix of times and (filled) f0.
+#' @param fs Sampling rate in Hz.
+#' @param opt List with `defdbamp` and `enc` (a list with `dftlen`, `amp_enc_method` 0 harmonic amplitudes,
+#'   1 envelope; `amp_f0norm`). Method 2 (cepstral) fails in COVAREP and is an error here.
+#' @return A list with the log amplitudes `AH` and the minimum-phase phases `APH` (columns: DC and harmonics).
+#' @export
+cvp_hmpd_amplitude_decompress <- function(AE, f0s, fs, opt) {
+  fn <- "hmpd_amplitude_decompress"
+  fs <- .rate(fs, fn)
+  AE <- as.matrix(AE)
+  enc <- opt$enc
+  if (is.null(enc) || is.null(opt$defdbamp)) .fail(fn, "opt needs defdbamp and enc")
+  Hmax <- ceiling(0.5 * fs / min(f0s[, 2]))
+  defamp <- log(10^(opt$defdbamp / 20))
+  AH <- matrix(defamp, nrow(f0s), 1 + Hmax)
+  APH <- matrix(0, nrow(f0s), 1 + Hmax)
+  F <- fs * (0:(enc$dftlen / 2)) / enc$dftlen
+  for (n in seq_len(nrow(f0s))) {
+    fks <- f0s[n, 2] * (0:floor(0.5 * fs / f0s[n, 2]))
+    if (enc$amp_enc_method == 0) { AH[n, ] <- AE[n, ]; next }
+    E <- if (enc$amp_enc_method == 1) AE[n, ]
+         else .fail(fn, "cepstral amplitude decoding fails in COVAREP (fwcep2hspec needs a column, hmpd_amplitude_decompress passes a row; cc2hspec does not exist)")
+    lE <- cvp_hspec2minphaseloghspec(E)
+    if (isTRUE(enc$amp_f0norm)) lE <- lE + log(sqrt(f0s[n, 2]))
+    k <- seq_along(fks)
+    AH[n, k] <- cvp_interp1(F, Re(lE), fks, "linear", extrap = FALSE, fill = defamp)
+    APH[n, k] <- cvp_interp1(F, Im(lE), fks, "linear", extrap = FALSE, fill = 0)
+  }
+  list(AH = AH, APH = APH)
+}
+
+.hmpd_phase_decompress <- function(PDM, PDD, f0s, fs, opt, rand) {
+  fn <- "hmpd_phase_decompress"
+  enc <- opt$enc
+  Hmax <- ceiling(0.5 * fs / min(f0s[, 2]))
+  RPS <- matrix(0, nrow(f0s), 1 + Hmax)
+  for (n in seq_len(nrow(f0s))) {
+    fks <- f0s[n, 2] * seq_len(floor(0.5 * fs / f0s[n, 2]))
+    if (is.null(PDM)) a <- numeric(enc$dftlen)
+    else {
+      if (isTRUE(enc$pdm_log)) .fail(fn, "compressed PDM is not supported for synthesis")
+      F <- fs * (0:(enc$dftlen / 2)) / enc$dftlen
+      a <- cvp_wrap(cvp_interp1(F, cvp_unwrap(PDM[n, ]), fks, "linear"))
+    }
+    if (is.null(PDD)) hmin <- ncol(RPS)
+    else {
+      if (isTRUE(enc$pdd_log)) .fail(fn, "compressed PDD decoding fails in COVAREP (fwcep2hspec needs a column, a row is passed)")
+      PDDv <- PDD[n, ]
+      F <- fs * (0:(length(PDDv) - 1)) / (2 * (length(PDDv) - 1))
+      PDDv <- pmax(PDDv, 1e-100)
+      av <- exp(cvp_interp1(F, log(PDDv), fks, "linear"))
+      av <- cvp_hmpd_phase_pdd_correction(av, opt$pdv_corrthresh)
+      hmin <- min(length(a), length(av), ncol(RPS))
+      if (hmin > 0) {
+        unit <- covarepr:::cvp_wrappednormrnd_raw(0, 1, hmin, TRUE, rand(hmin))
+        a[1:hmin] <- a[1:hmin] + cvp_wrap(av[1:hmin] * unit)
+      }
+      if (length(a) > hmin) a[(hmin + 1):length(a)] <- a[(hmin + 1):length(a)] + rand(length(a) - hmin)
+    }
+    a <- cvp_wrap(a)
+    rp <- c(0, cvp_wrap(cumsum(a)))
+    rp <- rp[-length(rp)]
+    if (hmin > 0) RPS[n, 1:hmin] <- rp[1:hmin]
+    if (hmin < ncol(RPS)) RPS[n, (hmin + 1):ncol(RPS)] <- 2 * pi * rand(ncol(RPS) - hmin)
+    RPS[n, ] <- cvp_wrap(RPS[n, ])
+  }
+  RPS
+}
+
+#' Decompress the HMPD phase to relative phase shifts
+#'
+#' Rebuilds the relative phase shift of the harmonics of each frame from the phase mean `PDM` and phase
+#' deviation `PDD` (random wrapped normal phase with the deviation as spread, then a cumulative sum); harmonics
+#' beyond the features get random phase. Uses R's generator.
+#' @param PDM,PDD Phase mean and deviation per frame (rows), or `NULL`.
+#' @param f0s Matrix of times and f0.
+#' @param fs Sampling rate in Hz.
+#' @param opt List with `pdv_corrthresh` and `enc` (`dftlen`, `pdm_log`, `pdd_log`; `pdd_log = TRUE` fails in COVAREP and is an error here).
+#' @return Matrix of phases, one row per frame, DC plus harmonics.
+#' @export
+cvp_hmpd_phase_decompress <- function(PDM, PDD, f0s, fs, opt) {
+  fs <- .rate(fs, "hmpd_phase_decompress")
+  if (!is.null(PDM)) PDM <- as.matrix(PDM)
+  if (!is.null(PDD)) PDD <- as.matrix(PDD)
+  .hmpd_phase_decompress(PDM, PDD, f0s, fs, opt, stats::runif)
 }

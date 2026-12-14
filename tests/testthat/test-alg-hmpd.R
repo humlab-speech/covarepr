@@ -27,3 +27,49 @@ test_that("phase statistics match MATLAB", {
     f <- fx_load("hmpd_phase_pdd_correction", case); expect_parity(cvp_hmpd_phase_pdd_correction(as.vector(f$PDD), f$thr), as.vector(f$r), label = case)
   }
 })
+
+.frames_pack <- function(f) {
+  nc <- as.vector(f$ncols); ends <- cumsum(nc); starts <- ends - nc + 1
+  lapply(seq_len(f$nf), function(i) list(t = f$t[i], f0 = f$f0[i], sins = f$sins[, starts[i]:ends[i], drop = FALSE]))
+}
+test_that("hmpd_amplitude_envelope_estimate matches MATLAB", {
+  for (case in fx_cases("hmpd_amplitude_envelope_estimate")) {
+    f <- fx_load("hmpd_amplitude_envelope_estimate", case)
+    r <- cvp_hmpd_amplitude_envelope_estimate(.frames_pack(f), f$fs, list(dftlen = 1024, amp_def = -300, amp_f0norm = f$amp_f0norm == 1, pd_vtf_rm = f$pd_vtf_rm == 1))
+    expect_parity(r$AE, f$AE, label = paste(case, "AE"))
+    expect_parity(do.call(cbind, lapply(r$frames, function(x) x$sins)), f$sins2, label = paste(case, "sins"))
+  }
+})
+test_that("hmpd_features_compress matches MATLAB", {
+  for (case in fx_cases("hmpd_features_compress")) {
+    f <- fx_load("hmpd_features_compress", case)
+    opt <- list(amp_enc_method = f$amp_enc_method, amp_log = f$amp_log == 1, pdm_log = f$pdm_log == 1, pdd_log = f$pdd_log == 1, amp_order = f$amp_order,
+                pdm_log_hb = f$pdm_log_hb, pdm_order = f$pdm_order, pdd_order = f$pdd_order, dftlen = f$dftlen)
+    u <- as.vector(f$u); pos <- 0
+    rand <- function(n) { r <- u[pos + seq_len(n)]; pos <<- pos + n; r }
+    r <- covarepr:::.hmpd_features_compress(f$AE, f$PDM, f$PDD, f$fs, opt, rand)
+    expect_parity(r$AE, f$AEC, label = paste(case, "AE")); expect_parity(r$PDM, f$PDMC, label = paste(case, "PDM")); expect_parity(r$PDD, f$PDDC, label = paste(case, "PDD"))
+    expect_equal(pos, length(u), label = paste(case, "draws"))
+  }
+  expect_error(cvp_hmpd_features_compress(matrix(1, 2, 5), matrix(1, 2, 5), matrix(1, 2, 5), 16000, list(amp_enc_method = 2, amp_log = FALSE, amp_order = 4, pdm_log = FALSE, pdd_log = FALSE)), "^hmpd_features_compress: ")
+})
+test_that("hmpd_amplitude_decompress matches MATLAB", {
+  for (case in fx_cases("hmpd_amplitude_decompress")) {
+    f <- fx_load("hmpd_amplitude_decompress", case)
+    opt <- list(defdbamp = -300, enc = list(dftlen = f$dftlen, amp_enc_method = f$amp_enc_method, amp_log = f$amp_log == 1, amp_f0norm = f$amp_f0norm == 1))
+    r <- cvp_hmpd_amplitude_decompress(f$AE, f$f0s, f$fs, opt)
+    expect_parity(r$AH, f$AH, label = paste(case, "AH")); expect_parity(r$APH, f$APH, label = paste(case, "APH"))
+  }
+  expect_error(cvp_hmpd_amplitude_decompress(matrix(1, 1, 5), cbind(0, 100), 16000, list(defdbamp = -300, enc = list(dftlen = 64, amp_enc_method = 2))), "^hmpd_amplitude_decompress: ")
+})
+test_that("hmpd_phase_decompress matches MATLAB given the same draws", {
+  for (case in fx_cases("hmpd_phase_decompress")) {
+    f <- fx_load("hmpd_phase_decompress", case)
+    u <- as.vector(f$u); pos <- 0
+    rand <- function(n) { r <- u[pos + seq_len(n)]; pos <<- pos + n; r }
+    opt <- list(pdv_corrthresh = 0.75, enc = list(dftlen = f$dftlen, pdm_log = FALSE, pdd_log = f$pdd_log == 1))
+    r <- covarepr:::.hmpd_phase_decompress(if (f$hasPDM == 1) f$PDM, f$PDD, f$f0s, f$fs, opt, rand)
+    expect_parity(r, f$RPS, label = case)
+    expect_equal(pos, length(u), label = paste(case, "draws"))
+  }
+})
