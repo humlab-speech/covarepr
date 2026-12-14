@@ -967,6 +967,36 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_fcht_raw
+arma::cx_vec cvp_fcht_raw(const arma::vec& x, double ahat, double N, const arma::vec& ks);
+RcppExport SEXP _covarepr_cvp_fcht_raw(SEXP xSEXP, SEXP ahatSEXP, SEXP NSEXP, SEXP ksSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< double >::type ahat(ahatSEXP);
+    Rcpp::traits::input_parameter< double >::type N(NSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type ks(ksSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fcht_raw(x, ahat, N, ks));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_fchtgram_raw
+Rcpp::List cvp_fchtgram_raw(const arma::vec& x, const arma::vec& win, double noverlap, double dftlen, double fs, const arma::mat& f0s);
+RcppExport SEXP _covarepr_cvp_fchtgram_raw(SEXP xSEXP, SEXP winSEXP, SEXP noverlapSEXP, SEXP dftlenSEXP, SEXP fsSEXP, SEXP f0sSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type win(winSEXP);
+    Rcpp::traits::input_parameter< double >::type noverlap(noverlapSEXP);
+    Rcpp::traits::input_parameter< double >::type dftlen(dftlenSEXP);
+    Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type f0s(f0sSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fchtgram_raw(x, win, noverlap, dftlen, fs, f0s));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_hspec2spec_raw
 arma::cx_mat cvp_hspec2spec_raw(const arma::cx_mat& hS, bool has_nyquist);
 RcppExport SEXP _covarepr_cvp_hspec2spec_raw(SEXP hSSEXP, SEXP has_nyquistSEXP) {
@@ -1200,6 +1230,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_linspace", (DL_FUNC) &_covarepr_cvp_linspace, 3},
     {"_covarepr_cvp_rng_test", (DL_FUNC) &_covarepr_cvp_rng_test, 3},
     {"_covarepr_cvp_se_vq_raw", (DL_FUNC) &_covarepr_cvp_se_vq_raw, 4},
+    {"_covarepr_cvp_fcht_raw", (DL_FUNC) &_covarepr_cvp_fcht_raw, 4},
+    {"_covarepr_cvp_fchtgram_raw", (DL_FUNC) &_covarepr_cvp_fchtgram_raw, 6},
     {"_covarepr_cvp_hspec2spec_raw", (DL_FUNC) &_covarepr_cvp_hspec2spec_raw, 2},
     {"_covarepr_cvp_hspec2fwcep_raw", (DL_FUNC) &_covarepr_cvp_hspec2fwcep_raw, 3},
     {"_covarepr_cvp_fwcep2hspec_raw", (DL_FUNC) &_covarepr_cvp_fwcep2hspec_raw, 3},

@@ -136,3 +136,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 ## maximum_voiced_frequency
 - `ICPC` sums `log10(1 - P)`; a probability above 1 makes it complex in MATLAB, and `max` then compares magnitudes, otherwise values. Both reproduced.
 - Every MATLAB "index exceeds array bounds" (f0 < 11 Hz, f0 so high that no harmonic fits below fs/2, empty `t`, frames outside the signal, non-integer `Fs`) is `maximum_voiced_frequency: ...` here. Fixtures cover the normal path only (12 inputs, all five variants exact).
+
+## fcht / fchtgram
+- `fcht` with `N < length(x)` truncates `x` but not `M`, so MATLAB fails with an array-size mismatch; the port errors. A `ks` of length other than `N` fails the same way.
+- `fchtgram` needs an odd window (`(winlen-1)/2+1` is a subscript), an even `dftlen` (`zeros(dftlen/2+1, ...)`) and `dftlen >= winlen`; otherwise MATLAB errors and so does the port. A signal shorter than the window gives empty `T`, `as` and `X` with no error.
+- The focal-point warning of `fcht` is raised once by `cvp_fchtgram` instead of once per frame.

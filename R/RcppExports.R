@@ -297,6 +297,14 @@ cvp_se_vq_raw <- function(x, fs, F0mean, creak) {
     .Call(`_covarepr_cvp_se_vq_raw`, x, fs, F0mean, creak)
 }
 
+cvp_fcht_raw <- function(x, ahat, N, ks) {
+    .Call(`_covarepr_cvp_fcht_raw`, x, ahat, N, ks)
+}
+
+cvp_fchtgram_raw <- function(x, win, noverlap, dftlen, fs, f0s) {
+    .Call(`_covarepr_cvp_fchtgram_raw`, x, win, noverlap, dftlen, fs, f0s)
+}
+
 cvp_hspec2spec_raw <- function(hS, has_nyquist) {
     .Call(`_covarepr_cvp_hspec2spec_raw`, hS, has_nyquist)
 }
