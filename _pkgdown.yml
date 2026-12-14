@@ -1,0 +1,56 @@
+url: https://humlab-speech.github.io/covarepr/
+destination: pkgdown-site
+template:
+  bootstrap: 5
+development:
+  mode: auto
+
+articles:
+  - title: Guides
+    contents:
+      - covarepr
+      - voice-quality
+
+reference:
+  - title: Core analysis pipeline
+    desc: Polarity, pitch, closure instants, inverse filtering and residuals.
+    contents:
+      - covarepr-package
+      - has_concept("pitch, polarity and closure instants")
+      - has_concept("glottal inverse filtering")
+      - has_concept("linear prediction residuals")
+  - title: Voice quality and creaky voice
+    contents:
+      - has_concept("voice quality")
+  - title: Voice activity detection
+    contents:
+      - has_concept("voice activity detection")
+  - title: Whole-signal features and formants
+    contents:
+      - has_concept("whole-signal feature extraction")
+      - has_concept("formant and cepstral analysis")
+  - title: Electroglottograph (EGG)
+    contents:
+      - has_concept("EGG analysis")
+  - title: Glottal flow models
+    contents:
+      - has_concept("glottal flow models")
+  - title: Spectral analysis and envelopes
+    contents:
+      - has_concept("spectral analysis")
+      - has_concept("spectral envelope estimation")
+      - env_fihr
+      - env_wlp_ste
+      - has_concept("spectrum and wrapped-normal utilities")
+      - wrappednorm
+      - minphase
+  - title: Sinusoidal modelling
+    contents:
+      - has_concept("sinusoidal modelling")
+  - title: HMPD vocoder
+    contents:
+      - has_concept("HMPD vocoder")
+      - hmpd_phase_stats
+  - title: Interpolation helpers
+    contents:
+      - has_concept("interpolation helpers")

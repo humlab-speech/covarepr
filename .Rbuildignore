@@ -10,3 +10,6 @@
 ^covarepr\.Rcheck$
 ^covarepr_.*\.tar\.gz$
 ^\.github$
+^_pkgdown\.yml$
+^pkgdown-site$
+^pkgdown$
