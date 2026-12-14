@@ -90,3 +90,29 @@ test_that("core runs exclude the local root and full runs include it", {
   Sys.setenv(CVP_PARITY = "full")
   expect_true(any(grepl("fixtures-local", alg_roots(), fixed = TRUE)))
 })
+
+test_that("fx_cases and fx_load follow the active tier roots", {
+  skip_if_not(dir.exists(testthat::test_path("..", "fixtures-local", "parity")),
+              "no local parity fixtures")
+  old <- Sys.getenv("CVP_PARITY", unset = NA)
+  on.exit(if (is.na(old)) Sys.unsetenv("CVP_PARITY") else Sys.setenv(CVP_PARITY = old), add = TRUE)
+  Sys.setenv(CVP_PARITY = "core")
+  core_cases <- fx_cases("pitch_srh")
+  expect_false("rate_speech_96000" %in% core_cases)
+  Sys.setenv(CVP_PARITY = "all")
+  all_cases <- fx_cases("pitch_srh")
+  expect_true("rate_speech_96000" %in% all_cases)
+  f <- fx_load("pitch_srh", "rate_speech_96000")
+  expect_identical(fx_tier_of(f), "full")
+})
+
+test_that("every committed fixture group is named by at least one test", {
+  root <- fx_root()
+  skip_if_not(dir.exists(root))
+  groups <- basename(list.dirs(root, recursive = FALSE))
+  files <- list.files(testthat::test_path(), pattern = "^test-.*\\.R$", full.names = TRUE)
+  txt <- paste(vapply(files, function(f) paste(readLines(f, warn = FALSE), collapse = "\n"), ""), collapse = "\n")
+  missing <- groups[!vapply(groups, function(g) grepl(paste0('"', g, '"'), txt, fixed = TRUE), logical(1))]
+  expect_identical(missing, character(0),
+                   info = paste("fixture groups not named in any test:", paste(missing, collapse = ", ")))
+})

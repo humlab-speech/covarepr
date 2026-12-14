@@ -32,7 +32,9 @@ test_that("COVAREP_feature_extraction matches MATLAB given the same draws", {
 
 .pf_cfg <- list(all = list(), subset = list(features = c("f0", "VUV", "NAQ", "peakSlope", "F")),
                 window = list(start = 0.1, stop = 0.9, features = c("f0", "VUV", "MDQ", "vowelSpace", "VAD"), gender = 1),
-                cep = list(features = c("MCEP", "Rd"), mcep_order = 12), hmpd = list(features = c("HMPDM", "HMPDD"), hmpdm_order = 16, hmpdd_order = 8))
+                cep = list(features = c("MCEP", "Rd"), mcep_order = 12), hmpd = list(features = c("HMPDM", "HMPDD"), hmpdm_order = 16, hmpdd_order = 8),
+                male = list(features = c("f0", "VUV", "F", "vowelSpace"), gender = 1),
+                child = list(features = c("f0", "VUV", "F", "vowelSpace"), gender = 2))
 test_that("COVAREP_feature_formant_extraction_perfile matches MATLAB given the same draws", {
   for (case in fx_cases("COVAREP_feature_formant_extraction_perfile")) {
     f <- fx_load("COVAREP_feature_formant_extraction_perfile", case)

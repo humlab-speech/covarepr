@@ -428,6 +428,7 @@ cvp_simp <- function(TGEI, doublepeaks, method) {
         if (doublepeaks[i] %in% c(1, 2)) { PG <- rbind(PG, c(TGEI[i, 3], TGEI[i, 2])); i <- i + 1 }
         else if (doublepeaks[i] == 3) { PG <- rbind(PG, c(TGEI[i, 3], TGEI[i, 2])); inloop <- FALSE; i <- i + 1 }
         else if (doublepeaks[i] == 0) inloop <- FALSE
+        else .fail(fn, "inconsistent multiple-closing codes")
       }
       nb <- nrow(PG)
       if (method == 0) { h <- which.max(PG[, 2]); sel <- c(PG[h, 1], PG[h, 2]) }

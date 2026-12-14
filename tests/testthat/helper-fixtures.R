@@ -28,13 +28,60 @@ fx_tier_of <- function(x) {
   if (is.null(t) || !length(t) || !nzchar(t)) "core" else as.character(t)
 }
 
-fx_cases <- function(group) {
-  cases <- list.files(file.path(fx_root(), group))
-  if (!length(cases)) stop("no fixtures for group ", group)
-  cases
+# Roots that hold fixtures for the active tier. Committed core cases live in fixtures/;
+# full-only cases live in fixtures-local/ (and fixtures-local/parity for diagnostic rate cases).
+fx_roots <- function() {
+  roots <- fx_root()
+  if (tier_includes("full")) {
+    roots <- c(roots, file.path(dirname(fx_root()), "fixtures-local"),
+               file.path(dirname(fx_root()), "fixtures-local", "svd_parity"))
+    if (fx_tier() == "all") roots <- c(roots, file.path(dirname(fx_root()), "fixtures-local", "parity"))
+  }
+  unique(roots[dir.exists(roots)])
 }
 
-fx_load <- function(group, case) covarepr:::.read_case(file.path(fx_root(), group, case))
+fx_manifest_meta <- function(dir) {
+  man <- jsonlite::fromJSON(file.path(dir, "manifest.json"))
+  if (is.null(man$meta)) list() else man$meta
+}
+
+fx_case_dirs <- function(group) {
+  dirs <- character(0)
+  for (root in fx_roots()) {
+    d <- file.path(root, group)
+    if (!dir.exists(d)) next
+    for (case in list.files(d)) {
+      if (!file.exists(file.path(d, case, "manifest.json"))) next
+      meta <- fx_manifest_meta(file.path(d, case))
+      tier <- if (is.null(meta$tier) || !length(meta$tier) || !nzchar(meta$tier)) "core" else as.character(meta$tier)
+      if (tier_includes(tier, fx_tier())) dirs[[case]] <- file.path(d, case)
+    }
+  }
+  dirs
+}
+
+fx_cases <- function(group) {
+  dirs <- fx_case_dirs(group)
+  if (!length(dirs)) stop("no fixtures for group ", group)
+  names(dirs)
+}
+
+fx_find_case <- function(group, case) {
+  for (root in fx_roots()) {
+    d <- file.path(root, group, case)
+    if (!file.exists(file.path(d, "manifest.json"))) next
+    meta <- fx_manifest_meta(d)
+    tier <- if (is.null(meta$tier) || !length(meta$tier) || !nzchar(meta$tier)) "core" else as.character(meta$tier)
+    if (tier_includes(tier, fx_tier())) return(d)
+  }
+  NULL
+}
+
+fx_load <- function(group, case) {
+  d <- fx_find_case(group, case)
+  if (is.null(d)) stop("no fixture case ", group, "/", case, " for tier ", fx_tier(), call. = FALSE)
+  covarepr:::.read_case(d)
+}
 
 # |actual - expected| <= rel * |expected| + abs, with NaN/Inf in the same places
 expect_parity <- function(actual, expected, rel = 1e-10, abs = 1e-12,
