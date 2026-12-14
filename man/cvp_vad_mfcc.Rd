@@ -18,8 +18,9 @@ A matrix with 13 rows and one column per frame.
 Thirteen mel-warped cepstral coefficients of 30 ms frames every 10 ms, after
 pre-emphasis, with each coefficient's mean removed.
 }
+\details{
+Based on \insertCite{Drugman2015vad;textual}{covarepr}.
+}
 \references{
-Drugman, T., Stylianou, Y., Kida, Y. and Akamine, M. (2015). Voice
-activity detection: merging source and filter-based information. \emph{IEEE Signal
-Processing Letters}, 23(2), 252-256.
+\insertAllCited{}
 }

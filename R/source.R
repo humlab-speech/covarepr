@@ -5,6 +5,8 @@
 #' polarity, so multiply the signal by the result before using them. Uses the
 #' RESKEW method (residual excitation skewness).
 #'
+#' Based on \insertCite{Drugman2013reskew;textual}{covarepr}.
+#'
 #' @param s Speech signal, a numeric vector.
 #' @param fs Sampling rate in Hz.
 #' @param use_maxlpresidual Use [cvp_maxlpresidual()] instead of the
@@ -13,14 +15,14 @@
 #' @return `1` (correct) or `-1` (inverted). Signals without usable content can
 #'   give `0` or `NaN`.
 #'
-#' @references Drugman, T. (2013). Residual excitation skewness for automatic
-#'   speech polarity detection. *IEEE Signal Processing Letters*, 20(4), 387-390.
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
 #' speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 #' polarity <- cvp_polarity_reskew(speech, fs)
 #' speech <- polarity * speech
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_polarity_reskew <- function(s, fs, use_maxlpresidual = FALSE) {
   fn <- "polarity_reskew"
@@ -35,6 +37,8 @@ cvp_polarity_reskew <- function(s, fs, use_maxlpresidual = FALSE) {
 #' frames with the Summation of Residual Harmonics (SRH) method, which holds up
 #' well in noise. Signals sampled above 16 kHz are resampled to 16 kHz first.
 #'
+#' Based on \insertCite{Drugman2011srh;textual}{covarepr}.
+#'
 #' @param wave Speech signal, a numeric vector of at least 100 ms.
 #' @param fs Sampling rate in Hz, a whole number of at least 1000.
 #' @param f0min,f0max Lowest and highest F0 to consider, in Hz. The range is
@@ -47,14 +51,14 @@ cvp_polarity_reskew <- function(s, fs, use_maxlpresidual = FALSE) {
 #' \item{SRHVal}{strength of the harmonic evidence behind the decision.}
 #' \item{time}{frame centre in seconds.}
 #'
-#' @references Drugman, T. and Alwan, A. (2011). Joint robust voicing detection
-#'   and pitch estimation based on residual harmonics. *Proc. Interspeech*.
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
 #' speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 #' pitch <- cvp_pitch_srh(speech, fs, f0min = 50, f0max = 500)
 #' median(pitch$F0s[pitch$VUVDecisions == 1])
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_pitch_srh <- function(wave, fs, f0min, f0max, hopsize = 10) {
   fn <- "pitch_srh"
@@ -68,6 +72,8 @@ cvp_pitch_srh <- function(wave, fs, f0min, f0max, hopsize = 10) {
 #' Detection based on the Residual Excitation And Mean-based Signal). Instants
 #' are reported in unvoiced stretches too; use the voicing decision of
 #' [cvp_pitch_srh()] to discard them.
+#'
+#' Based on \insertCite{Drugman2012gci;textual}{covarepr}.
 #'
 #' @param wave Speech signal, a numeric vector.
 #' @param fs Sampling rate in Hz.
@@ -84,10 +90,6 @@ cvp_pitch_srh <- function(wave, fs, f0min, f0max, hopsize = 10) {
 #'   searched for.}
 #' \item{res}{the residual excitation signal.}
 #'
-#' @references Drugman, T., Thomas, M., Gudnason, J., Naylor, P. and Dutoit, T.
-#'   (2012). Detection of glottal closure instants from speech signals: a
-#'   quantitative review. *IEEE Transactions on Audio, Speech and Language
-#'   Processing*, 20(3), 994-1006.
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
@@ -95,6 +97,8 @@ cvp_pitch_srh <- function(wave, fs, f0min, f0max, hopsize = 10) {
 #' gci <- cvp_gci_sedreams(speech, fs, f0mean = 120, polarity = 1)$gci
 #' gci <- gci[gci > 0]
 #' head(diff(gci))
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_gci_sedreams <- function(wave, fs, f0mean, polarity, use_maxlpresidual = FALSE) {
   fn <- "gci_sedreams"

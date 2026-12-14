@@ -4,13 +4,15 @@
 #' parallel sinusoids, so that harmonics of a gliding F0 stay sharp. Direct
 #' evaluation, cost proportional to `N * length(x)`.
 #'
+#' Based on \insertCite{Weruaga2007;textual}{covarepr}.
+#'
 #' @param x Short signal, a numeric vector.
 #' @param ahat Relative F0 slope divided by the sampling rate, `a / fs`.
 #' @param N Number of bins; at least `length(x)` (default `length(x)`).
 #' @param ks Bin indices to compute; default all, in FFT order.
 #' @return Complex vector of the transform.
-#' @references Weruaga, L. and Kepesi, M. (2007). The fan-chirp transform for
-#'   non-stationary harmonic signals. *Signal Processing*, 87(6), 1504-1522.
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_fcht <- function(x, ahat, N = length(x), ks = numeric(0)) {
   fn <- "fcht"
@@ -25,6 +27,8 @@ cvp_fcht <- function(x, ahat, N = length(x), ks = numeric(0)) {
 #' Fan-chirp transform of successive windowed frames, with the chirp rate of each
 #' frame taken from the slope of an F0 track.
 #'
+#' Based on \insertCite{Kepesi2006;textual}{covarepr}.
+#'
 #' @param x Signal, a numeric vector.
 #' @param win Window, of odd length.
 #' @param noverlap Overlap of successive frames in samples.
@@ -34,9 +38,8 @@ cvp_fcht <- function(x, ahat, N = length(x), ks = numeric(0)) {
 #' @return A list: `X`, the complex spectrogram (`dftlen / 2 + 1` rows, one column
 #'   per frame); `F`, the bin frequencies; `T`, the window centres in s; and `as`,
 #'   the relative F0 slope of each frame divided by `fs`.
-#' @references Kepesi, M. and Weruaga, L. (2006). Adaptive chirp-based
-#'   time-frequency analysis of speech signals. *Speech Communication*, 48(5),
-#'   474-492.
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_fchtgram <- function(x, win, noverlap, dftlen, fs, f0s) {
   fn <- "fchtgram"
@@ -89,13 +92,15 @@ cvp_gba2hspec <- function(g, b = NULL, a = NULL, dftlen) {
 #' The recursion draws one random number in the degenerate case of a reflection
 #' coefficient of exactly magnitude one, so results there depend on the random seed.
 #'
+#' Based on \insertCite{Drugman2015unwrap;textual}{covarepr}.
+#'
 #' @param x Real signal frame, a numeric vector.
 #' @param Nfft Number of phase samples (default: next power of two of
 #'   `length(x)`); an odd value is raised by one with a message.
 #' @return The unwrapped phase, starting at 0, `Nfft` values for bins `0 ..` just
 #'   below the sampling rate.
-#' @references Drugman, T. and Stylianou, Y. (2015). Fast and accurate phase
-#'   unwrapping. *Proc. Interspeech*.
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_drugmanunwrapping <- function(x, Nfft = NULL) {
   fn <- "drugmanunwrapping"

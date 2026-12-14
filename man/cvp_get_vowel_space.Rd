@@ -30,8 +30,9 @@ Clusters the first two formants of a speaker with k-means started at
 reference vowels and returns the area spanned by the clusters nearest to the
 corner vowels, relative to the area of the reference vowels.
 }
+\details{
+Based on \insertCite{Sandoval2013;textual}{covarepr}.
+}
 \references{
-Sandoval, S., Berisha, V., Utianski, R. L., Liss, J. M. and Spanias,
-A. (2013). Automatic assessment of vowel space area. \emph{J. Acoust. Soc. Am.}
-134(5), EL477-EL483.
+\insertAllCited{}
 }

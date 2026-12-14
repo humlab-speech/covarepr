@@ -23,8 +23,9 @@ Tracks the first five formants by picking peaks in the differential phase
 spectrum of the chirp z-transform of the zero-phase version of each frame,
 then removes discontinuous tracks and fills gaps from neighbouring frames.
 }
+\details{
+Based on \insertCite{Bozkurt2004;textual}{covarepr}.
+}
 \references{
-Bozkurt, B., Doval, B., D'Alessandro, C. and Dutoit, T. (2004).
-Improved differential phase spectrum processing for formant tracking.
-\emph{Proc. ICSLP}.
+\insertAllCited{}
 }

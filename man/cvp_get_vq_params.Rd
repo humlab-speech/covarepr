@@ -29,10 +29,9 @@ difference between the first two harmonics (H1H2), the harmonic richness
 factor (HRF) and the parabolic spectral parameter (PSP), one value per glottal
 closure instant.
 }
+\details{
+Based on \insertCite{Alku2002,Alku1997,Hacki1989;textual}{covarepr}.
+}
 \references{
-Alku, P., Backstrom, T. and Vilkman, E. (2002). Normalized
-amplitude quotient for parametrization of the glottal flow. \emph{J. Acoust. Soc.
-Am.}, 112(2), 701-710; Alku, P., Strik, H. and Vilkman, E. (1997). Parabolic
-spectral parameter. \emph{Speech Communication}, 22, 69-79; Hacki, T. (1989).
-Klassifizierung von Glottisdysfunktionen. \emph{Folia Phoniatrica}, 41, 43-48.
+\insertAllCited{}
 }

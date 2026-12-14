@@ -28,6 +28,9 @@ Estimates the fundamental frequency (F0) and a voicing decision in 100 ms
 frames with the Summation of Residual Harmonics (SRH) method, which holds up
 well in noise. Signals sampled above 16 kHz are resampled to 16 kHz first.
 }
+\details{
+Based on \insertCite{Drugman2011srh;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -36,6 +39,5 @@ pitch <- cvp_pitch_srh(speech, fs, f0min = 50, f0max = 500)
 median(pitch$F0s[pitch$VUVDecisions == 1])
 }
 \references{
-Drugman, T. and Alwan, A. (2011). Joint robust voicing detection
-and pitch estimation based on residual harmonics. \emph{Proc. Interspeech}.
+\insertAllCited{}
 }

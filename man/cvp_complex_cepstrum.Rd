@@ -25,8 +25,9 @@ Estimates the glottal flow derivative by isolating the maximum-phase
 (anti-causal) component of each voiced glottal cycle, in a window centred on
 the closure instant.
 }
+\details{
+Based on \insertCite{Drugman2011;textual}{covarepr}.
+}
 \references{
-Drugman, T., Bozkurt, B. and Dutoit, T. (2011). Causal-anticausal
-decomposition of speech using complex cepstrum for glottal source estimation.
-\emph{Speech Communication}, 53(6), 855-866.
+\insertAllCited{}
 }

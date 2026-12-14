@@ -20,6 +20,9 @@ Spectral slope of the maxima of an octave-band wavelet decomposition of speech,
 per 10 ms frame (40 ms windows). Steeper (more negative) slopes go with breathier,
 laxer phonation.
 }
+\details{
+Based on \insertCite{Kane2011,Kane2013wavelet;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -27,8 +30,5 @@ speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 ps <- cvp_peakslope(speech, fs)
 }
 \references{
-Kane, J. and Gobl, C. (2011). Identifying regions of non-modal
-phonation using features of the voice source. \emph{Proc. Interspeech};
-Kane, J. and Gobl, C. (2013). Wavelet maxima dispersion for breathy to tense
-voice discrimination. \emph{IEEE Trans. Audio, Speech, Lang. Process.}, 21(6).
+\insertAllCited{}
 }

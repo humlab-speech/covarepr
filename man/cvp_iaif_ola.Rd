@@ -47,6 +47,9 @@ A list with
 Applies \code{\link[=cvp_iaif]{cvp_iaif()}} to overlapping frames of fixed length and combines them
 by windowed overlap-add. Needs no closure instants.
 }
+\details{
+Based on \insertCite{Alku1992;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -55,7 +58,5 @@ flow <- cvp_iaif_ola(speech, fs)
 plot(flow$g[1001:1400], type = "l", ylab = "glottal flow")
 }
 \references{
-Alku, P. (1992). Glottal wave analysis with pitch synchronous
-iterative adaptive inverse filtering. \emph{Speech Communication}, 11(2-3),
-109-118. Original MATLAB implementation by Tuomo Raitio (Aalto University).
+\insertAllCited{}
 }

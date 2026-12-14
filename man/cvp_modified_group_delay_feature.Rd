@@ -34,8 +34,9 @@ Modified group delay spectrogram and cepstral features of 25 ms frames, after
 pre-emphasis, as used for detecting synthetic and converted speech. Unlike the
 MATLAB original this takes a signal, not a file name.
 }
+\details{
+Based on \insertCite{Wu2012;textual}{covarepr}.
+}
 \references{
-Wu, Z., Chng, E. S. and Li, H. (2012). Detecting converted speech
-and natural speech for anti-spoofing attack in speaker recognition.
-\emph{Proc. Interspeech}.
+\insertAllCited{}
 }

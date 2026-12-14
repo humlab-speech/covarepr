@@ -27,8 +27,9 @@ as a pre-emphasis filter); this is reproduced.
 Prominence of the cepstral peak in the F0 range 50-500 Hz, a measure of
 voicing strength and breathiness, in 40 ms frames.
 }
+\details{
+Based on \insertCite{Hillenbrand1994;textual}{covarepr}.
+}
 \references{
-Hillenbrand, J., Cleveland, R. A. and Erickson, R. L. (1994).
-Acoustic correlates of breathy vocal quality. \emph{J. Speech Hear. Res.}, 37,
-769-778.
+\insertAllCited{}
 }

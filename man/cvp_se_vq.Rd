@@ -27,9 +27,11 @@ for a roughly constant F0; creaky voice can be handled with a post-processing
 step. (COVAREP's variable-F0 version \code{se_vq_varf0} calls a function that is not
 part of COVAREP and cannot run, so it is not included.)
 }
+\details{
+Based on \insertCite{Kane2013gci;textual}{covarepr}.
+}
 \references{
-Kane, J. and Gobl, C. (2013). Evaluation of glottal closure instant
-detection in a range of voice qualities. \emph{Speech Communication}, 55(2), 295-314.
+\insertAllCited{}
 }
 \seealso{
 \code{\link[=cvp_gci_sedreams]{cvp_gci_sedreams()}}

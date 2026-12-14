@@ -24,6 +24,9 @@ chains cause. Closure instant detection and inverse filtering assume the right
 polarity, so multiply the signal by the result before using them. Uses the
 RESKEW method (residual excitation skewness).
 }
+\details{
+Based on \insertCite{Drugman2013reskew;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -32,6 +35,5 @@ polarity <- cvp_polarity_reskew(speech, fs)
 speech <- polarity * speech
 }
 \references{
-Drugman, T. (2013). Residual excitation skewness for automatic
-speech polarity detection. \emph{IEEE Signal Processing Letters}, 20(4), 387-390.
+\insertAllCited{}
 }

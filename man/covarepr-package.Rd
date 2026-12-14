@@ -21,20 +21,29 @@ A typical analysis of one recording runs in this order:
 \code{\link[=cvp_iaif]{cvp_iaif()}} inverse filters a single frame, and \code{\link[=cvp_lpcresidual]{cvp_lpcresidual()}} and
 \code{\link[=cvp_maxlpresidual]{cvp_maxlpresidual()}} give linear prediction residuals.
 
+Reference implementation: \insertCite{Degottex2014;textual}{covarepr}.
+
 Signals are numeric vectors holding one channel; \code{fs} is the sampling rate in
 Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz follow COVAREP
 most closely.
 }
 \references{
-Degottex, G., Kane, J., Drugman, T., Raitio, T. and Scherer, S. (2014).
-COVAREP - a collaborative voice analysis repository for speech technologies.
-\emph{Proc. ICASSP}, 960-964. \doi{10.1109/ICASSP.2014.6853739}
+\insertAllCited{}
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/humlab-speech/covarepr}
+  \item Report bugs at \url{https://github.com/humlab-speech/covarepr/issues}
+}
+
 }
 \author{
 \strong{Maintainer}: Fredrik Nylén \email{fredrik.nylen@umu.se}
 
 Authors:
 \itemize{
+  \item Fredrik Nylén \email{fredrik.nylen@umu.se}
   \item Thomas Drugman (original COVAREP algorithms)
   \item Tuomo Raitio (original IAIF)
   \item John Kane (original COVAREP algorithms)
@@ -44,6 +53,10 @@ Other contributors:
 \itemize{
   \item University of Mons [copyright holder]
   \item Aalto University [copyright holder]
+  \item University of Crete [copyright holder]
+  \item Foundation for Research and Technology-Hellas [copyright holder]
+  \item Ircam-CNRS [copyright holder]
+  \item Trinity College Dublin [copyright holder]
   \item Max-Planck-Society (pocketfft) [copyright holder]
   \item Peter Bell (pocketfft) [copyright holder]
 }

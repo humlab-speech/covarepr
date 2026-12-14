@@ -25,8 +25,9 @@ two agree.
 \details{
 The recursion draws one random number in the degenerate case of a reflection
 coefficient of exactly magnitude one, so results there depend on the random seed.
+
+Based on \insertCite{Drugman2015unwrap;textual}{covarepr}.
 }
 \references{
-Drugman, T. and Stylianou, Y. (2015). Fast and accurate phase
-unwrapping. \emph{Proc. Interspeech}.
+\insertAllCited{}
 }

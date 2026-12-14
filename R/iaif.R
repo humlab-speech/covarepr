@@ -4,6 +4,8 @@
 #' by Iterative Adaptive Inverse Filtering (IAIF). For whole recordings use
 #' [cvp_iaif_gci()] or [cvp_iaif_ola()].
 #'
+#' Based on \insertCite{Alku1992;textual}{covarepr}.
+#'
 #' @param x Speech frame, a numeric vector, typically 25 to 50 ms.
 #' @param fs Sampling rate in Hz, above 200.
 #' @param p_vt Order of the vocal tract model; `2 * round(fs / 2000) + 4` by
@@ -25,15 +27,14 @@
 #' \item{hpfilter_out}{the high-pass filter used.}
 #' All but `hpfilter_out` are empty if the frame is not longer than `p_vt`.
 #'
-#' @references Alku, P. (1992). Glottal wave analysis with pitch synchronous
-#'   iterative adaptive inverse filtering. *Speech Communication*, 11(2-3),
-#'   109-118. Original MATLAB implementation by Tuomo Raitio (Aalto University).
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
 #' speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 #' r <- cvp_iaif(speech[1001:1400], fs)
 #' plot(r$g, type = "l", ylab = "glottal flow")
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_iaif <- function(x, fs, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1, hpfilter_in = numeric(0)) {
   fn <- "iaif"
@@ -48,6 +49,8 @@ cvp_iaif <- function(x, fs, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1, hpfi
 #' Applies [cvp_iaif()] to a window of two periods around every glottal closure
 #' instant and adds the results together.
 #'
+#' Based on \insertCite{Alku1992;textual}{covarepr}.
+#'
 #' @inheritParams cvp_iaif
 #' @param x Speech signal, a numeric vector.
 #' @param GCI Glottal closure instants in seconds, at least two, in increasing
@@ -59,10 +62,6 @@ cvp_iaif <- function(x, fs, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1, hpfi
 #' \item{a}{vocal tract coefficients, a matrix with one column per instant.}
 #' \item{ag}{glottal source coefficients, a matrix with one column per instant.}
 #'
-#' @references Alku, P. (1992). Glottal wave analysis with pitch synchronous
-#'   iterative adaptive inverse filtering. *Speech Communication*, 11(2-3),
-#'   109-118. Original MATLAB implementation by Tuomo Raitio (Aalto University),
-#'   overlap and add by John Kane (Trinity College Dublin).
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
@@ -70,6 +69,8 @@ cvp_iaif <- function(x, fs, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1, hpfi
 #' gci <- cvp_gci_sedreams(speech, fs, f0mean = 120, polarity = 1)$gci
 #' flow <- cvp_iaif_gci(speech, fs, gci[gci > 0])
 #' plot(flow$g[1001:1400], type = "l", ylab = "glottal flow")
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_iaif_gci <- function(x, fs, GCI, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt = 1) {
   fn <- "iaif_gci"
@@ -84,6 +85,8 @@ cvp_iaif_gci <- function(x, fs, GCI, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt 
 #' Applies [cvp_iaif()] to overlapping frames of fixed length and combines them
 #' by windowed overlap-add. Needs no closure instants.
 #'
+#' Based on \insertCite{Alku1992;textual}{covarepr}.
+#'
 #' @inheritParams cvp_iaif
 #' @param x Speech signal, a numeric vector.
 #' @param winLen Frame length in samples; 25 ms by default.
@@ -96,15 +99,14 @@ cvp_iaif_gci <- function(x, fs, GCI, p_vt = NULL, p_gl = NULL, d = 0.99, hpfilt 
 #' \item{a}{vocal tract coefficients, a matrix with one column per frame.}
 #' \item{ag}{glottal source coefficients, a matrix with one column per frame.}
 #'
-#' @references Alku, P. (1992). Glottal wave analysis with pitch synchronous
-#'   iterative adaptive inverse filtering. *Speech Communication*, 11(2-3),
-#'   109-118. Original MATLAB implementation by Tuomo Raitio (Aalto University).
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
 #' speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 #' flow <- cvp_iaif_ola(speech, fs)
 #' plot(flow$g[1001:1400], type = "l", ylab = "glottal flow")
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_iaif_ola <- function(x, fs, winLen = NULL, winShift = NULL, p_vt = NULL, p_gl = NULL, d = 0.99,
                          hpfilt = 1) {

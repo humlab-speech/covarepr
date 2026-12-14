@@ -4,21 +4,21 @@
 #' per 10 ms frame (40 ms windows). Steeper (more negative) slopes go with breathier,
 #' laxer phonation.
 #'
+#' Based on \insertCite{Kane2011,Kane2013wavelet;textual}{covarepr}.
+#'
 #' @param s Speech signal, a numeric vector.
 #' @param fs Sampling rate in Hz.
 #'
 #' @return A matrix with one row per frame and two columns: frame centre time (s)
 #'   and slope. Frames where the slope cannot be computed (silence) get 0.
 #'
-#' @references Kane, J. and Gobl, C. (2011). Identifying regions of non-modal
-#'   phonation using features of the voice source. *Proc. Interspeech*;
-#'   Kane, J. and Gobl, C. (2013). Wavelet maxima dispersion for breathy to tense
-#'   voice discrimination. *IEEE Trans. Audio, Speech, Lang. Process.*, 21(6).
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
 #' speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 #' ps <- cvp_peakslope(speech, fs)
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_peakslope <- function(s, fs) {
   fn <- "peakslope"
@@ -33,6 +33,8 @@ cvp_peakslope <- function(s, fs) {
 #' linear prediction residual, relative to the pitch period. Higher values go
 #' with breathier phonation.
 #'
+#' Based on \insertCite{Kane2013wavelet;textual}{covarepr}.
+#'
 #' @param res Linear prediction residual (see [cvp_lpcresidual()]).
 #' @param fs Sampling rate in Hz.
 #' @param GCI Glottal closure instants in seconds (see [cvp_gci_sedreams()]).
@@ -42,9 +44,8 @@ cvp_peakslope <- function(s, fs) {
 #' @return A matrix with one row per distinct instant and two columns: time (s)
 #'   and the quotient. Instants too close to the ends of `res` get 0.
 #'
-#' @references Kane, J. and Gobl, C. (2013). Wavelet maxima dispersion for breathy
-#'   to tense voice discrimination. *IEEE Trans. Audio, Speech, Lang. Process.*,
-#'   21(6), 1170-1179.
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_mdq <- function(res, fs, GCI) {
   fn <- "mdq"
@@ -58,6 +59,8 @@ cvp_mdq <- function(res, fs, GCI) {
 #' Prominence of the cepstral peak in the F0 range 50-500 Hz, a measure of
 #' voicing strength and breathiness, in 40 ms frames.
 #'
+#' Based on \insertCite{Hillenbrand1994;textual}{covarepr}.
+#'
 #' @param x Speech signal, a numeric vector.
 #' @param fs Sampling rate in Hz.
 #' @param smoothOpt Smooth the cepstrogram over time and quefrency (10 point
@@ -70,9 +73,8 @@ cvp_mdq <- function(res, fs, GCI) {
 #'   `cpp.m` first multiplies the signal by 0.03 (`[1 - 0.97]`, evidently meant
 #'   as a pre-emphasis filter); this is reproduced.
 #'
-#' @references Hillenbrand, J., Cleveland, R. A. and Erickson, R. L. (1994).
-#'   Acoustic correlates of breathy vocal quality. *J. Speech Hear. Res.*, 37,
-#'   769-778.
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_cpp <- function(x, fs, smoothOpt = FALSE, normOpt = c("mean", "line", "nonorm")) {
   fn <- "cpp"
@@ -89,6 +91,8 @@ cvp_cpp <- function(x, fs, smoothOpt = FALSE, normOpt = c("mean", "line", "nonor
 #' factor (HRF) and the parabolic spectral parameter (PSP), one value per glottal
 #' closure instant.
 #'
+#' Based on \insertCite{Alku2002,Alku1997,Hacki1989;textual}{covarepr}.
+#'
 #' @param gf Glottal flow, e.g. `g` from [cvp_iaif_gci()].
 #' @param gfd Glottal flow derivative (`gd` from [cvp_iaif_gci()]), as long as `gf`.
 #' @param fs Sampling rate in Hz; it must be a whole number.
@@ -101,11 +105,8 @@ cvp_cpp <- function(x, fs, smoothOpt = FALSE, normOpt = c("mean", "line", "nonor
 #'   instant given. Instants whose period lies outside 20-500 Hz give 0, and PSP
 #'   of the first instant is 0.
 #'
-#' @references Alku, P., Backstrom, T. and Vilkman, E. (2002). Normalized
-#'   amplitude quotient for parametrization of the glottal flow. *J. Acoust. Soc.
-#'   Am.*, 112(2), 701-710; Alku, P., Strik, H. and Vilkman, E. (1997). Parabolic
-#'   spectral parameter. *Speech Communication*, 22, 69-79; Hacki, T. (1989).
-#'   Klassifizierung von Glottisdysfunktionen. *Folia Phoniatrica*, 41, 43-48.
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_get_vq_params <- function(gf, gfd, fs, GCI) {
   fn <- "get_vq_params"
@@ -122,6 +123,8 @@ cvp_get_vq_params <- function(gf, gfd, fs, GCI) {
 #' step. (COVAREP's variable-F0 version `se_vq_varf0` calls a function that is not
 #' part of COVAREP and cannot run, so it is not included.)
 #'
+#' Based on \insertCite{Kane2013gci;textual}{covarepr}.
+#'
 #' @param x Speech signal, a numeric vector.
 #' @param fs Sampling rate in Hz.
 #' @param F0mean Mean F0 of the voiced speech in Hz, for example from [cvp_pitch_srh()].
@@ -130,9 +133,9 @@ cvp_get_vq_params <- function(gf, gfd, fs, GCI) {
 #'
 #' @return Closure instants in seconds. Warns when no MATLAB-tabulated filter
 #'   exists for `fs` (see [covarepr]).
-#' @references Kane, J. and Gobl, C. (2013). Evaluation of glottal closure instant
-#'   detection in a range of voice qualities. *Speech Communication*, 55(2), 295-314.
 #' @seealso [cvp_gci_sedreams()]
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_se_vq <- function(x, fs, F0mean, creak = NULL) {
   fn <- "se_vq"
@@ -150,6 +153,8 @@ cvp_se_vq <- function(x, fs, F0mean, creak = NULL) {
 #' the power-peak, intra-frame periodicity and inter-pulse similarity criteria of
 #' Ishi et al.
 #'
+#' Based on \insertCite{Drugman2014creak;textual}{covarepr}.
+#'
 #' @param x Speech signal, a numeric vector.
 #' @param fs Sampling rate in Hz.
 #'
@@ -164,9 +169,8 @@ cvp_se_vq <- function(x, fs, F0mean, creak = NULL) {
 #' samples, so results for longer signals follow COVAREP only approximately
 #' (see `QUIRKS.md`).
 #'
-#' @references Drugman, T., Kane, J. and Gobl, C. (2014). Data-driven detection and
-#'   analysis of the patterns of creaky voice. *Computer Speech and Language*, 28(5),
-#'   1233-1253.
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_detect_creaky_voice <- function(x, fs) {
   fn <- "detect_creaky_voice"

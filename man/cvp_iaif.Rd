@@ -48,6 +48,9 @@ Estimates the glottal flow and the vocal tract filter of a short speech frame
 by Iterative Adaptive Inverse Filtering (IAIF). For whole recordings use
 \code{\link[=cvp_iaif_gci]{cvp_iaif_gci()}} or \code{\link[=cvp_iaif_ola]{cvp_iaif_ola()}}.
 }
+\details{
+Based on \insertCite{Alku1992;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -56,7 +59,5 @@ r <- cvp_iaif(speech[1001:1400], fs)
 plot(r$g, type = "l", ylab = "glottal flow")
 }
 \references{
-Alku, P. (1992). Glottal wave analysis with pitch synchronous
-iterative adaptive inverse filtering. \emph{Speech Communication}, 11(2-3),
-109-118. Original MATLAB implementation by Tuomo Raitio (Aalto University).
+\insertAllCited{}
 }

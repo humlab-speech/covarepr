@@ -33,6 +33,9 @@ Detection based on the Residual Excitation And Mean-based Signal). Instants
 are reported in unvoiced stretches too; use the voicing decision of
 \code{\link[=cvp_pitch_srh]{cvp_pitch_srh()}} to discard them.
 }
+\details{
+Based on \insertCite{Drugman2012gci;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -42,8 +45,5 @@ gci <- gci[gci > 0]
 head(diff(gci))
 }
 \references{
-Drugman, T., Thomas, M., Gudnason, J., Naylor, P. and Dutoit, T.
-(2012). Detection of glottal closure instants from speech signals: a
-quantitative review. \emph{IEEE Transactions on Audio, Speech and Language
-Processing}, 20(3), 994-1006.
+\insertAllCited{}
 }

@@ -17,8 +17,6 @@
 #'   complete window are zero.}
 #'
 #' @seealso [cvp_maxlpresidual()]
-#' @references Original MATLAB implementation by Thomas Drugman
-#'   (University of Mons).
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
@@ -38,6 +36,8 @@ cvp_lpcresidual <- function(x, L, shift, order) {
 #' usually sparser, with clearer excitation peaks, than the conventional
 #' residual of [cvp_lpcresidual()]. Windows are 25 ms long and 10 ms apart.
 #'
+#' Based on \insertCite{Drugman2014maxlp;textual}{covarepr}.
+#'
 #' @param s Speech signal, a numeric vector.
 #' @param fs Sampling rate in Hz.
 #' @param order Total prediction order, for example `fs / 1000 + 2`.
@@ -45,14 +45,14 @@ cvp_lpcresidual <- function(x, L, shift, order) {
 #' @return The residual, a numeric vector as long as `s`, scaled so that its
 #'   largest absolute value is 1.
 #'
-#' @references Drugman, T. (2014). Maximum phase modeling for sparse linear
-#'   prediction of speech. *IEEE Signal Processing Letters*, 21(2), 185-189.
 #' @examples
 #' fs <- 16000
 #' pulses <- as.numeric(seq_len(fs / 2) %% 133 == 0)
 #' speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 #' res <- cvp_maxlpresidual(speech, fs, fs / 1000 + 2)
 #' plot(res[1:800], type = "l")
+#' @references
+#'   \insertAllCited{}
 #' @export
 cvp_maxlpresidual <- function(s, fs, order) {
   fn <- "maxlpresidual"

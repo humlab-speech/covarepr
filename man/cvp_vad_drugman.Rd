@@ -21,8 +21,9 @@ Combines three neural networks, on mel cepstra, on the features of Sadjadi and
 Hansen, and on cepstral peak prominence and residual harmonics, into a speech
 presence probability every 10 ms. The signal is resampled to 16 kHz.
 }
+\details{
+Based on \insertCite{Drugman2015vad;textual}{covarepr}.
+}
 \references{
-Drugman, T., Stylianou, Y., Kida, Y. and Akamine, M. (2015). Voice
-activity detection: merging source and filter-based information. \emph{IEEE Signal
-Processing Letters}, 23(2), 252-256.
+\insertAllCited{}
 }

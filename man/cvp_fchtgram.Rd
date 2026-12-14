@@ -28,8 +28,9 @@ the relative F0 slope of each frame divided by \code{fs}.
 Fan-chirp transform of successive windowed frames, with the chirp rate of each
 frame taken from the slope of an F0 track.
 }
+\details{
+Based on \insertCite{Kepesi2006;textual}{covarepr}.
+}
 \references{
-Kepesi, M. and Weruaga, L. (2006). Adaptive chirp-based
-time-frequency analysis of speech signals. \emph{Speech Communication}, 48(5),
-474-492.
+\insertAllCited{}
 }

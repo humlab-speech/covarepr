@@ -22,6 +22,9 @@ A residual that allows for the maximum-phase part of the glottal source. It is
 usually sparser, with clearer excitation peaks, than the conventional
 residual of \code{\link[=cvp_lpcresidual]{cvp_lpcresidual()}}. Windows are 25 ms long and 10 ms apart.
 }
+\details{
+Based on \insertCite{Drugman2014maxlp;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -30,6 +33,5 @@ res <- cvp_maxlpresidual(speech, fs, fs / 1000 + 2)
 plot(res[1:800], type = "l")
 }
 \references{
-Drugman, T. (2014). Maximum phase modeling for sparse linear
-prediction of speech. \emph{IEEE Signal Processing Letters}, 21(2), 185-189.
+\insertAllCited{}
 }

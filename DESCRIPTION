@@ -28,10 +28,11 @@ BugReports: https://github.com/humlab-speech/covarepr/issues
 Language: en-GB
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: Rcpp, jsonlite
+Imports: Rcpp, jsonlite, Rdpack (>= 2.0)
 LinkingTo: Rcpp, RcppArmadillo
 Suggests: testthat (>= 3.0.0), av, bench, knitr, rmarkdown
 SystemRequirements: C++17
+RdMacros: Rdpack
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1

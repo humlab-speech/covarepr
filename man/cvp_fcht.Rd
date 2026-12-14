@@ -23,7 +23,9 @@ Spectrum of a short, usually windowed, signal on a fan of chirps instead of
 parallel sinusoids, so that harmonics of a gliding F0 stay sharp. Direct
 evaluation, cost proportional to \code{N * length(x)}.
 }
+\details{
+Based on \insertCite{Weruaga2007;textual}{covarepr}.
+}
 \references{
-Weruaga, L. and Kepesi, M. (2007). The fan-chirp transform for
-non-stationary harmonic signals. \emph{Signal Processing}, 87(6), 1504-1522.
+\insertAllCited{}
 }

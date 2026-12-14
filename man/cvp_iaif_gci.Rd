@@ -36,6 +36,9 @@ A list with
 Applies \code{\link[=cvp_iaif]{cvp_iaif()}} to a window of two periods around every glottal closure
 instant and adds the results together.
 }
+\details{
+Based on \insertCite{Alku1992;textual}{covarepr}.
+}
 \examples{
 fs <- 16000
 pulses <- as.numeric(seq_len(fs / 2) \%\% 133 == 0)
@@ -45,8 +48,5 @@ flow <- cvp_iaif_gci(speech, fs, gci[gci > 0])
 plot(flow$g[1001:1400], type = "l", ylab = "glottal flow")
 }
 \references{
-Alku, P. (1992). Glottal wave analysis with pitch synchronous
-iterative adaptive inverse filtering. \emph{Speech Communication}, 11(2-3),
-109-118. Original MATLAB implementation by Tuomo Raitio (Aalto University),
-overlap and add by John Kane (Trinity College Dublin).
+\insertAllCited{}
 }

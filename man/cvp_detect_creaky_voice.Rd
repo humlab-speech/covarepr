@@ -24,6 +24,9 @@ Gobl, from 12 acoustic features (and their first and second differences) every
 the power-peak, intra-frame periodicity and inter-pulse similarity criteria of
 Ishi et al.
 }
+\details{
+Based on \insertCite{Drugman2014creak;textual}{covarepr}.
+}
 \section{Differences from MATLAB}{
 
 The Ishi band-pass is unstable above 22.05 kHz in MATLAB itself and gives
@@ -33,7 +36,5 @@ samples, so results for longer signals follow COVAREP only approximately
 }
 
 \references{
-Drugman, T., Kane, J. and Gobl, C. (2014). Data-driven detection and
-analysis of the patterns of creaky voice. \emph{Computer Speech and Language}, 28(5),
-1233-1253.
+\insertAllCited{}
 }

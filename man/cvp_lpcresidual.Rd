@@ -35,10 +35,6 @@ speech <- as.numeric(stats::filter(pulses, c(1.8, -0.9), method = "recursive"))
 r <- cvp_lpcresidual(speech, 0.025 * fs, 0.005 * fs, fs / 1000 + 2)
 plot(r$res[1:800], type = "l")
 }
-\references{
-Original MATLAB implementation by Thomas Drugman
-(University of Mons).
-}
 \seealso{
 \code{\link[=cvp_maxlpresidual]{cvp_maxlpresidual()}}
 }

@@ -23,7 +23,9 @@ Frame-wise (10 ms, 100 ms windows) strength of the harmonic peaks of a linear
 prediction residual, using the summation of residual harmonics criterion. The
 residual is resampled to 16 kHz when \code{fs} is higher.
 }
+\details{
+Based on \insertCite{Drugman2011srh;textual}{covarepr}.
+}
 \references{
-Drugman, T. and Alwan, A. (2011). Joint robust voicing detection and
-pitch estimation based on residual harmonics. \emph{Proc. Interspeech}, 1973-1976.
+\insertAllCited{}
 }

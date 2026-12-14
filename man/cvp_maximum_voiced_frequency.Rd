@@ -27,8 +27,9 @@ Estimates, at each analysis instant, the frequency above which the speech is
 noise-like, from the amplitude spectrum, the phase coherence between harmonics
 and between glottal cycles. Five variants are returned.
 }
+\details{
+Based on \insertCite{Drugman2014mvf;textual}{covarepr}.
+}
 \references{
-Drugman, T. and Stylianou, Y. (2014). Maximum voiced frequency
-estimation: exploiting amplitude and phase spectra. \emph{IEEE Signal Processing
-Letters}, 21(10), 1230-1234.
+\insertAllCited{}
 }

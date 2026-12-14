@@ -24,8 +24,9 @@ Dispersion of the wavelet maxima around the glottal closure instants of a
 linear prediction residual, relative to the pitch period. Higher values go
 with breathier phonation.
 }
+\details{
+Based on \insertCite{Kane2013wavelet;textual}{covarepr}.
+}
 \references{
-Kane, J. and Gobl, C. (2013). Wavelet maxima dispersion for breathy
-to tense voice discrimination. \emph{IEEE Trans. Audio, Speech, Lang. Process.},
-21(6), 1170-1179.
+\insertAllCited{}
 }
