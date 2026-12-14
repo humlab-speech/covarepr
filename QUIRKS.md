@@ -221,3 +221,9 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 
 ## hm_synthesis4 (M4.6)
 - `hm_synthesis4`: only the non-mex interpolation path is ported (`usemex` would switch to linear interpolation); debug output and `fmapin`/`fmapout` dropped. A frame without parameters is allowed only with `syn_dc = FALSE` (with the DC MATLAB indexes an empty vector). At least two frames are needed (the edge anchors use `T(2)-T(1)`).
+
+## ahm_air_analysis2 (M4.7)
+- The iterated f0 refinement (`f0sout`, `H`, `Hmax`, frame counts, amplitudes, frequencies) matches at the default tolerance; phases of the final adaptive step differ by up to 1.41e-9 rad (bound 2e-9 rad approved 2026-12-14, modulo 2*pi). `RCN` only to 1e-6 relative.
+- `interp1(wls, Bws, winlen)` is NaN for a window longer than the table; MATLAB's `min`/`max` and comparisons then ignore it (`min(NaN, x) = x`, `NaN < y` false), reproduced.
+- The final step in the `.m` sets options that `sin_analysis` does not have (`use_f0time`, `harmonic`, `fquasi`); only `fadapted`, `use_ls`, window options matter, as in the port. Without the final step each frame has the field `sin` (4 rows) rather than `sins`.
+- Not ported: debug output, progress bar, `fmapin`/`fmapout`.

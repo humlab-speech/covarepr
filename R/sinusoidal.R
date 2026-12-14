@@ -495,3 +495,152 @@ cvp_hm_synthesis4 <- function(frames, wavlen, fs, opt = list()) {
   }
   list(syn = syn, fs = fs, opt = o)
 }
+
+# MATLAB's min/max of two numbers ignore NaN
+.nmin <- function(a, b) if (is.na(a)) b else if (is.na(b)) a else min(a, b)
+.nmax <- function(a, b) if (is.na(a)) b else if (is.na(b)) a else max(a, b)
+
+#' Adaptive harmonic model analysis with iterative refinement of f0 (aHM-AIR)
+#'
+#' Refines an f0 curve by repeated least-squares fits of an adaptive quasi-harmonic model, increasing the
+#' number of harmonics as the f0 error shrinks, then (by default) runs a final adaptive harmonic analysis
+#' (`cvp_sin_analysis`). Debug output, the progress bar and `fmapin`/`fmapout` are not ported.
+#' @param wav Signal (vector).
+#' @param fs Sampling rate in Hz.
+#' @param f0sin Matrix with times in column 1 and f0 in column 2 (positive everywhere).
+#' @param opt List overriding the defaults `win_durnbper = 3`, `win_ls_marg = 0.1`, `win_fn = "blackman"`
+#'   (or a function of the length), `use_f0time = FALSE`, `nbat = 1`, `maxit = 24`, `Kimin = 4`, `Kimax = 12`,
+#'   `f0min = 50`, `f0max = 2000`, `df0 = 20`, `f0_prec = 0.1`, `snr_prec = 0.1` and `do_final_ahm_step = TRUE`.
+#' @return A list with the refined f0 curve `f0sout` (times and f0), `frames` and `opt`. Without the final step
+#'   each frame holds `t`, `winlen`, `Hmax`, `H`, `RCN`, `f0` and `sin` (rows frequency, amplitude, phase,
+#'   harmonic number).
+#' @export
+cvp_ahm_air_analysis2 <- function(wav, fs, f0sin, opt = list()) {
+  fn <- "ahm_air_analysis2"
+  wav <- .signal(wav, fn, "wav"); fs <- .rate(fs, fn)
+  o <- utils::modifyList(list(win_durnbper = 3, win_ls_marg = 0.1, win_fn = "blackman", use_f0time = FALSE, nbat = 1, maxit = 24,
+                              Kimin = 4, Kimax = 12, f0min = 50, f0max = 2000, df0 = 20, f0_prec = 0.1, snr_prec = 0.1,
+                              do_final_ahm_step = TRUE, use_ls = TRUE, fquasiharm = TRUE), as.list(opt))
+  f0sin <- as.matrix(f0sin)
+  if (!is.numeric(f0sin) || ncol(f0sin) < 2 || nrow(f0sin) < 2) .fail(fn, "f0sin must be a numeric matrix with times and f0 and at least two rows")
+  if (any(f0sin[, 2] <= 0)) .fail(fn, "the fundamental frequency cannot be zero; a value is needed at all time instants")
+  f0sin <- f0sin[, 1:2, drop = FALSE]
+  o$f0max <- min(o$f0max, fs / 2)
+  f0sin[, 2] <- pmin(o$f0max, pmax(o$f0min, f0sin[, 2]))
+  maxwl <- ceiling(o$win_durnbper * fs / min(f0sin[, 2]))
+  wls <- .colon(7, (sqrt(maxwl) - 3) / 100, sqrt(maxwl))
+  if (length(wls) < 2) .fail(fn, "the window lengths for the main-lobe table could not be built (f0 too high for fs?)")
+  wls <- .mround(wls^2)
+  Bws <- vapply(wls, function(w) cvp_mainlobebw(.winfn(o$win_fn, w, fn)^2, fs), 0)
+  bwof <- function(winlen) cvp_interp1(wls, Bws, winlen, "linear")
+  tmargin <- 0.51 * o$win_durnbper * 1 / o$f0min
+  T <- as.vector(cvp_gen_analysis_times(wav, fs, tmargin, TRUE, if (o$use_f0time) 1 else 2, f0sin, o$nbat))
+  nt <- length(T)
+  if (nt < 2) .fail(fn, "fewer than two analysis instants fit in the signal")
+  f0s <- cvp_interp1td(f0sin, T)[, 2]
+  times <- (0:(length(wav) - 1)) / fs
+  winopt <- list(win_durnbper = o$win_durnbper, use_ls = TRUE, fquasiharm = TRUE, win_ls_marg = o$win_ls_marg)
+  optwin <- function(ind) cvp_get_optimal_winlen(cbind(T, f0s), fs, ind, winopt)
+  winlen <- Hmax <- H <- numeric(nt)
+  RCN <- rep(1, nt)
+  for (ind in seq_len(nt)) {
+    winlen[ind] <- optwin(ind)
+    Hmax[ind] <- floor((0.5 * fs - 0.5 * f0s[ind]) / f0s[ind])
+    Bw <- .nmin(bwof(winlen[ind]) / 3, 0.5 * f0s[ind])
+    h <- min(o$Kimax, floor(Bw / o$df0))
+    H[ind] <- min(max(o$Kimin, h), Hmax[ind])
+  }
+  aks <- vector("list", nt); aks_new <- aks
+  df0s <- rep(Inf, nt); f0s_new <- f0s
+  SNRs <- matrix(0, nt, o$maxit + 2)
+  toups <- seq_len(nt)
+  U <- diag(nt)
+  adapt <- 1
+  while (length(toups) > 0 && adapt <= o$maxit) {
+    f1 <- cvp_interp1_extrapbounds(cvp_interp1(T, f0s, times, "linear"))
+    p1 <- cumsum(2 * pi * f1 / fs)
+    for (ind in toups) {
+      winlen[ind] <- optwin(ind)
+      win <- .winfn(o$win_fn, winlen[ind], fn)
+      winids <- seq(-(winlen[ind] - 1) / 2, by = 1, length.out = winlen[ind])
+      ids <- .mround(T[ind] * fs) + 1 + winids
+      if (ids[1] < 1 || ids[winlen[ind]] > length(wav)) .fail(fn, "window out of signal")
+      s <- wav[ids]
+      na <- length(aks[[ind]])
+      if (na > 1 + Hmax[ind]) aks[[ind]] <- aks[[ind]][seq_len(1 + Hmax[ind])]
+      else if (na < 1 + Hmax[ind]) aks[[ind]] <- c(aks[[ind]], numeric(1 + Hmax[ind] - na))
+      half <- T >= T[ind] - (winlen[ind] - 1) / (fs * 2) & T <= T[ind] + (winlen[ind] - 1) / (fs * 2)
+      is <- which(half)
+      is <- c(is[1] - 1, is, is[length(is)] + 1)
+      is <- is[is >= 1 & is <= nt]
+      U[ind, ] <- 0; U[ind, is] <- 1
+      m <- max(f1[ids])
+      Ho <- floor((fs / 2 - m / 2) / m)
+      pm <- (p1[ids] - p1[ids[(winlen[ind] - 1) / 2 + 1]]) %o% (-Ho:Ho)
+      Nbk <- ncol(pm)
+      E <- cos(pm) + 1i * sin(pm)
+      E <- cbind(E, winids * E)
+      Ew <- win * E
+      R <- Conj(t(Ew)) %*% Ew
+      RCN[ind] <- rcond(R)
+      x <- as.vector(solve(R, Conj(t(Ew)) %*% (win * s)))
+      ak <- x[(Ho + 1):Nbk]
+      bk <- x[(length(x) - Ho):length(x)]
+      aks_new[[ind]] <- ak
+      y <- 2 * Re(as.vector(E[, (Ho + 1):Nbk, drop = FALSE] %*% ak))
+      SNRs[ind, adapt] <- 20 * log10(stats::sd(s) / stats::sd(s - y))
+      df <- fs / (2 * pi) * ((Im(bk) * Re(ak) - Im(ak) * Re(bk)) / Mod(ak)^2)
+      Ks <- 0:(length(ak) - 1)
+      ok <- function(v) !is.na(v) & v
+      iscons <- rep(TRUE, length(df)); iscons[1] <- FALSE
+      iscons <- iscons & !is.na(df) & is.finite(df)
+      cut <- min(Ho, H[ind]) + 2
+      if (cut <= length(df)) iscons[cut:length(df)] <- FALSE
+      iscons <- ok(iscons & (abs(df) < f0s[ind] / 2))
+      Bw <- bwof(winlen[ind])
+      iscons <- ok(iscons & (abs(df) < Bw / 3))
+      iscons <- ok(iscons & (Ks * f0s[ind] + df > o$f0min))
+      idx <- which(iscons)
+      df0s[ind] <- if (!length(idx)) 0 else stats::median(df[idx] / Ks[idx])
+      f0s_new[ind] <- max(o$f0min, min(o$f0max, f0s[ind] + df0s[ind]))
+      if (H[ind] < Hmax[ind]) {
+        Hmax[ind] <- floor((0.5 * fs - 0.5 * f0s_new[ind]) / f0s_new[ind])
+        if (adapt == o$maxit - 1) H[ind] <- Hmax[ind]
+        else {
+          Bw <- .nmin(bwof(winlen[ind]) / 3, 0.5 * f0s_new[ind])
+          Hnew <- floor(Bw / abs(df0s[ind]))
+          H[ind] <- min(max(max(H[ind], Hnew), o$Kimin), Hmax[ind])
+        }
+      }
+    }
+    f0s <- f0s_new
+    aks <- aks_new
+    isfinished <- H >= Hmax
+    hasconverged <- abs(df0s) * Hmax < o$f0_prec * f0s
+    dSNR <- if (adapt == 1) SNRs[, adapt] else SNRs[, adapt] - SNRs[, adapt - 1]
+    isimproving <- dSNR > o$snr_prec
+    isdiverging <- dSNR < -o$snr_prec
+    adapt <- adapt + 1
+    SNRs[, adapt] <- SNRs[, adapt - 1]
+    haschanged <- which(isimproving | isdiverging)
+    touched <- if (length(haschanged)) rowSums(U[, haschanged, drop = FALSE]) > 0 else rep(FALSE, nt)
+    toups <- which(!isfinished | touched | !hasconverged)
+  }
+  f0sout <- cbind(T, f0s)
+  for (n in seq_len(nt)) {
+    a <- aks[[n]]
+    while (length(a) > 1 && a[length(a)] == 0) a <- a[-length(a)]
+    aks[[n]] <- a
+  }
+  if (o$do_final_ahm_step) {
+    fo <- list(win_durnbper = o$win_durnbper, win_ls_marg = o$win_ls_marg, win_fn = o$win_fn, fadapted = TRUE, use_ls = TRUE)
+    frames <- cvp_sin_analysis(wav, fs, f0sout, fo)$frames
+  } else {
+    frames <- lapply(seq_len(nt), function(i) {
+      Ks <- 0:(length(aks[[i]]) - 1)
+      list(t = T[i], winlen = winlen[i], Hmax = Hmax[i], H = H[i], RCN = RCN[i], f0 = f0s[i],
+           sin = rbind(f0s[i] * Ks, Mod(aks[[i]]), Arg(aks[[i]]), Ks))
+    })
+  }
+  list(f0sout = f0sout, frames = frames, opt = o)
+}

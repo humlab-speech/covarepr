@@ -127,3 +127,31 @@ test_that("hm_synthesis4 matches MATLAB", {
   }
   expect_error(cvp_hm_synthesis4(list(list(t = 0, f0 = 100, sins = matrix(1, 3, 2))), 100, 16000), "^hm_synthesis4: ")
 })
+
+.ahm_cfg <- list(final = list(), nofinal = list(do_final_ahm_step = FALSE), f0time = list(use_f0time = TRUE, do_final_ahm_step = FALSE),
+                 maxit4 = list(maxit = 4, do_final_ahm_step = FALSE), nbat2 = list(nbat = 2, do_final_ahm_step = FALSE),
+                 f0min = list(f0min = 125, do_final_ahm_step = FALSE))
+test_that("ahm_air_analysis2 matches MATLAB", {
+  for (case in fx_cases("ahm_air_analysis2")) {
+    f <- fx_load("ahm_air_analysis2", case)
+    r <- cvp_ahm_air_analysis2(as.vector(f$wav), f$fs, f$f0in, .ahm_cfg[[case]])
+    fr <- r$frames
+    expect_equal(length(fr), f$nf, label = paste(case, "frames"))
+    expect_parity(r$f0sout, f$f0sout, label = paste(case, "f0sout"))
+    expect_parity(vapply(fr, function(x) x$t, 0), as.vector(f$t), label = paste(case, "t"))
+    expect_parity(vapply(fr, function(x) x$f0, 0), as.vector(f$f0), label = paste(case, "f0"))
+    expect_identical(vapply(fr, function(x) x$winlen, 0), as.vector(f$winlen), label = paste(case, "winlen"))
+    sins <- do.call(cbind, lapply(fr, function(x) if (f$final == 1) x$sins else x$sin))
+    expect_identical(as.vector(f$ncols), vapply(fr, function(x) ncol(if (f$final == 1) x$sins else x$sin), 0L) * 1)
+    rows <- seq_len(nrow(sins)); ph <- 3
+    expect_parity(sins[-ph, , drop = FALSE], f$sins[-ph, , drop = FALSE], label = paste(case, "sins"))
+    d <- sins[ph, ] - f$sins[ph, ]
+    expect_parity(d - round(d / 2 / pi) * 2 * pi, numeric(length(d)), rel = 0, abs = parity_bound_ahm_phase, label = paste(case, "phase mod 2pi"))
+    if (f$final == 0) {
+      expect_identical(vapply(fr, function(x) x$H, 0), as.vector(f$H), label = paste(case, "H"))
+      expect_identical(vapply(fr, function(x) x$Hmax, 0), as.vector(f$Hmax), label = paste(case, "Hmax"))
+      expect_parity(vapply(fr, function(x) x$RCN, 0), as.vector(f$RCN), rel = 1e-6, abs = 0, label = paste(case, "RCN"))
+    }
+  }
+  expect_error(cvp_ahm_air_analysis2(numeric(4000), 16000, cbind(c(0, 0.1), c(100, 0))), "^ahm_air_analysis2: ")
+})
