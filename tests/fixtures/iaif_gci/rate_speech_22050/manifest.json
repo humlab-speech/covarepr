@@ -1,1 +1,0 @@
-{"matlab":"25.2.0.2998904 (R2025b)","fields":{"fn":{"type":"char","value":"error"},"message":{"type":"char","value":"Expected L to be finite."}},"meta":{"case":"rate_speech_22050","group":"iaif_gci","tier":"core","input":"rate_speech_22050","signal":"speech","fs":22050,"len_s":0.1}}
