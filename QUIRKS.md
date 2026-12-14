@@ -227,3 +227,8 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `interp1(wls, Bws, winlen)` is NaN for a window longer than the table; MATLAB's `min`/`max` and comparisons then ignore it (`min(NaN, x) = x`, `NaN < y` false), reproduced.
 - The final step in the `.m` sets options that `sin_analysis` does not have (`use_f0time`, `harmonic`, `fquasi`); only `fadapted`, `use_ls`, window options matter, as in the port. Without the final step each frame has the field `sin` (4 rows) rather than `sins`.
 - Not ported: debug output, progress bar, `fmapin`/`fmapout`.
+
+## HMPD helpers (M5.1)
+- `hmpd_phase_deviation`: `z < 1` is a branch; where the filtered magnitude is within one ulp of 1 MATLAB returns 0 and the port up to 1.5e-8 (absolute bound 2e-8 approved 2026-12-14, `helper-bounds-hmpd.R`).
+- `philin2philog`: empty bins take random phases (R's generator; tests replay MATLAB's draws). `hlin2hlog` with `order > Hmax` makes the Bezier x-values non-monotone, so MATLAB's `interp1` and the port both fail.
+- `fillf0`, `hlin2hlog`, `philin2philog`, `hmpd_phase_*` are private in COVAREP; exported as `cvp_*` and compared against copies of the private files.
