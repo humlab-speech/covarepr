@@ -1,5 +1,7 @@
 # covarepr
 
+[![R-CMD-check](https://github.com/humlab-speech/covarepr/actions/workflows/r.yml/badge.svg)](https://github.com/humlab-speech/covarepr/actions/workflows/r.yml)
+
 Voice source analysis of speech in R: speech polarity, pitch and voicing, glottal closure instants,
 linear prediction residuals and glottal flow. The algorithms are those of
 [COVAREP](https://github.com/covarep/covarep) and give matching results without MATLAB.

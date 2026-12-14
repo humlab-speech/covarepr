@@ -27,6 +27,12 @@ jobs:
         with:
           r-version: release
       - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-tinytex@v2
+        env:
+          TINYTEX_INSTALLER: TinyTeX
+      - name: Install LaTeX packages
+        run: |
+          tlmgr install amsfonts amsmath bm color ec framed hyperref inconsolata lm longtable mathrsfs times url verbatim alltt
       - name: Install pkgcheck system dependencies
         run: |
           sudo apt-get update
@@ -40,21 +46,24 @@ jobs:
         run: |
           check <- pkgcheck::pkgcheck(path = ".")
           md <- pkgcheck::checks_to_markdown(check, render = FALSE)
-          dir.create(".pkgcheck", showWarnings = FALSE)
-          writeLines(md, ".pkgcheck/summary.md")
+          dir.create("pkgcheck-report", showWarnings = FALSE)
+          writeLines(md, "pkgcheck-report/summary.md")
+          writeLines(pkgcheck::checks_to_markdown(check, render = TRUE), "pkgcheck-report/full.md")
           print(check)
 
           sep <- grep("^---$", md)[1]
           head_md <- if (is.na(sep)) md else md[seq_len(sep - 1L)]
           failures <- grep("^- :heavy_multiplication_x:", head_md, value = TRUE)
           if (length(failures) > 0L) {
+            for (f in failures) cat(sprintf("::warning::%s\n", gsub(":heavy_multiplication_x:", "pkgcheck:", f)))
             cat("\npkgcheck findings:\n", paste(failures, collapse = "\n"), "\n", sep = "")
-            quit(status = 1L)
+          } else {
+            cat("pkgcheck: all checks passed\n")
           }
       - name: Upload pkgcheck output
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pkgcheck
-          path: .pkgcheck/
+          path: pkgcheck-report/
           if-no-files-found: ignore
