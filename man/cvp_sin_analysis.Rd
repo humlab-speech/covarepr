@@ -30,6 +30,12 @@ squares on a harmonic or quasi-harmonic (or adaptive harmonic) basis, or by pick
 the windowed spectrum. Optionally resynthesises by overlap-add. The \code{fmapin}/\code{fmapout} entries,
 the progress bar, \code{debug} output and the spectrogram plot are not ported.
 }
+\details{
+Based on \insertCite{McAulay1986,Stylianou1996,Pantazis2010iter,Pantazis2010am,Degottex2013ahm;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other sinusoidal modelling:
 \code{\link[=cvp_ahm_air_analysis2]{cvp_ahm_air_analysis2()}},

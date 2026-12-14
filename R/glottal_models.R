@@ -4,6 +4,11 @@
 #'
 #' Maps the voice quality parameter Rd to the relative times `te`, `tp` and `ta` of the
 #' Liljencrants-Fant model (Fant 1995 regression).
+#'
+#' Based on \insertCite{Fant1995;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param Rd Numeric vector.
 #' @return A list with `te`, `tp` and `ta`, relative to the period.
 #' @family glottal flow models
@@ -17,6 +22,11 @@ cvp_Rd2tetpta <- function(Rd) {
 #'
 #' Analytic spectrum of the Liljencrants-Fant model at the frequencies `f`
 #' (Fant 1985, Doval et al. 2006). Do not include 0 Hz in `f`: the formula divides by zero there.
+#'
+#' Based on \insertCite{Fant1985;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param f Frequencies in Hz.
 #' @param fs Sampling rate in Hz (scales the result).
 #' @param T0 Period in seconds.

@@ -114,6 +114,11 @@ cvp_nombredepics <- function(s, f0, Fe, seuil, BW) {
 #' Open quotient of the glottal cycle from the positive and negative parts of the differentiated EGG
 #' signal, by their cross-correlation (Henrich et al.). COVAREP quirk, kept: without `f0` the range
 #' limits are NaN, so the plausibility check of the estimated f0 never rejects.
+#'
+#' Based on \insertCite{Henrich2004;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param s EGG (differentiated) signal, a short frame.
 #' @param fs Sampling rate in Hz.
 #' @param f0 `NULL` (estimate), a single f0 in Hz or the range `c(f0min, f0max)`.
@@ -161,6 +166,11 @@ cvp_decom <- function(s, fs, f0 = NULL, method = NULL) {
 #'
 #' Open quotient of each glottal cycle from the level crossings of the EGG signal (35 %, 50 % or the maximum slope
 #' of Howard), averaged over the cycles of the frame.
+#'
+#' Based on \insertCite{Henrich2004;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param s EGG signal, a short frame.
 #' @param fs Sampling rate in Hz.
 #' @param f0 `NULL` (estimate, range 80 to 1500 Hz), a single f0 or the range `c(f0min, f0max)`.
@@ -511,6 +521,11 @@ cvp_simp <- function(TGEI, doublepeaks, method) {
 #' the derivative or the opening peaks. Henrich et al.'s `peakdet` returns for each cycle the closing times, the f0, the
 #' closing amplitude and open quotients by the derivative (`Oq`, `OqS` smoothed) and by the opening-peak
 #' method (`Oqval`, `OqvalS`).
+#'
+#' Based on \insertCite{Mazaudon2008,Michaud2004final,Michaud2004decpa;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param SIG EGG signal (vector).
 #' @param FS Sampling rate in Hz.
 #' @param F0 F0 ceiling in Hz used to detect double closing peaks (e.g. 500).

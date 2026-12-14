@@ -25,6 +25,12 @@ A list with \code{syn} and \code{opt}.
 Decodes the amplitude and phase features and sums the harmonics along the interpolated f0 and phase tracks.
 Random phases (beyond the features, and with \code{rps_randunvoiced}) use R's generator.
 }
+\details{
+Based on \insertCite{Degottex2014hmpd;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other HMPD vocoder:
 \code{\link[=cvp_fillf0]{cvp_fillf0()}},

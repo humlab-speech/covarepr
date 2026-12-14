@@ -28,6 +28,12 @@ file and writes a .mat and/or .csv file; this takes a signal and returns the tab
 generator. \code{options$F0max} cannot be given: in COVAREP the line setting its default lacks an \code{end}, so with
 \code{F0max} the whole function body is skipped (and MATLAB returns nothing); the port errors.
 }
+\details{
+Based on \insertCite{Degottex2014;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other whole-signal feature extraction:
 \code{\link[=cvp_covarep_feature_extraction]{cvp_covarep_feature_extraction()}},

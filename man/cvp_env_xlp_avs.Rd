@@ -18,7 +18,10 @@ A list with the polynomial \code{A} (leading 1) and the \code{(p + 1)}-by-\code{
 weights \code{Z}.
 }
 \description{
-Linear prediction weighted by the average magnitude of the signal (AVS-XLP)
+Based on \insertCite{Pohjalainen2010,Keronen2011;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 Other spectral envelope estimation:

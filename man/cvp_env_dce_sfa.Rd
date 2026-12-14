@@ -39,6 +39,12 @@ A list with the cepstrum \code{cc} (length \code{order + 1}) and the half-spectr
 Regularised weighted least-squares fit of a cepstrum to the log amplitudes of the
 sinusoids (DCE-SFA). The frequency-\code{scale} option is not ported (it fails in COVAREP).
 }
+\details{
+Based on \insertCite{Galas1991,CampedelOudot2001;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectral envelope estimation:
 \code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},

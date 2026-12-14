@@ -23,6 +23,12 @@ a trial Rd and measures the phase-distortion deviation of the minimum-phase-remo
 Rd (0.3 to 2.5) minimises it, by Brent's method or a grid of 0.1. The progress bar and the
 unimplemented \code{gmodel = 2} are not ported.
 }
+\details{
+Based on \insertCite{Fant1995,Fant1985,Degottex2011phasemin,Degottex2011phasedist,Degottex2010thesis;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other sinusoidal modelling:
 \code{\link[=cvp_ahm_air_analysis2]{cvp_ahm_air_analysis2()}},

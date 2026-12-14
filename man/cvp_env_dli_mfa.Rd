@@ -23,6 +23,12 @@ Averages (Hamming-weighted) the frequency derivative of the interpolated log
 amplitude over frames, integrates it, and fixes the level on the centre frame
 between 0 and 4 kHz.
 }
+\details{
+Based on \insertCite{Degottex2015dli;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectral envelope estimation:
 \code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},

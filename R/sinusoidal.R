@@ -127,6 +127,11 @@ cvp_get_optimal_winlen <- function(f0s, fs, ind, opt) {
 #' a trial Rd and measures the phase-distortion deviation of the minimum-phase-removed residual;
 #' Rd (0.3 to 2.5) minimises it, by Brent's method or a grid of 0.1. The progress bar and the
 #' unimplemented `gmodel = 2` are not ported.
+#'
+#' Based on \insertCite{Fant1995,Fant1985,Degottex2011phasemin,Degottex2011phasedist,Degottex2010thesis;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param frames A list of frames, each a list with `t`, `f0` (Hz) and `sins` (rows frequency,
 #'   amplitude, phase; DC first).
 #' @param fs Sampling rate in Hz.
@@ -286,6 +291,11 @@ cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
 #' squares on a harmonic or quasi-harmonic (or adaptive harmonic) basis, or by picking the peaks of
 #' the windowed spectrum. Optionally resynthesises by overlap-add. The `fmapin`/`fmapout` entries,
 #' the progress bar, `debug` output and the spectrogram plot are not ported.
+#'
+#' Based on \insertCite{McAulay1986,Stylianou1996,Pantazis2010iter,Pantazis2010am,Degottex2013ahm;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param wav Signal (vector).
 #' @param fs Sampling rate in Hz.
 #' @param f0s Matrix: analysis times in column 1, f0 in column 2 (a single column of times
@@ -465,6 +475,11 @@ cvp_sin_synthesis_ola <- function(frames, wavlen, fs, opt = list()) {
 #' integrated, and for each harmonic the amplitude is interpolated linearly (log scale) and the phase
 #' (relative to the integrated f0) by a complex spline. Harmonics above Nyquist are not synthesised. The
 #' `usemex` option (linear interpolation) is not ported.
+#'
+#' Based on \insertCite{Degottex2013ahm;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param frames List of frames, each a list with `t`, `f0` and `sins` (rows frequency, amplitude, phase;
 #'   DC first; `NULL` or empty for a frame without parameters).
 #' @param wavlen Length of the output in samples.
@@ -519,6 +534,11 @@ cvp_hm_synthesis4 <- function(frames, wavlen, fs, opt = list()) {
 #' Refines an f0 curve by repeated least-squares fits of an adaptive quasi-harmonic model, increasing the
 #' number of harmonics as the f0 error shrinks, then (by default) runs a final adaptive harmonic analysis
 #' (`cvp_sin_analysis`). Debug output, the progress bar and `fmapin`/`fmapout` are not ported.
+#'
+#' Based on \insertCite{Degottex2013ahm,Degottex2012fullband;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param wav Signal (vector).
 #' @param fs Sampling rate in Hz.
 #' @param f0sin Matrix with times in column 1 and f0 in column 2 (positive everywhere).

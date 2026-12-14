@@ -27,6 +27,12 @@ Refines an f0 curve by repeated least-squares fits of an adaptive quasi-harmonic
 number of harmonics as the f0 error shrinks, then (by default) runs a final adaptive harmonic analysis
 (\code{cvp_sin_analysis}). Debug output, the progress bar and \code{fmapin}/\code{fmapout} are not ported.
 }
+\details{
+Based on \insertCite{Degottex2013ahm,Degottex2012fullband;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other sinusoidal modelling:
 \code{\link[=cvp_get_optimal_winlen]{cvp_get_optimal_winlen()}},

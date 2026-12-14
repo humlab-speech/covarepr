@@ -24,6 +24,12 @@ Open quotient of the glottal cycle from the positive and negative parts of the d
 signal, by their cross-correlation (Henrich et al.). COVAREP quirk, kept: without \code{f0} the range
 limits are NaN, so the plausibility check of the estimated f0 never rejects.
 }
+\details{
+Based on \insertCite{Henrich2004;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other EGG analysis:
 \code{\link[=cvp_ampos]{cvp_ampos()}},

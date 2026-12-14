@@ -16,6 +16,12 @@ A list with \code{te}, \code{tp} and \code{ta}, relative to the period.
 Maps the voice quality parameter Rd to the relative times \code{te}, \code{tp} and \code{ta} of the
 Liljencrants-Fant model (Fant 1995 regression).
 }
+\details{
+Based on \insertCite{Fant1995;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other glottal flow models:
 \code{\link[=cvp_gfm_spec_lf]{cvp_gfm_spec_lf()}}

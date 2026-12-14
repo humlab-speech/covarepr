@@ -28,7 +28,7 @@ cvp_formant_cgdzp <- function(wave, fs, frameSize = 30, frameShift = 10) {
 #' reference vowels and returns the area spanned by the clusters nearest to the
 #' corner vowels, relative to the area of the reference vowels.
 #'
-#' Based on \insertCite{Sandoval2013;textual}{covarepr}.
+#' Based on \insertCite{Sandoval2013,Scherer2015,Liu2005,Lindblom1990,Hillenbrand1995;textual}{covarepr}.
 #'
 #' @param formant_data Matrix with one row per observation and the formants in the
 #'   columns, at least two, e.g. `formantPeaks` from [cvp_formant_cgdzp()].

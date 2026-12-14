@@ -149,6 +149,11 @@ cvp_env_extrap_sins_dcny <- function(sins, fs, method = 1, mf0 = NULL) {
 #' runs `lpc`. `env_fihrzp` first replaces the segment by the zero-padded
 #' autocorrelation-like (inverse transform of the magnitude spectrum, centred) of
 #' its 2048-point transform. With `F0_local <= 0` the segment is used unchanged.
+#'
+#' Based on \insertCite{Drugman2014fihr;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param Seg Segment (vector, treated as one column), already windowed.
 #' @param Fs Sampling rate in Hz.
 #' @param F0_local f0 of the segment in Hz.
@@ -198,6 +203,11 @@ cvp_env_fihrzp <- function(Seg, Fs, F0_local, order) .fihr(Seg, Fs, F0_local, or
 #' stabilised variant (SWLP) whose weights cannot increase the error faster than
 #' the energy. An all-zero `s` is replaced by `eps` times normal noise, as in COVAREP
 #' (R's generator; `set.seed` applies).
+#'
+#' Based on \insertCite{Ma1993,Magi2009,Pohjalainen2009;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param s Signal segment (vector).
 #' @param p Prediction order.
 #' @param m Length of the energy window (default `p`).
@@ -243,6 +253,10 @@ cvp_env_swlp_ste <- function(s, p, m = NULL, k = 1) {
 
 #' Linear prediction weighted by the average magnitude of the signal (AVS-XLP)
 #'
+#' Based on \insertCite{Pohjalainen2010,Keronen2011;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param s Signal segment (vector); all zeros is replaced by `eps` times normal noise.
 #' @param p Prediction order.
 #' @param m Length of the recursive average (default `p`).
@@ -347,6 +361,11 @@ cvp_env_xlp_avs <- function(s, p, m = NULL) {
 #' curve is within `prec` dB of the data. The result is complex: `exp` of the
 #' transform of the cepstrum, i.e. the minimum-phase envelope. The `winlen` argument
 #' of the MATLAB function (not implemented there) is left out.
+#'
+#' Based on \insertCite{Roebel2005dafx,Roebel2005icmc,Roebel2007,Imai1983;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param S Full spectra, one per row (a column is one spectrum).
 #' @param order Cepstral order.
 #' @param mode Bit 1: smoothing window; bit 512: presmoothing of the ends. Default 513. An odd
@@ -398,6 +417,11 @@ cvp_env_te <- function(S, order, mode = 513, maxit = 200, prec = 2, presmooth_fa
 #'
 #' Regularised weighted least-squares fit of a cepstrum to the log amplitudes of the
 #' sinusoids (DCE-SFA). The frequency-`scale` option is not ported (it fails in COVAREP).
+#'
+#' Based on \insertCite{Galas1991,CampedelOudot2001;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param af A frame: a list with a matrix `sins` (row 1 frequencies in Hz, row 2 amplitudes, possibly complex).
 #' @param fs Sampling rate in Hz.
 #' @param order Cepstral order.
@@ -429,6 +453,11 @@ cvp_env_dce_sfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw 
 #' Multi-frame analysis (DCE-MFA): one cepstrum for all frames with a log-energy
 #' correction per frame, iterated until the error improves by less than 0.1%.
 #' The frequency-`scale` option is not ported.
+#'
+#' Based on \insertCite{Shiga2003,CampedelOudot2001;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @inheritParams cvp_env_dce_sfa
 #' @param af A list of frames (each a list with a matrix `sins`).
 #' @param lr Regularisation (default 0).
@@ -485,6 +514,11 @@ cvp_env_dce_mfa <- function(af, fs, order, extrap_dcny = TRUE, scale = NULL, Bw 
 #' Averages (Hamming-weighted) the frequency derivative of the interpolated log
 #' amplitude over frames, integrates it, and fixes the level on the centre frame
 #' between 0 and 4 kHz.
+#'
+#' Based on \insertCite{Degottex2015dli;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param af A list of frames (each a list with a matrix `sins`).
 #' @param fs Sampling rate in Hz.
 #' @param dftlen Even number of bins of the full spectrum.
@@ -578,6 +612,11 @@ cvp_polystab2 <- function(a, modmax = 1) {
 #' criterion (Eq. 14 in El-Jaroudi and Makhoul). The Leja-ordered stabilisation with
 #' `minbw` uses `cvp_polystab2`, which MATLAB cannot run when it has to move a root,
 #' so results with `minbw` have no MATLAB reference. The debug plots are not ported.
+#'
+#' Based on \insertCite{ElJaroudi1991;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param sins Matrix: row 1 frequencies in Hz, row 2 (complex) amplitudes.
 #' @param fs Sampling rate in Hz.
 #' @param order AR order.
@@ -627,6 +666,11 @@ cvp_env_dap <- function(sins, fs, order, dftlen = 4096, opt = list()) {
 #' optionally after removing the minimum-phase vocal tract phase estimated from the
 #' amplitude envelope. Harmonics a frame lacks get random phase (R's generator; `set.seed`
 #' applies).
+#'
+#' Based on \insertCite{Degottex2011phasedist,Degottex2010thesis,Tahon2012,Saratxaga2009,Saratxaga2012,Koutsogiannaki2014;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param frames A list of frames, each a list with `t` (time), `f0` (Hz) and `sins`, a
 #'   matrix with rows frequency, amplitude and phase and the DC component in column 1.
 #' @param fs Sampling rate in Hz.

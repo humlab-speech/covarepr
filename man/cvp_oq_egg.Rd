@@ -22,6 +22,12 @@ A list with \code{Oq} (0 if undetermined) and \code{f0}.
 Open quotient of each glottal cycle from the level crossings of the EGG signal (35 \%, 50 \% or the maximum slope
 of Howard), averaged over the cycles of the frame.
 }
+\details{
+Based on \insertCite{Henrich2004;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other EGG analysis:
 \code{\link[=cvp_ampos]{cvp_ampos()}},

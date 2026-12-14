@@ -26,6 +26,12 @@ the phase deviation (PDD), resampled on a regular time grid. Without \code{f0s} 
 \code{cvp_pitch_srh}. Phase features use R's generator (random phases for missing harmonics). The \code{highpass}
 option (needs \code{ellip}) is not ported.
 }
+\details{
+Based on \insertCite{Degottex2014hmpd;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other HMPD vocoder:
 \code{\link[=cvp_fillf0]{cvp_fillf0()}},

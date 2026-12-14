@@ -14,6 +14,11 @@
 #' (`cvp_formant_cgdzp`, 30 ms frames) and computes the vowel space of the first two formants
 #' (`cvp_get_vowel_space`). COVAREP's `COVAREP_formant_extraction` does this for every wav file of a
 #' directory and saves the result as a .mat file.
+#'
+#' Based on \insertCite{Degottex2014;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param x Signal (vector).
 #' @param fs Sampling rate in Hz.
 #' @param sample_rate Step of the output in seconds (default 0.01).
@@ -101,6 +106,11 @@ cvp_covarep_formant_extraction <- function(x, fs, sample_rate = 0.01) {
 #' confidence (`cvp_rd_msp`), the creak probability, 25 mel cepstral coefficients of the true envelope and the
 #' HMPD phase features (25 log-scale phase means, 13 phase deviations). The script reads every wav file of a
 #' directory and saves a .mat file; this takes a signal. Random phases in the HMPD features use R's generator.
+#'
+#' Based on \insertCite{Degottex2014;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param x Mono signal (vector, at least about 0.5 s of speech).
 #' @param fs Sampling rate in Hz.
 #' @param sample_rate Time step in seconds (default 0.01).
@@ -233,6 +243,11 @@ cvp_covarep_feature_extraction <- function(x, fs, sample_rate = 0.01) .covarep_f
 #' file and writes a .mat and/or .csv file; this takes a signal and returns the table. Phase features use R's
 #' generator. `options$F0max` cannot be given: in COVAREP the line setting its default lacks an `end`, so with
 #' `F0max` the whole function body is skipped (and MATLAB returns nothing); the port errors.
+#'
+#' Based on \insertCite{Degottex2014;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param x Signal (vector, or a matrix with `options$channel` selecting the column).
 #' @param fs Sampling rate in Hz.
 #' @param options List overriding `feature_fs = 0.01`, `gender = 0` (0, 1, 2), `features` (a subset of

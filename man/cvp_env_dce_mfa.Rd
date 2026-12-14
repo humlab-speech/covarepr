@@ -41,6 +41,12 @@ Multi-frame analysis (DCE-MFA): one cepstrum for all frames with a log-energy
 correction per frame, iterated until the error improves by less than 0.1\%.
 The frequency-\code{scale} option is not ported.
 }
+\details{
+Based on \insertCite{Shiga2003,CampedelOudot2001;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectral envelope estimation:
 \code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},

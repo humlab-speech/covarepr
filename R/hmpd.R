@@ -420,6 +420,11 @@ cvp_hmpd_options <- function() list(
 #' the phase deviation (PDD), resampled on a regular time grid. Without `f0s` the f0 is estimated with
 #' `cvp_pitch_srh`. Phase features use R's generator (random phases for missing harmonics). The `highpass`
 #' option (needs `ellip`) is not ported.
+#'
+#' Based on \insertCite{Degottex2014hmpd;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param wav Signal (vector).
 #' @param fs Sampling rate in Hz.
 #' @param f0s Matrix of times and f0 (zeros for unvoiced), or `NULL` to estimate it.
@@ -469,6 +474,11 @@ cvp_hmpd_analysis <- function(wav, fs, f0s = NULL, opt = list()) .hmpd_analysis(
 #'
 #' Decodes the amplitude and phase features and sums the harmonics along the interpolated f0 and phase tracks.
 #' Random phases (beyond the features, and with `rps_randunvoiced`) use R's generator.
+#'
+#' Based on \insertCite{Degottex2014hmpd;textual}{covarepr}.
+#'
+#' @references
+#'   \insertAllCited{}
 #' @param f0s Matrix of times and f0 (0 marks unvoiced frames).
 #' @param AE,PDM,PDD Features from `cvp_hmpd_analysis` (`PDM`/`PDD` may be `NULL`).
 #' @param fs Sampling rate in Hz.

@@ -27,6 +27,12 @@ the derivative or the opening peaks. Henrich et al.'s \code{peakdet} returns for
 closing amplitude and open quotients by the derivative (\code{Oq}, \code{OqS} smoothed) and by the opening-peak
 method (\code{Oqval}, \code{OqvalS}).
 }
+\details{
+Based on \insertCite{Mazaudon2008,Michaud2004final,Michaud2004decpa;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other EGG analysis:
 \code{\link[=cvp_ampos]{cvp_ampos()}},

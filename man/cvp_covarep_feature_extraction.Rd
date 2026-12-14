@@ -24,6 +24,12 @@ confidence (\code{cvp_rd_msp}), the creak probability, 25 mel cepstral coefficie
 HMPD phase features (25 log-scale phase means, 13 phase deviations). The script reads every wav file of a
 directory and saves a .mat file; this takes a signal. Random phases in the HMPD features use R's generator.
 }
+\details{
+Based on \insertCite{Degottex2014;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other whole-signal feature extraction:
 \code{\link[=cvp_covarep_feature_formant_extraction_perfile]{cvp_covarep_feature_formant_extraction_perfile()}},

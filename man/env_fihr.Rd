@@ -29,3 +29,9 @@ runs \code{lpc}. \code{env_fihrzp} first replaces the segment by the zero-padded
 autocorrelation-like (inverse transform of the magnitude spectrum, centred) of
 its 2048-point transform. With \code{F0_local <= 0} the segment is used unchanged.
 }
+\details{
+Based on \insertCite{Drugman2014fihr;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}

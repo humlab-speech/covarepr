@@ -26,6 +26,12 @@ optionally after removing the minimum-phase vocal tract phase estimated from the
 amplitude envelope. Harmonics a frame lacks get random phase (R's generator; \code{set.seed}
 applies).
 }
+\details{
+Based on \insertCite{Degottex2011phasedist,Degottex2010thesis,Tahon2012,Saratxaga2009,Saratxaga2012,Koutsogiannaki2014;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectral envelope estimation:
 \code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},

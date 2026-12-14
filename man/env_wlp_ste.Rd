@@ -29,3 +29,9 @@ stabilised variant (SWLP) whose weights cannot increase the error faster than
 the energy. An all-zero \code{s} is replaced by \code{eps} times normal noise, as in COVAREP
 (R's generator; \code{set.seed} applies).
 }
+\details{
+Based on \insertCite{Ma1993,Magi2009,Pohjalainen2009;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}

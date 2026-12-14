@@ -25,6 +25,12 @@ integrated, and for each harmonic the amplitude is interpolated linearly (log sc
 (relative to the integrated f0) by a complex spline. Harmonics above Nyquist are not synthesised. The
 \code{usemex} option (linear interpolation) is not ported.
 }
+\details{
+Based on \insertCite{Degottex2013ahm;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other sinusoidal modelling:
 \code{\link[=cvp_ahm_air_analysis2]{cvp_ahm_air_analysis2()}},

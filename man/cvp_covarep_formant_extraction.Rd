@@ -23,6 +23,12 @@ Corrects the polarity, tracks the formants with the chirp group delay zero-phase
 (\code{cvp_get_vowel_space}). COVAREP's \code{COVAREP_formant_extraction} does this for every wav file of a
 directory and saves the result as a .mat file.
 }
+\details{
+Based on \insertCite{Degottex2014;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other whole-signal feature extraction:
 \code{\link[=cvp_covarep_feature_extraction]{cvp_covarep_feature_extraction()}},

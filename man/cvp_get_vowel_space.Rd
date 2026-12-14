@@ -31,7 +31,7 @@ reference vowels and returns the area spanned by the clusters nearest to the
 corner vowels, relative to the area of the reference vowels.
 }
 \details{
-Based on \insertCite{Sandoval2013;textual}{covarepr}.
+Based on \insertCite{Sandoval2013,Scherer2015,Liu2005,Lindblom1990,Hillenbrand1995;textual}{covarepr}.
 }
 \references{
 \insertAllCited{}

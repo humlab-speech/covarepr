@@ -27,6 +27,12 @@ criterion (Eq. 14 in El-Jaroudi and Makhoul). The Leja-ordered stabilisation wit
 \code{minbw} uses \code{cvp_polystab2}, which MATLAB cannot run when it has to move a root,
 so results with \code{minbw} have no MATLAB reference. The debug plots are not ported.
 }
+\details{
+Based on \insertCite{ElJaroudi1991;textual}{covarepr}.
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectral envelope estimation:
 \code{\link[=cvp_bandwidth2rootradius]{cvp_bandwidth2rootradius()}},
