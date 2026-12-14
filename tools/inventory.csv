@@ -262,7 +262,7 @@
 "external/voicebox/zerocros.m","zerocros","public","done","","done"
 "external/voicebox/zerotrim.m","zerotrim","public","out","voicebox: not used","out"
 "external/voicebox/zoomfft.m","zoomfft","public","out","voicebox: not used","out"
-"feature_extraction/COVAREP_feature_extraction.m","COVAREP_feature_extraction","public","M6","","todo"
+"feature_extraction/COVAREP_feature_extraction.m","COVAREP_feature_extraction","public","done","","done"
 "feature_extraction/COVAREP_feature_formant_extraction_perfile.m","COVAREP_feature_formant_extraction_perfile","public","M6","","todo"
 "feature_extraction/COVAREP_feature_formant_extraction.m","COVAREP_feature_formant_extraction","public","out","directory loop over wav files calling the per-file function, which is ported (no wav reader or .mat writer in R)","out"
 "feature_extraction/COVAREP_formant_extraction.m","COVAREP_formant_extraction","public","done","","done"
