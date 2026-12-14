@@ -18,7 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-latest,   r: release}
+          # macOS arm64 hosted runners are capacity-constrained and jobs can be cancelled while queued.
+          # - {os: macos-latest,   r: release}
           - {os: windows-latest, r: release}
           - {os: ubuntu-latest,  r: devel}
           - {os: ubuntu-latest,  r: release}
