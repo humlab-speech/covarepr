@@ -32,7 +32,7 @@ jobs:
           TINYTEX_INSTALLER: TinyTeX
       - name: Install LaTeX packages
         run: |
-          tlmgr install amsfonts amsmath bm color ec framed hyperref inconsolata lm longtable mathrsfs times url verbatim alltt
+          tlmgr install amsfonts amsmath bm color ec framed hyperref inconsolata lm times url alltt
       - name: Install pkgcheck system dependencies
         run: |
           sudo apt-get update
