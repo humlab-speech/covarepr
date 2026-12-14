@@ -1,10 +1,10 @@
 bibentry("Manual",
   title = "covarepr: C++ Port of the COVAREP Voice Analysis Algorithms",
-  author = c(person("Fredrik", "Nylén")),
+  author = c(person("Fredrik", "Nyl\u00e9n")),
   year = format(Sys.Date(), "%Y"),
   note = paste("R package version", meta$Version),
   url = "https://github.com/humlab-speech/covarepr",
-  textVersion = paste0("Nylén, F. (", format(Sys.Date(), "%Y"),
+  textVersion = paste0("Nyl\u00e9n, F. (", format(Sys.Date(), "%Y"),
     "). covarepr: C++ Port of the COVAREP Voice Analysis Algorithms. R package version ",
     meta$Version, ". https://github.com/humlab-speech/covarepr"))
 
