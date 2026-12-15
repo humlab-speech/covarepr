@@ -14,3 +14,4 @@
 ^pkgdown-site$
 ^pkgdown$
 ^\.lintr$
+^cran-build$

@@ -4,3 +4,4 @@ covarepr.Rcheck/
 covarepr_*tar.gz
 build.log
 pkgdown-site/
+cran-build/
