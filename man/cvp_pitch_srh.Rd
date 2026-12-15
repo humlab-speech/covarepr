@@ -42,8 +42,8 @@ median(pitch$F0s[pitch$VUVDecisions == 1])
 \insertAllCited{}
 }
 \seealso{
-Other pitch, polarity and closure instants:
+Other pitch polarity and closure instants:
 \code{\link[=cvp_gci_sedreams]{cvp_gci_sedreams()}},
 \code{\link[=cvp_polarity_reskew]{cvp_polarity_reskew()}}
 }
-\concept{pitch, polarity and closure instants}
+\concept{pitch polarity and closure instants}

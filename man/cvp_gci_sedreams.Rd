@@ -48,8 +48,8 @@ head(diff(gci))
 \insertAllCited{}
 }
 \seealso{
-Other pitch, polarity and closure instants:
+Other pitch polarity and closure instants:
 \code{\link[=cvp_pitch_srh]{cvp_pitch_srh()}},
 \code{\link[=cvp_polarity_reskew]{cvp_polarity_reskew()}}
 }
-\concept{pitch, polarity and closure instants}
+\concept{pitch polarity and closure instants}

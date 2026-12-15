@@ -23,7 +23,7 @@
 #' speech <- polarity * speech
 #' @references
 #'   \insertAllCited{}
-#' @family pitch, polarity and closure instants
+#' @family pitch polarity and closure instants
 #' @export
 cvp_polarity_reskew <- function(s, fs, use_maxlpresidual = FALSE) {
   fn <- "polarity_reskew"
@@ -60,7 +60,7 @@ cvp_polarity_reskew <- function(s, fs, use_maxlpresidual = FALSE) {
 #' median(pitch$F0s[pitch$VUVDecisions == 1])
 #' @references
 #'   \insertAllCited{}
-#' @family pitch, polarity and closure instants
+#' @family pitch polarity and closure instants
 #' @export
 cvp_pitch_srh <- function(wave, fs, f0min, f0max, hopsize = 10) {
   fn <- "pitch_srh"
@@ -101,7 +101,7 @@ cvp_pitch_srh <- function(wave, fs, f0min, f0max, hopsize = 10) {
 #' head(diff(gci))
 #' @references
 #'   \insertAllCited{}
-#' @family pitch, polarity and closure instants
+#' @family pitch polarity and closure instants
 #' @export
 cvp_gci_sedreams <- function(wave, fs, f0mean, polarity, use_maxlpresidual = FALSE) {
   fn <- "gci_sedreams"
