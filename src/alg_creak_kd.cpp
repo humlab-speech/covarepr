@@ -7,7 +7,7 @@ namespace cvp {
 namespace {
 
 [[noreturn]] void fail(const std::string& why) { creak_fail(why); }
-double rnd(double v) { return std::round(v); }
+// double rnd(double v) { return std::round(v); }
 
 // first maximum of v(a..b) (1-based), NaN ignored; value NaN and relative index 1 when all NaN
 void maxi(const arma::vec& v, long a, long b, double& m, long& i) {
