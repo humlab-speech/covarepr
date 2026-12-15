@@ -16,3 +16,4 @@
 ^\.lintr$
 ^cran-build$
 ^CONTRIBUTING\.md$
+^cran-comments\.md$
