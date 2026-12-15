@@ -48,9 +48,14 @@
 <p>Parity tests compare against MATLAB fixtures under <code>tests/fixtures/</code>. Full-length fixtures live in the local, git-ignored <code>tests/fixtures-local/</code> directory and can be run with <code>CVP_PARITY=full</code> or <code>CVP_PARITY=all</code>.</p>
 <p>Keep changes to the C++ implementations accompanied by fixture tests where possible, and update <code>QUIRKS.md</code> when documenting a deliberate MATLAB-compatibility quirk.</p>
 </div>
+<div class="section level2">
+<h2 id="cran-tarball-size">CRAN tarball size<a class="anchor" aria-label="anchor" href="#cran-tarball-size"></a></h2>
+<p>CRAN limits the tarball to 5 MB, so <code>bash tools/build_cran.sh</code> builds from a pruned fixture subset (<code>tools/cran_fixtures.txt</code>, about 4.2 MB, 262 cases). Regenerate the list with <code>Rscript tools/select_cran_fixtures.R</code> after adding fixtures. If a test names a case the selection misses, add it to <code>tools/cran_pins.txt</code>, or make the test use only the cases that are present. Tests that need the whole corpus call <code>skip_if_cran_subset()</code>. The full corpus still runs in the repository and in CI.</p>
+</div>
 </div>
 
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
