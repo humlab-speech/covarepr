@@ -17,3 +17,4 @@
 ^cran-build$
 ^CONTRIBUTING\.md$
 ^cran-comments\.md$
+^vignettes/articles$

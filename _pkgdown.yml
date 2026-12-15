@@ -10,13 +10,16 @@ articles:
     contents:
       - covarepr
       - voice-quality
+  - title: Evaluation
+    contents:
+      - "`articles/fidelity-performance`"
 
 reference:
   - title: Core analysis pipeline
     desc: Polarity, pitch, closure instants, inverse filtering and residuals.
     contents:
       - covarepr-package
-      - has_concept("pitch, polarity and closure instants")
+      - has_concept("pitch polarity and closure instants")
       - has_concept("glottal inverse filtering")
       - has_concept("linear prediction residuals")
   - title: Voice quality and creaky voice

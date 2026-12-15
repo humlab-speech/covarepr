@@ -87,6 +87,8 @@ fx_load <- function(group, case) {
 expect_parity <- function(actual, expected, rel = 1e-10, abs = 1e-12,
                           label = deparse(substitute(actual), nlines = 1)) {
   force(label)
+  # tools/parity/summary.R sets this option to log what was compared; unset in normal runs
+  if (is.function(hook <- getOption("covarepr.parity_hook"))) hook(label, actual, expected, rel, abs)
   shape <- function(x) {
     d <- dim(x)
     if (is.null(d) || (length(d) == 2 && any(d == 1))) length(x) else d

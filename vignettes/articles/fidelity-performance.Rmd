@@ -1,0 +1,366 @@
+---
+title: "Fidelity and speed compared with COVAREP in MATLAB"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fidelity and speed compared with COVAREP in MATLAB}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, collapse = TRUE, comment = "#>", dev = "png", dpi = 110)
+
+# The article reads snapshots written by the scripts in tools/ (see "Reproduce"), so building the site
+# needs neither MATLAB nor the test fixtures.
+root <- Find(function(d) file.exists(file.path(d, "DESCRIPTION")) && file.exists(file.path(d, "tools", "reports")),
+             c("../..", "..", "."))
+rd <- function(...) utils::read.csv(file.path(root, ...), check.names = FALSE, stringsAsFactors = FALSE)
+
+blue <- "#0072B2"; red <- "#D55E00"          # Okabe-Ito: colour-blind safe; second encoding is the symbol
+fmt_sci <- function(x) ifelse(is.na(x), "", ifelse(x == 0, "0", formatC(x, format = "e", digits = 1)))
+pct <- function(x, digits = 0) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+```
+
+```{r fidelity-data}
+core <- rd("tools", "reports", "parity_core.csv")
+core$unit <- sub(" (matches|match|follows) MATLAB.*$", "", core$test)
+core$unit[core$unit == "the phase 2 chain"] <- "pitch, GCI and flow chain"
+family <- c(
+  `alg-pitch_srh` = "Pipeline", `alg-gci_sedreams` = "Pipeline", `alg-iaif` = "Pipeline", `alg-iaif_gci` = "Pipeline",
+  `alg-iaif_ola` = "Pipeline", `alg-lpcresidual` = "Pipeline", `alg-maxlpresidual` = "Pipeline", `alg-chain` = "Pipeline",
+  `alg-vq` = "Voice quality and creak", `alg-creak` = "Voice quality and creak",
+  `alg-vad` = "Voice activity",
+  `alg-features` = "Features and formants", `alg-formant` = "Features and formants", `alg-vowelspace` = "Features and formants",
+  `alg-mgd` = "Features and formants", `alg-mvf` = "Features and formants", `alg-complex-cepstrum` = "Features and formants",
+  `alg-egg` = "EGG",
+  `alg-glottal` = "Sinusoidal and glottal models",
+  `alg-envelope` = "Spectra and envelopes", `alg-fcht` = "Spectra and envelopes", `alg-gba` = "Spectra and envelopes",
+  `alg-unwrap` = "Spectra and envelopes", `alg-misc` = "Spectra and envelopes",
+  `alg-hmpd` = "HMPD vocoder")
+core$family <- ifelse(startsWith(core$file, "prim-"), "MATLAB built-ins", family[core$file])
+classes <- c("identical", "<= 1e-12", "<= 1e-9", "<= 1e-6", "> 1e-6")
+core$class <- cut(core$max_rel_peak, c(-Inf, 0, 1e-12, 1e-9, 1e-6, Inf), labels = classes)
+fam_order <- names(sort(table(core$family), decreasing = TRUE))
+```
+
+covarepr is a C++ port of the MATLAB code in
+[COVAREP](https://github.com/covarep/covarep). This article puts numbers on two questions: how closely do the
+results match MATLAB's, and how fast is the port? It is built from snapshots of test and benchmark output, so
+it needs neither MATLAB nor the test fixtures. The commands that regenerate the snapshots are at the end.
+
+The reference is COVAREP commit `5a2be5d`, run in MATLAB R2025b on an Apple M1 Pro (arm64, macOS, 10
+threads). covarepr, built with `-O2`, was timed on the same machine under R 4.6.1.
+
+```{r headline-numbers}
+n_cmp <- nrow(core); n_val <- sum(core$n)
+share <- function(k) mean(as.integer(core$class) <= k)
+st <- rd("tools", "reports", "bench_stages.csv"); st$ratio <- st$matlab_s / st$r_s
+rt <- rd("tools", "reports", "parity_rate_all.csv")
+rt <- rt[rt$output != "status", ]
+rates <- sort(unique(rt$fs))
+worst <- aggregate(max_rel_peak ~ group + signal + fs, rt, max)
+low <- worst[worst$fs <= 22050, ]
+low_bad <- low[low$max_rel_peak > 1e-6, ]
+low_bad_text <- paste0("`", low_bad$group, "` on the ", low_bad$signal, " at ", low_bad$fs / 1000, " kHz (", fmt_sci(low_bad$max_rel_peak), ")", collapse = "; ")
+slower <- paste0("`", unique(st$`function`[st$ratio < 1]), "`", collapse = ", ")
+```
+
+## Summary
+
+- **Fidelity.** `r format(n_cmp, big.mark = ",")` output arrays (`r format(round(n_val / 1e6, 1), nsmall = 1)` million
+  values) were compared with MATLAB's. `r pct(share(1))` are bit-for-bit identical and `r pct(share(2))` agree to
+  1e-12 of the reference peak. `r pct(share(3))` agree to 1e-9 and the worst comparison is `r fmt_sci(max(core$max_rel_peak))`.
+  The larger errors sit in ill-conditioned computations that MATLAB itself cannot repeat to the last digit.
+- **Sampling rate.** Polarity, F0 and voicing are identical at every rate from 8 to 96 kHz. Up to 22.05 kHz,
+  `r sum(low$max_rel_peak <= 1e-6)` of `r nrow(low)` combinations of function, signal and rate agree to 1e-6 or better; the exception is
+  `r low_bad_text`. Above that, the outputs built on linear prediction (residual, glottal flow, closure
+  instants) diverge on a synthetic vowel; see below.
+- **Speed.** Of `r nrow(st)` pairs of pipeline stage and recording, covarepr is faster than MATLAB in
+  `r sum(st$ratio > 1)`, up to `r round(max(st$ratio))` times, and slower in `r sum(st$ratio < 1)`
+  (`r slower`), by up to `r round(1 / min(st$ratio))` times.
+  The advantage over MATLAB shrinks as the sampling rate grows.
+
+## What is compared
+
+MATLAB's outputs were recorded as float64 arrays (`tools/matlab/fx_*.m`, `r format(length(list.files(file.path(root, "tests", "fixtures"), "manifest.json", recursive = TRUE)), big.mark = ",")` cases in the repository)
+for speech, sustained vowels, EGG recordings and synthetic signals: pulse trains, vowels, noise, silence, DC offset,
+clipping and very short inputs. The test suite runs covarepr on the same inputs and compares each output array.
+
+```{r inventory}
+inv <- rd("tools", "inventory.csv")
+```
+
+COVAREP holds `r nrow(inv)` `.m` files. `r sum(inv$status == "done")` are library code the package needs, and all are
+ported. The other `r sum(inv$status != "done")` are third-party `voicebox` files that COVAREP does not call
+(`r sum(grepl("voicebox", inv$note))`), scripts and templates that are not library code
+(`r sum(grepl("not COVAREP library code", inv$note))`), the filter-bank code (`r sum(grepl("filterbanks", inv$note))`)
+and a few GUI or progress-bar helpers.
+
+**Error measure.** For an output array, the error is `max |covarepr - MATLAB| / max |MATLAB|`: the largest
+difference as a fraction of the reference peak. Phases compared modulo 2&pi; and outputs whose reference is all zero
+use the absolute error instead. An output is *identical* when every value, including the positions of `NaN` and
+`Inf`, equals MATLAB's.
+
+**Random numbers.** MATLAB's and R's generators differ. Functions that draw random numbers (random phases in the HMPD
+vocoder, for example) are tested by replaying MATLAB's recorded draws and checking that covarepr consumes the same number.
+
+**Tolerances.** The tests demand exact equality for decisions (polarity, F0, voicing, closure instants) and a relative
+tolerance of 1e-10 elsewhere. A few outputs have a larger documented bound; these are listed in
+`tests/testthat/helper-bounds.R` and explained in
+[QUIRKS.md](https://github.com/humlab-speech/covarepr/blob/main/QUIRKS.md).
+
+## Fidelity on the committed fixtures
+
+Each bar below is one family of functions; the segments show how its comparisons are distributed over error
+classes. The classes are cumulative bands of the error measure.
+
+```{r class-bars, fig.width = 7.2, fig.height = 4.4, fig.alt = "Stacked horizontal bars, one per function family, showing the share of comparisons that are identical or within 1e-12, 1e-9 and 1e-6 of the reference peak. Most of every bar is identical or within 1e-12."}
+fam_tab <- table(factor(core$class, levels = classes), factor(core$family, levels = fam_order))
+prop <- 100 * prop.table(fam_tab, 2)
+cols <- c("#08306B", "#2171B5", "#6BAED6", "#C6DBEF", red)
+op <- par(mar = c(6, 13.5, 0.6, 0.8), mgp = c(2.2, 0.6, 0), cex.axis = 0.85, las = 1)
+n_fam <- as.vector(table(core$family)[fam_order])
+barplot(prop[, rev(seq_along(fam_order))], horiz = TRUE, col = cols, border = "white",
+        xlab = "% of comparisons, by error / reference peak",
+        names.arg = sprintf("%s (%s)", rev(fam_order), trimws(format(rev(n_fam), big.mark = ","))))
+legend("bottom", inset = c(0, -0.3), xpd = NA, ncol = 5, fill = cols, border = NA, bty = "n", cex = 0.8, legend = classes, x.intersp = 0.6)
+par(op)
+```
+
+*Number of comparisons in brackets. Classes are cumulative: "<= 1e-9" holds errors above 1e-12 and up to 1e-9.*
+
+```{r family-table}
+fam <- do.call(rbind, lapply(fam_order, function(f) {
+  x <- core[core$family == f, ]
+  data.frame(Family = f, Units = length(unique(x$unit)), Comparisons = nrow(x), `Values (thousands)` = round(sum(x$n) / 1e3),
+             Identical = pct(mean(x$class == "identical")), `Within 1e-9` = pct(mean(as.integer(x$class) <= 3)),
+             `Worst error` = fmt_sci(max(x$max_rel_peak)), check.names = FALSE)
+}))
+knitr::kable(fam, align = c("l", rep("r", 6)), format.args = list(big.mark = ","))
+```
+
+Identical output is rare for code that goes through an FFT or a linear solver, because MATLAB uses FFTW and
+LAPACK and covarepr uses pocketfft and Armadillo: last-bit rounding differs even when the algorithm is the same.
+The usual signature of that is an error near 1e-16. EGG analysis, which uses neither, is identical or within 1e-12
+on `r pct(mean(as.integer(core$class[core$family == "EGG"]) <= 2))` of its comparisons.
+
+### Largest deviations
+
+```{r worst}
+cause <- c(
+  "COVAREP_feature_extraction" = "Rd: the Brent search (`TolX = 0.01`) follows rounding in its objective",
+  "COVAREP_feature_formant_extraction_perfile" = "same Rd search",
+  "detect_creaky_voice" = "creak probability, a network output downstream of the ill-conditioned Ishi band-pass",
+  "iaif_gci" = "constant input (`syn_dc`): 1-ulp noise moves the port's own output as much; bound set per case",
+  "gci_sedreams" = "mean-based signal passes an ill-conditioned high-pass that amplifies last-bit differences",
+  "get_kd_creak_features" = "residual peak prominence follows the LP residual, whose parity gap is 1e-8",
+  "VAD_Drugman" = "posteriors of the networks inherit the LPC and SRH rounding gap (about 1e-8)",
+  "VAD_Drugman_FeatureExtraction" = "LPC error and SRH rows inherit the LPC rounding gap (about 1e-8)",
+  "complex_cepstrum" = "log spectrum, unwrapped phase and exp amplify FFT rounding",
+  "lpcresidual" = "autocorrelation by FFT differs in the last bit; LPC amplifies it",
+  "phase statistics" = "branch at |z| = 1: within one ulp MATLAB returns 0, the port up to 1.5e-8",
+  "iaif" = "inherits the LPC rounding noise",
+  "sin_analysis" = "phases agree to 5.7e-10 rad, compared modulo 2&pi;")
+u <- do.call(rbind, lapply(split(core, core$unit), function(x)
+  data.frame(Function = x$unit[1], Comparisons = nrow(x), Worst = max(x$max_rel_peak), stringsAsFactors = FALSE)))
+u <- u[order(-u$Worst), ][1:12, ]
+u$`Worst error` <- fmt_sci(u$Worst)
+u$Cause <- ifelse(u$Function %in% names(cause), cause[u$Function], "see QUIRKS.md")
+rownames(u) <- NULL
+knitr::kable(u[, c("Function", "Comparisons", "Worst error", "Cause")], align = c("l", "r", "r", "l"))
+```
+
+All of these pass their documented bounds. The causes recorded for them are rounding, amplified by ill-conditioned
+steps, and not differences in the algorithm.
+
+<details>
+<summary>Every function, with its comparisons and worst error</summary>
+
+```{r all-units}
+all_u <- do.call(rbind, lapply(split(core, list(core$family, core$unit), drop = TRUE), function(x)
+  data.frame(Family = x$family[1], Function = x$unit[1], Comparisons = nrow(x), Values = sum(x$n),
+             Identical = pct(mean(x$class == "identical")), Worst = max(x$max_rel_peak), stringsAsFactors = FALSE)))
+all_u <- all_u[order(match(all_u$Family, fam_order), -all_u$Worst), ]
+all_u$`Worst error` <- fmt_sci(all_u$Worst); all_u$Worst <- NULL; rownames(all_u) <- NULL
+knitr::kable(all_u, align = c("l", "l", "r", "r", "r", "r"), format.args = list(big.mark = ","))
+```
+
+</details>
+
+## Fidelity across sampling rates
+
+The committed fixtures cover the common rates 8 and 11.025 kHz in full. A separate sweep runs the pipeline on
+0.1 s of speech (`arctic_a0007`) and on a synthetic vowel at all eight rates the filter tables cover, from 8 to 96 kHz. The plot
+shows the largest error over all outputs of each function. The linear prediction order follows the rate (`fs / 1000 + 2`),
+so at 96 kHz the vowel frame has order 98.
+
+```{r rate-plot, fig.width = 7.2, fig.height = 6.6, fig.alt = "Nine small panels, one per function, plotting the largest error against sampling rate for speech and for a synthetic vowel. Polarity is identical and pitch stays below 1e-9 at all rates. The linear prediction outputs rise with the sampling rate and, on the vowel, several exceed 1e-3 at 48 and 96 kHz."}
+groups <- c(polarity_reskew = "polarity_reskew", pitch_srh = "pitch_srh", lpcresidual = "lpcresidual",
+            maxlpresidual = "maxlpresidual", gci_sedreams = "gci_sedreams", iaif = "iaif", iaif_gci = "iaif_gci",
+            iaif_ola = "iaif_ola", chain = "chain: pitch to flow")
+floor_y <- 1e-17
+op <- par(mfrow = c(3, 3), mar = c(3, 3.6, 1.6, 0.4), oma = c(1.4, 1.6, 0, 0), mgp = c(2.1, 0.6, 0), cex.axis = 0.75, las = 1)
+for (g in names(groups)) {
+  plot(NA, xlim = c(0.7, length(rates) + 0.3), ylim = c(floor_y, 10), log = "y", axes = FALSE, xlab = "", ylab = "", main = groups[[g]], cex.main = 0.85)
+  abline(h = 1, lty = 3, col = "grey55")
+  for (s in c("speech", "vowel")) {
+    x <- rt[rt$group == g & rt$signal == s, ]
+    y <- sapply(rates, function(r) max(x$max_rel_peak[x$fs == r], na.rm = TRUE))
+    y[y == 0] <- floor_y
+    col <- if (s == "speech") blue else red
+    lines(seq_along(rates), y, col = col, lwd = 1.2)
+    points(seq_along(rates), y, col = col, pch = if (s == "speech") 16 else 17, cex = 0.8)
+  }
+  axis(1, at = seq_along(rates), labels = c(8, 11, 16, 22, 32, 44, 48, 96), tick = FALSE, line = -0.4)
+  axis(2, at = c(floor_y, 10^seq(-15, 0, by = 5)), labels = c("identical", expression(10^-15), expression(10^-10), expression(10^-5), "1"), cex.axis = 0.7)
+  box(col = "grey70")
+}
+mtext("sampling rate (kHz)", side = 1, outer = TRUE, line = 0.2, cex = 0.8)
+mtext("largest error / reference peak", side = 2, outer = TRUE, line = 0.4, cex = 0.8, las = 0)
+par(op)
+```
+
+*Blue circles: speech. Red triangles: synthetic vowel. The dotted line at 1 marks an error as large as the signal.*
+
+The residual, closure instants and glottal flow are the sensitive outputs. They start from an autocorrelation computed
+by FFT, which MATLAB's FFTW and covarepr's pocketfft round differently in the last bit. At the high LPC orders of
+32 to 96 kHz that difference moves the coefficients by an amount comparable to the coefficients themselves
+([QUIRKS.md](https://github.com/humlab-speech/covarepr/blob/main/QUIRKS.md)), so the residual and the flow that
+follow can differ by as much as the signal. The synthetic vowel, with three sharp resonances, is hit much harder than
+speech, and the trend is not monotone (the vowel at 44.1 kHz is close again). Treat these two excerpts as an
+indication, not as a population estimate.
+
+```{r decisions}
+dec <- rt[(rt$group == "polarity_reskew" & rt$output == "polarity") | (rt$group == "pitch_srh" & rt$output %in% c("F0s", "VUV")) |
+            (rt$group == "gci_sedreams" & rt$output == "gci") | (rt$group == "chain" & rt$output %in% c("polarity", "F0", "VUV", "F0med", "gci_raw", "GCI")), ]
+tab <- do.call(rbind, lapply(rates, function(r) {
+  x <- dec[dec$fs == r, ]
+  data.frame(`Rate (kHz)` = r / 1000, `Decision outputs` = nrow(x), Identical = sum(x$n_diff == 0), check.names = FALSE)
+}))
+n_dec <- sum(tab[["Decision outputs"]]); n_same <- sum(tab$Identical)
+exceptions <- if (n_same == n_dec) "All of them match." else
+  paste0("The exceptions are at ", paste(tab[["Rate (kHz)"]][tab$Identical < tab[["Decision outputs"]]], collapse = ", "), " kHz.")
+```
+
+The decisions that later stages depend on (polarity, F0, voicing and closure instants) are identical in
+`r n_same` of `r n_dec` comparisons. `r exceptions`
+
+<details>
+<summary>Decision outputs by rate, and the worst error per function, rate and signal</summary>
+
+```{r decisions-table}
+knitr::kable(tab, align = "r")
+```
+
+```{r rate-table}
+w <- aggregate(max_rel_peak ~ group + signal + fs, rt, max)
+w$fs <- paste0(w$fs / 1000, " kHz")
+wide <- reshape(w, idvar = c("group", "signal"), timevar = "fs", direction = "wide")
+names(wide) <- sub("max_rel_peak\\.", "", names(wide))
+wide[-(1:2)] <- lapply(wide[-(1:2)], fmt_sci)
+names(wide)[1:2] <- c("Function", "Signal")
+rownames(wide) <- NULL
+knitr::kable(wide, align = c("l", "l", rep("r", length(rates))))
+```
+
+</details>
+
+## Speed
+
+Both sides time the same stages with the same arguments: the median of five calls after one warm-up. MATLAB
+uses `tic`/`toc` (`tools/matlab/bench_baseline.m`) and covarepr `bench::mark()` on an installed `-O2` build
+(`tools/bench/bench_stages.R`). The two recordings are a 4 s sustained vowel at 44.1 kHz (`a1`) and 3 s of read
+speech at 16 kHz (`arctic_a0007`).
+
+The comparison is not strictly like for like. covarepr is compiled without OpenMP and with single-threaded pocketfft,
+while MATLAB may use up to ten threads. The covarepr timings include the R-level argument checks and conversion.
+
+```{r speed-plot, fig.width = 7.2, fig.height = 5, fig.alt = "Dot plot of the speed ratio of covarepr over MATLAB for thirteen analysis stages on two recordings, on a logarithmic axis with a vertical line at 1. Most stages are 1 to 3 times faster, detect_creaky_voice on the vowel is 16 times faster, and mdq, peakslope and env_te are slower."}
+st$stage <- st$`function`
+ord <- tapply(log(st$ratio), st$stage, mean)
+stages <- names(sort(ord))
+y <- match(st$stage, stages)
+op <- par(mar = c(3.6, 10.2, 1.6, 0.8), mgp = c(2.2, 0.6, 0), cex.axis = 0.85, las = 1)
+plot(NA, xlim = c(0.05, 30), ylim = c(0.5, length(stages) + 0.5), log = "x", axes = FALSE, xlab = "", ylab = "")
+abline(h = seq_along(stages), col = "grey92")
+abline(v = 1, col = "grey40", lty = 2)
+is_vowel <- st$file == "a1"
+points(st$ratio, y, col = ifelse(is_vowel, red, blue), pch = ifelse(is_vowel, 17, 16), cex = 1.1)
+axis(1, at = c(0.1, 0.3, 1, 3, 10, 30), labels = c("0.1", "0.3", "1", "3", "10", "30"))
+axis(2, at = seq_along(stages), labels = stages, tick = FALSE)
+mtext("MATLAB time / covarepr time (log scale)", side = 1, line = 2.3, cex = 0.85)
+mtext("<- covarepr slower", side = 3, line = 0.2, at = 0.8, adj = 1, cex = 0.75, col = "grey30")
+mtext("covarepr faster ->", side = 3, line = 0.2, at = 1.25, adj = 0, cex = 0.75, col = "grey30")
+legend("bottomright", legend = c("sustained vowel, 44.1 kHz, 4 s (a1)", "read speech, 16 kHz, 3 s (arctic_a0007)"), pch = c(17, 16),
+       col = c(red, blue), bty = "n", cex = 0.8)
+box(col = "grey70"); par(op)
+```
+
+```{r speed-table}
+wd <- reshape(st[, c("stage", "file", "matlab_s", "r_s", "ratio")], idvar = "stage", timevar = "file", direction = "wide")
+wd <- wd[match(rev(stages), wd$stage), ]
+f3 <- function(x) formatC(x, format = "g", digits = 2)
+out <- data.frame(Stage = wd$stage,
+                  `MATLAB (s)` = f3(wd$matlab_s.a1), `covarepr (s)` = f3(wd$r_s.a1), Ratio = f3(wd$ratio.a1),
+                  `MATLAB (s) ` = f3(wd$matlab_s.arctic_a0007), `covarepr (s) ` = f3(wd$r_s.arctic_a0007), `Ratio ` = f3(wd$ratio.arctic_a0007),
+                  check.names = FALSE)
+knitr::kable(out, align = c("l", rep("r", 6)), row.names = FALSE)
+```
+
+*Left block: sustained vowel `a1`. Right block: read speech `arctic_a0007`. Ratio is MATLAB time over covarepr time.*
+
+`mdq` and `peakslope` are seven to ten times slower than MATLAB. Both run a multi-scale filter bank over the whole
+signal, and the time does not change with the number of closure instants (0.27 s for 100 or for 380 instants on `a1`).
+`env_te` is about three times slower. These are the first candidates if speed matters. The largest gain is
+`detect_creaky_voice` (16 times on `a1`, where MATLAB takes 9 s); `VAD_Drugman`, `rd_msp` and `get_vq_params` are two to
+three times faster, and `iaif_ola` is faster still (next section).
+
+### Sampling rate and signal length
+
+The second benchmark runs seven pipeline stages on the Saarbruecken Voice Database excerpts, resampled to 8,
+16, 44.1 and 50 kHz and cut or tiled to 1, 2 and 5 s (`tools/bench/bench_svd.R`; the recordings are clinical data and
+are not distributed). Each cell is the median over all lengths and recordings of MATLAB time over covarepr time.
+
+```{r svd-table}
+sv <- rd("tools", "reports", "bench_svd.csv"); sv$ratio <- sv$matlab_s / sv$median_s
+m <- tapply(sv$ratio, list(sv$`function`, sv$rate), median)
+m <- m[order(-m[, "8000"]), ]
+colnames(m) <- paste(as.numeric(colnames(m)) / 1000, "kHz")
+knitr::kable(formatC(m, format = "f", digits = 1), align = "r", quote = FALSE)
+```
+
+The advantage shrinks as the rate grows, from about `r round(median(m[rownames(m) != "iaif_ola", 1]), 1)` times at 8 kHz to
+`r round(median(m[rownames(m) != "iaif_ola", ncol(m)]), 1)` times at 50 kHz (median over the six stages other than
+`iaif_ola`). Higher rates mean higher linear prediction orders and longer transforms. One plausible reason is that more of the
+time then goes to FFT and linear algebra, where MATLAB's libraries are multi-threaded; this was not profiled. `iaif_gci` is the one stage that falls below
+parity at 50 kHz. `iaif_ola` is 14 to 22 times faster at every rate.
+
+## Limits of these comparisons
+
+- **One reference build.** MATLAB R2025b on arm64 macOS. Another MATLAB release, or an x86 machine, rounds differently in
+  FFTW and LAPACK; the tests also run on Linux and Windows with slightly larger bounds (see `helper-bounds.R`).
+- **Fixtures are a sample.** They are chosen to reach every branch, not to represent a population of recordings.
+  The rate sweep has one speech excerpt and one synthetic vowel per rate.
+- **Timings are one machine.** Ratios will differ on other hardware, with another BLAS, or with MATLAB limited to one thread.
+  The MATLAB grid timings carry their release and thread count in `tools/matlab/reports/baseline_svd.csv`; the stage
+  baseline (`baseline.csv`, committed 2026-12-05) has no version stamp; it was recorded on the same Mac.
+- **Not accuracy.** This article measures agreement with MATLAB, not agreement with the truth. For accuracy against
+  an electroglottograph, see `tools/eval/` and `tools/reports/truth_svd.csv`.
+
+## Reproduce
+
+The fidelity snapshot needs the committed fixtures. The rate sweep and the grid benchmark need the local fixtures
+under `tests/fixtures-local`; the MATLAB timings need MATLAB (`tools/matlab/run.sh bench_svd 3000`). Run these from the package
+root with an installed, optimised build (`R CMD INSTALL --library=<lib> .`).
+
+```{r reproduce, echo = TRUE, eval = FALSE}
+# Fidelity on the committed fixtures: tools/reports/parity_core.csv
+Rscript tools/parity/summary.R tools/reports/parity_core.csv <lib>
+
+# Rate sweep, 8 to 96 kHz: tools/reports/parity_rate_all.csv
+Rscript tools/parity/report.R all tools/reports/parity_rate_all.csv
+
+# Timing of the 13 pipeline stages and of the rate and length grid
+R_LIBS=<lib> Rscript tools/bench/bench_stages.R     # tools/reports/bench_stages.csv
+R_LIBS=<lib> Rscript tools/bench/bench_svd.R        # tools/reports/bench_svd.csv
+```
