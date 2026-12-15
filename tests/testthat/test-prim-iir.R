@@ -13,6 +13,9 @@ bit_exact <- c(paste0("mbs_", c(8000, 11025, 16000, 22050, 32000, 44100, 48000, 
                paste0("hmpd100_", c(8000, 16000, 32000, 44100, 96000)),
                paste0("hmpd300_", c(8000, 16000, 48000, 96000)))
 
+# The CRAN tarball ships a fixture subset; keep only the named cases that are present.
+bit_exact <- intersect(bit_exact, fx_cases("iir"))
+y_within_default <- intersect(y_within_default, fx_cases("iir"))
 # tabulated = FALSE gives our own design; TRUE returns MATLAB's coefficients for tabulated designs
 design_of <- function(f, tabulated = FALSE) {
   if (f$kind == "ellip") cvp_ellip(f$n, f$Rp, f$Rs, f$Wn, f$high == 1, tabulated)
@@ -81,6 +84,7 @@ test_that("band-pass numerators have MATLAB's shape, and its gain where conditio
 test_that("ill-conditioned designs have not drifted further from MATLAB", {
   pinned <- utils::read.csv(testthat::test_path("iir-measured.csv"))
   for (i in seq_len(nrow(pinned))) {
+    if (is.null(fx_find_case("iir", pinned$case[i]))) next  # not in the CRAN subset
     f <- fx_load("iir", pinned$case[i])
     d <- design_of(f)
     error <- max(abs(cvp_filtfilt(d$b, d$a, f$x) - f$y)) / max(abs(f$y))
