@@ -115,3 +115,8 @@ expect_parity <- function(actual, expected, rel = 1e-10, abs = 1e-12,
   testthat::expect(is.null(problem), sprintf("%s: %s", label, problem))
   invisible(actual)
 }
+
+# build_cran.sh ships a fixture subset and drops this marker; tests that need the full corpus skip.
+skip_if_cran_subset <- function() {
+  testthat::skip_if(file.exists(file.path(fx_root(), "CRAN_SUBSET")), "CRAN fixture subset")
+}

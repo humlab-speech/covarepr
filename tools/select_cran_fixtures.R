@@ -21,7 +21,10 @@ src <- unlist(lapply(list.files("tests/testthat", pattern = "\\.R$", full.names 
 lit <- regmatches(src, gregexpr("fx_load\\(\"[A-Za-z_0-9.]+\", *\"[^\"]+\"\\)", src))
 lit <- unique(unlist(lit))
 lit <- sub("^fx_load\\(\"([^\"]+)\", *\"([^\"]+)\"\\)$", "\\1/\\2", lit)
-keep <- union(keep, lit[dir.exists(file.path(root, lit))])
+# cases tests need that the literal scan misses (found by running the suite on a pruned tarball)
+pins <- readLines("tools/cran_pins.txt")
+stopifnot(all(dir.exists(file.path(root, pins))))
+keep <- union(keep, c(pins, lit[dir.exists(file.path(root, lit))]))
 
 # inputs referenced by kept cases (fields$id, meta$input), then audio referenced by those inputs
 refs <- function(dirs, key) {

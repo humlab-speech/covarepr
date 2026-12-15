@@ -95,6 +95,7 @@ hmpd_features_compress/all
 hmpd_features_compress/pdd
 hmpd_phase_decompress/nopdm
 hmpd_phase_decompress/std
+hmpd_phase_deviation/nbat1
 hmpd_phase_deviation/nbat2
 hmpd_phase_deviation/nbat4
 hmpd_phase_mean/nbat1
@@ -115,8 +116,11 @@ iaif_ola/empty__default
 iaif_ola/empty__long
 iaif/empty__nohp
 iaif/syn_silence__nohp
+iir/ccep_11025
+iir/ccep_22050
 iir/hmpd20_48000
 iir/hmpd20_96000
+iir/mbs_8000
 inputs/a1
 inputs/cresc
 inputs/empty
@@ -248,6 +252,7 @@ vowelspace/few
 windows/win_0
 windows/win_1
 wrappednormcdf/bad_s
+wrappednormcdf/N2
 wrappednormcdf/narrow
 wrappednormestim/dim1
 wrappednormestim/dim2

@@ -40,6 +40,7 @@ test_that("tier filtering is monotone and defaults to core", {
 })
 
 test_that("the rate matrix has every core case and a declared full case per rate", {
+  skip_if_cran_subset()
   # tools/ is .Rbuildignore'd, so the matrix is absent under R CMD check.
   skip_if_not(file.exists(testthat::test_path("..", "..", "tools", "parity", "matrix.csv")),
               "tools/parity/matrix.csv not shipped in built package")
@@ -74,6 +75,7 @@ test_that("the rate matrix has every core case and a declared full case per rate
 })
 
 test_that("a local case can read an input from the committed root", {
+  skip_if_cran_subset()
   local <- testthat::test_path("..", "fixtures-local", "parity")
   skip_if_not(dir.exists(local), "no local parity fixtures")
   skip_if_not(dir.exists(file.path(fx_root(), "inputs", "rate_speech_96000")),
@@ -84,6 +86,7 @@ test_that("a local case can read an input from the committed root", {
 })
 
 test_that("core runs exclude the local root and full runs include it", {
+  skip_if_cran_subset()
   skip_if_not(dir.exists(testthat::test_path("..", "fixtures-local", "parity")),
               "no local parity fixtures")
   old <- Sys.getenv("CVP_PARITY", unset = NA)
@@ -95,6 +98,7 @@ test_that("core runs exclude the local root and full runs include it", {
 })
 
 test_that("fx_cases and fx_load follow the active tier roots", {
+  skip_if_cran_subset()
   skip_if_not(dir.exists(testthat::test_path("..", "fixtures-local", "parity")),
               "no local parity fixtures")
   old <- Sys.getenv("CVP_PARITY", unset = NA)
@@ -110,6 +114,7 @@ test_that("fx_cases and fx_load follow the active tier roots", {
 })
 
 test_that("every committed fixture group is named by at least one test", {
+  skip_if_cran_subset()
   root <- fx_root()
   skip_if_not(dir.exists(root))
   groups <- basename(list.dirs(root, recursive = FALSE))
