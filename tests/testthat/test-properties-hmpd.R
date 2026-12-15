@@ -39,6 +39,11 @@ test_that("harmonic mappings and phase statistics follow their definitions", {
     b <- fun(pd + 2 * pi, 3)
     expect_identical(dim(a), dim(pd))
     expect_true(all(is.finite(a)))
+    # deviation = sqrt(-2 log R) is ill-conditioned as R -> 1 (1 ulp in R gives ~1.5e-8), so compare its square
+    if (nm == "hmpd_phase_deviation") {
+      a <- a^2
+      b <- b^2
+    }
     expect_lt(max(abs(a - b)), 1e-12)
   }
   expect_true(all(cvp_hmpd_phase_deviation(pd, 3) >= 0))
