@@ -62,7 +62,7 @@ Interspeech*, 1973–1976.
 
 ## See also
 
-Other pitch, polarity and closure instants:
+Other pitch polarity and closure instants:
 [`cvp_gci_sedreams()`](https://humlab-speech.github.io/covarepr/reference/cvp_gci_sedreams.md),
 [`cvp_polarity_reskew()`](https://humlab-speech.github.io/covarepr/reference/cvp_polarity_reskew.md)
 

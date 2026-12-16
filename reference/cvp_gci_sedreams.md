@@ -69,7 +69,7 @@ of glottal closure instants from speech signals: a quantitative review.”
 
 ## See also
 
-Other pitch, polarity and closure instants:
+Other pitch polarity and closure instants:
 [`cvp_pitch_srh()`](https://humlab-speech.github.io/covarepr/reference/cvp_pitch_srh.md),
 [`cvp_polarity_reskew()`](https://humlab-speech.github.io/covarepr/reference/cvp_polarity_reskew.md)
 

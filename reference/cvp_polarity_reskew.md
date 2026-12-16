@@ -44,7 +44,7 @@ polarity detection.” *IEEE Signal Processing Letters*, **20**(4),
 
 ## See also
 
-Other pitch, polarity and closure instants:
+Other pitch polarity and closure instants:
 [`cvp_gci_sedreams()`](https://humlab-speech.github.io/covarepr/reference/cvp_gci_sedreams.md),
 [`cvp_pitch_srh()`](https://humlab-speech.github.io/covarepr/reference/cvp_pitch_srh.md)
 
