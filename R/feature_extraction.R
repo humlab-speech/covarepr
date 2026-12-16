@@ -78,15 +78,7 @@ cvp_covarep_formant_extraction <- function(x, fs, sample_rate = 0.01) {
   rds <- cvp_rd_msp(frames, fs)
   creak <- tryCatch({ cp <- cvp_detect_creaky_voice(x, fs)$creak_pp; cvp_interp1(cp[, 2], cp[, 1], grid, "linear") },
                     error = function(e) numeric(length(grid)))
-  M <- length(frames)
-  MCEP <- matrix(0, M, MCEP_ord + 1)
-  TE <- .mround(0.5 * fs / vapply(frames, function(f) f$f0, 0))
-  spec <- matrix(cvp_hspec2spec_raw(do.call(rbind, lapply(frames, function(f) as.complex(f$S))), TRUE), M)
-  for (o in sort(unique(TE))) {
-    idx <- which(TE == o)
-    E <- cvp_env_te(spec[idx, , drop = FALSE], o)$E
-    for (k in seq_along(idx)) MCEP[idx[k], ] <- cvp_hspec2fwcep_raw(Conj(E[k, ]), fs, MCEP_ord)
-  }
+  MCEP <- cvp_mcep_te(frames, fs, MCEP_ord)$mcep
   hopt <- .hmpd_merge(list(amp_enc_method = 2, amp_log = TRUE, amp_order = 39, pdd_log = TRUE, pdd_order = 12, pdm_log = TRUE, pdm_order = 24))
   hf <- .hmpd_analysis_features(frames, fs, hopt, rand)
   tt <- (grid - 1) / fs
@@ -172,17 +164,7 @@ cvp_covarep_feature_extraction <- function(x, fs, sample_rate = 0.01) .covarep_f
   if (has(c("Rd", "MCEP", "HMPDM", "HMPDD")))
     frames <- cvp_sin_analysis(x, fs, cbind(srh_time, srh_f0), sopt)$frames
   if ("Rd" %in% ft) rds <- cvp_rd_msp(frames, fs)
-  if ("MCEP" %in% ft) {
-    M <- length(frames)
-    MCEP <- matrix(0, M, o$mcep_order + 1)
-    TE <- .mround(0.5 * fs / vapply(frames, function(f) f$f0, 0))
-    spec <- matrix(cvp_hspec2spec_raw(do.call(rbind, lapply(frames, function(f) as.complex(f$S))), TRUE), M)
-    for (ord in sort(unique(TE))) {
-      idx <- which(TE == ord)
-      E <- cvp_env_te(spec[idx, , drop = FALSE], ord)$E
-      for (k in seq_along(idx)) MCEP[idx[k], ] <- cvp_hspec2fwcep_raw(Conj(E[k, ]), fs, o$mcep_order)
-    }
-  }
+  if ("MCEP" %in% ft) MCEP <- cvp_mcep_te(frames, fs, o$mcep_order)$mcep
   if (has(c("HMPDM", "HMPDD"))) {
     hopt <- .hmpd_merge(list(amp_enc_method = 2, amp_log = TRUE, pdd_log = TRUE, pdm_log = TRUE, amp_order = 39,
                              pdd_order = o$hmpdd_order, pdm_order = o$hmpdm_order))
