@@ -29,7 +29,7 @@ most closely.
 
 Option \code{covarepr.threads} (default 2) sets the number of OpenMP threads for
 the wavelet filtering in \code{\link[=cvp_peakslope]{cvp_peakslope()}} and \code{\link[=cvp_mdq]{cvp_mdq()}} and the iteration of
-\code{\link[=cvp_env_te]{cvp_env_te()}}. Results are the
+\code{\link[=cvp_env_te]{cvp_env_te()}}, and the mel cepstra of \code{\link[=cvp_mcep_te]{cvp_mcep_te()}} and HMPD. Results are the
 same for any number of threads; builds without OpenMP use one.
 }
 \references{

@@ -3,7 +3,7 @@ test_that("spectrum helpers match MATLAB", {
     f <- fx_load("spec", case)
     switch(f$fn,
       hspec2spec = expect_parity(covarepr:::cvp_hspec2spec_raw(matrix(f$h, nrow = if (is.matrix(f$h)) nrow(f$h) else 1), f$nyq == 1), f$S),
-      hspec2fwcep = expect_parity(covarepr:::cvp_hspec2fwcep_raw(as.complex(f$C), f$fs, f$order), f$fwcep, label = case),
+      hspec2fwcep = expect_parity(drop(covarepr:::cvp_hspec2fwcep_raw(matrix(as.complex(f$C)), f$fs, f$order)), f$fwcep, label = case),
       fwcep2hspec = expect_parity(covarepr:::cvp_fwcep2hspec_raw(as.vector(f$fwcep), f$fs, f$dftlen), f$H, label = case),
       fail("unknown fixture"))
   }

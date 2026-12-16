@@ -1292,15 +1292,16 @@ BEGIN_RCPP
 END_RCPP
 }
 // cvp_hspec2fwcep_raw
-arma::vec cvp_hspec2fwcep_raw(const arma::cx_vec& C, double fs, double order);
-RcppExport SEXP _covarepr_cvp_hspec2fwcep_raw(SEXP CSEXP, SEXP fsSEXP, SEXP orderSEXP) {
+arma::mat cvp_hspec2fwcep_raw(const arma::cx_mat& C, double fs, double order, int threads);
+RcppExport SEXP _covarepr_cvp_hspec2fwcep_raw(SEXP CSEXP, SEXP fsSEXP, SEXP orderSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const arma::cx_vec& >::type C(CSEXP);
+    Rcpp::traits::input_parameter< const arma::cx_mat& >::type C(CSEXP);
     Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
     Rcpp::traits::input_parameter< double >::type order(orderSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_hspec2fwcep_raw(C, fs, order));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_hspec2fwcep_raw(C, fs, order, threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1540,7 +1541,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_env_te_iterate_raw", (DL_FUNC) &_covarepr_cvp_env_te_iterate_raw, 6},
     {"_covarepr_cvp_drugman_unwrapping_raw", (DL_FUNC) &_covarepr_cvp_drugman_unwrapping_raw, 3},
     {"_covarepr_cvp_hspec2spec_raw", (DL_FUNC) &_covarepr_cvp_hspec2spec_raw, 2},
-    {"_covarepr_cvp_hspec2fwcep_raw", (DL_FUNC) &_covarepr_cvp_hspec2fwcep_raw, 3},
+    {"_covarepr_cvp_hspec2fwcep_raw", (DL_FUNC) &_covarepr_cvp_hspec2fwcep_raw, 4},
     {"_covarepr_cvp_fwcep2hspec_raw", (DL_FUNC) &_covarepr_cvp_fwcep2hspec_raw, 3},
     {"_covarepr_cvp_vad_srh_raw", (DL_FUNC) &_covarepr_cvp_vad_srh_raw, 4},
     {"_covarepr_cvp_vad_mfcc_raw", (DL_FUNC) &_covarepr_cvp_vad_mfcc_raw, 2},

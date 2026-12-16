@@ -373,15 +373,13 @@ cvp_mcep_te <- function(frames, fs, order = 24) {
   te <- .mround(0.5 * fs / vapply(frames, function(f) f$f0, 0))
   spec <- matrix(cvp_hspec2spec_raw(do.call(rbind, lapply(frames, function(f) as.complex(f$S))), TRUE), M)
   E <- NULL
-  mcep <- matrix(0, M, order + 1)
   for (o in sort(unique(te))) {
     idx <- which(te == o)
     Eo <- cvp_env_te(spec[idx, , drop = FALSE], o)$E
     if (is.null(E)) E <- matrix(0i, M, ncol(Eo))
     E[idx, ] <- Eo
-    for (k in seq_along(idx)) mcep[idx[k], ] <- cvp_hspec2fwcep_raw(Conj(Eo[k, ]), fs, order)
   }
-  list(E = E, mcep = mcep, te_order = te)
+  list(E = E, mcep = t(cvp_hspec2fwcep_raw(t(Conj(E)), fs, order, .threads())), te_order = te)
 }
 
 # Log amplitude as MATLAB's log: complex for negative or complex input, real when no imaginary part remains

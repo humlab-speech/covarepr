@@ -8,6 +8,7 @@ namespace cvp {
 arma::cx_mat hspec2spec(const arma::cx_mat& hS, bool has_nyquist = true);
 // envelope/hspec2fwcep.m: frequency-warped (mel) cepstrum of a half spectrum; order < 0: default dftlen/2
 arma::vec hspec2fwcep(const arma::cx_vec& C, double fs, long order = -1);
+arma::mat hspec2fwcep(const arma::cx_mat& C, double fs, long order, int threads);   // one spectrum per column
 // envelope/fwcep2hspec.m
 arma::vec fwcep2hspec(const arma::vec& fwcep, double fs, long dftlen);
 

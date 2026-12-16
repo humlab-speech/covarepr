@@ -21,7 +21,7 @@
 #'
 #' Option `covarepr.threads` (default 2) sets the number of OpenMP threads for
 #' the wavelet filtering in [cvp_peakslope()] and [cvp_mdq()] and the iteration of
-#' [cvp_env_te()]. Results are the
+#' [cvp_env_te()], and the mel cepstra of [cvp_mcep_te()] and HMPD. Results are the
 #' same for any number of threads; builds without OpenMP use one.
 #'
 #' @references

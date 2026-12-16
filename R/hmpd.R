@@ -197,12 +197,10 @@ cvp_hmpd_amplitude_envelope_estimate <- function(frames, fs, opt) {
   if (opt$amp_enc_method == 1) AEC <- AE
   else {
     AEC <- matrix(0, nrow(AE), 1 + opt$amp_order)
-    for (n in seq_len(nrow(AE))) {
-      if (opt$amp_enc_method == 2) {
-        if (!isTRUE(opt$amp_log)) .fail(fn, "linear cepstral coefficients need spec2rcc, which COVAREP does not contain")
-        .mel_only(opt$amp_logfn, fn)
-        AEC[n, ] <- cvp_hspec2fwcep_raw(as.complex(AE[n, ]), fs, opt$amp_order)
-      }
+    if (opt$amp_enc_method == 2 && nrow(AE)) {
+      if (!isTRUE(opt$amp_log)) .fail(fn, "linear cepstral coefficients need spec2rcc, which COVAREP does not contain")
+      .mel_only(opt$amp_logfn, fn)
+      AEC <- t(cvp_hspec2fwcep_raw(t(AE) + 0i, fs, opt$amp_order, .threads()))
     }
   }
   if (!isTRUE(opt$pdm_log)) PDMC <- PDM
@@ -214,13 +212,10 @@ cvp_hmpd_amplitude_envelope_estimate <- function(frames, fs, opt) {
   }
   if (!isTRUE(opt$pdd_log)) PDDC <- PDD
   else {
-    PDDC <- matrix(0, nrow(PDD), 1 + opt$pdd_order)
-    for (n in seq_len(nrow(PDD))) {
-      X <- PDD[n, ]
-      X[1] <- X[2]
-      X[X == 0] <- 0.001
-      PDDC[n, ] <- cvp_hspec2fwcep_raw(as.complex(X), fs, opt$pdd_order)
-    }
+    X <- PDD
+    X[, 1] <- X[, 2]
+    X[X == 0] <- 0.001
+    PDDC <- t(cvp_hspec2fwcep_raw(t(X) + 0i, fs, opt$pdd_order, .threads()))
   }
   list(AE = AEC, PDM = PDMC, PDD = PDDC)
 }

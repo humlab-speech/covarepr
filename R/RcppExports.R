@@ -397,8 +397,8 @@ cvp_hspec2spec_raw <- function(hS, has_nyquist) {
     .Call(`_covarepr_cvp_hspec2spec_raw`, hS, has_nyquist)
 }
 
-cvp_hspec2fwcep_raw <- function(C, fs, order) {
-    .Call(`_covarepr_cvp_hspec2fwcep_raw`, C, fs, order)
+cvp_hspec2fwcep_raw <- function(C, fs, order, threads = 1L) {
+    .Call(`_covarepr_cvp_hspec2fwcep_raw`, C, fs, order, threads)
 }
 
 cvp_fwcep2hspec_raw <- function(fwcep, fs, dftlen) {

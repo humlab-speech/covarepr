@@ -4,7 +4,9 @@
 // [[Rcpp::export]]
 arma::cx_mat cvp_hspec2spec_raw(const arma::cx_mat& hS, bool has_nyquist) { return cvp::hspec2spec(hS, has_nyquist); }
 // [[Rcpp::export]]
-arma::vec cvp_hspec2fwcep_raw(const arma::cx_vec& C, double fs, double order) { return cvp::hspec2fwcep(C, fs, static_cast<long>(order)); }
+arma::mat cvp_hspec2fwcep_raw(const arma::cx_mat& C, double fs, double order, int threads = 1) {
+  return cvp::hspec2fwcep(C, fs, static_cast<long>(order), threads);
+}
 // [[Rcpp::export]]
 arma::vec cvp_fwcep2hspec_raw(const arma::vec& fwcep, double fs, double dftlen) { return cvp::fwcep2hspec(fwcep, fs, static_cast<long>(dftlen)); }
 // [[Rcpp::export]]

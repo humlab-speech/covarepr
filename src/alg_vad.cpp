@@ -1,5 +1,8 @@
 #include "alg_vad.h"
+#include "pocketfft_hdronly.h"
 #include <cmath>
+#include <string>
+#include <vector>
 
 namespace cvp {
 namespace {
@@ -27,26 +30,50 @@ arma::vec mel_grid(double fs, long dftlen, arma::vec& freqlin) {
 }
 }
 
-arma::vec hspec2fwcep(const arma::cx_vec& C, double fs, long order) {
-  const long n = C.n_elem;
+// One spectrum per column. The mel grid and the FFT plan are shared; the transform is the complex one
+// ifft_symmetric uses (same plan, same scaling), so each column matches the single-spectrum result exactly.
+arma::mat hspec2fwcep(const arma::cx_mat& C, double fs, long order, int threads) {
+  const long n = C.n_rows;
   if (n < 3) fail("spectrum too short");
   const long dftlen = (n - 1) * 2;
   if (order < 0) order = dftlen / 2;
   if (order + 1 > dftlen) fail("order exceeds the cepstrum length");
   arma::vec freqlin;
   const arma::vec freqmel = mel_grid(fs, dftlen, freqlin);
-  arma::vec mag(n);
-  for (long k = 0; k < n; ++k) mag(k) = std::abs(C(k));
-  arma::vec env = interp1q(freqmel, mag, freqlin);
-  if (std::isnan(env(n - 1))) env(n - 1) = env(n - 2);
-  arma::cx_vec wrap(dftlen);
-  for (long k = 0; k < n; ++k) wrap(k) = std::log(std::abs(env(k)));
-  for (long k = 0; k < n - 2; ++k) wrap(n + k) = std::log(std::abs(env(n - 2 - k)));
-  const arma::vec c = ifft_symmetric(wrap);
-  arma::vec out(order + 1);
-  out(0) = c(0);
-  for (long k = 1; k <= order; ++k) out(k) = 2 * c(k);
+  const pocketfft::detail::pocketfft_c<double> plan(dftlen);
+  arma::mat out(order + 1, C.n_cols);
+  bool failed = false;
+  std::string error;
+  (void)threads;
+#ifdef _OPENMP
+#pragma omp parallel for schedule(static) num_threads(threads) if (threads > 1 && C.n_cols > 1)
+#endif
+  for (arma::uword j = 0; j < C.n_cols; ++j) {
+    try {
+      arma::vec mag(n);
+      for (long k = 0; k < n; ++k) mag(k) = std::abs(C(k, j));
+      arma::vec env = interp1q(freqmel, mag, freqlin);
+      if (std::isnan(env(n - 1))) env(n - 1) = env(n - 2);
+      // ifft(wrap, 'symmetric') of the real, even log spectrum
+      std::vector<pocketfft::detail::cmplx<double>> h(dftlen);
+      for (long k = 0; k < n; ++k) h[k] = {std::log(std::abs(env(k))), 0.0};
+      for (long k = 1; k < n - 1; ++k) h[dftlen - k] = h[k];
+      plan.exec(h.data(), 1.0 / double(dftlen), false);
+      out(0, j) = h[0].r;
+      for (long k = 1; k <= order; ++k) out(k, j) = 2 * h[k].r;
+    } catch (const std::exception& e) {
+#ifdef _OPENMP
+#pragma omp critical
+#endif
+      if (!failed) { failed = true; error = e.what(); }
+    }
+  }
+  if (failed) throw std::runtime_error(error);
   return out;
+}
+
+arma::vec hspec2fwcep(const arma::cx_vec& C, double fs, long order) {
+  return hspec2fwcep(arma::cx_mat(C), fs, order, 1).col(0);
 }
 
 arma::vec fwcep2hspec(const arma::vec& fwcep, double fs, long dftlen) {
