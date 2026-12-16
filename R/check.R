@@ -30,3 +30,10 @@
 }
 # MATLAB's round: halves away from zero
 .mround <- function(v) sign(v) * floor(abs(v) + 0.5)
+# OpenMP threads for the C++ loops that use them: option covarepr.threads (default 2, CRAN's limit). Results do not
+# depend on it.
+.threads <- function() {
+  n <- getOption("covarepr.threads", 2L)
+  if (!is.numeric(n) || length(n) != 1 || !is.finite(n) || n < 1) stop("option covarepr.threads must be a positive whole number", call. = FALSE)
+  as.integer(n)
+}

@@ -59,3 +59,18 @@ test_that("se_vq matches MATLAB", {
     expect_parity(r, f$GCI, rel = 0, abs = 0, label = f$case)
   })
 })
+test_that("daless filtering is bit-identical to conv() and to itself across thread counts", {
+  dec <- covarepr:::cvp_do_daless_decomp_raw
+  fs <- 16000
+  delta <- numeric(2001); delta[1001] <- 1
+  H <- dec(delta, fs, 0:6)$y                       # row k: the wavelet of scale k - 1, exactly
+  set.seed(3); x <- rnorm(5000)
+  xi <- x; xi[c(100, 2500)] <- c(Inf, NA)          # non-finite input keeps conv()'s NaN spread
+  for (s in list(x, xi)) {
+    y1 <- dec(s, fs, 0:6, 1L)$y
+    expect_identical(dec(s, fs, 0:6, 4L)$y, y1)
+    for (k in 1:7) expect_identical(y1[k, ], covarepr:::cvp_conv(s, H[k, ])[1001:(1000 + length(s))])
+  }
+  old <- options(covarepr.threads = 4); p4 <- cvp_peakslope(x, fs); options(old)
+  expect_identical(p4, cvp_peakslope(x, fs))
+})

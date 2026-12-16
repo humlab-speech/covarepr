@@ -413,16 +413,16 @@ cvp_vad_drugman_raw <- function(wave, fs, mfcc, sadjadi, novel) {
     .Call(`_covarepr_cvp_vad_drugman_raw`, wave, fs, mfcc, sadjadi, novel)
 }
 
-cvp_peakslope_raw <- function(s, fs) {
-    .Call(`_covarepr_cvp_peakslope_raw`, s, fs)
+cvp_peakslope_raw <- function(s, fs, threads = 1L) {
+    .Call(`_covarepr_cvp_peakslope_raw`, s, fs, threads)
 }
 
-cvp_mdq_raw <- function(res, fs, GCI) {
-    .Call(`_covarepr_cvp_mdq_raw`, res, fs, GCI)
+cvp_mdq_raw <- function(res, fs, GCI, threads = 1L) {
+    .Call(`_covarepr_cvp_mdq_raw`, res, fs, GCI, threads)
 }
 
-cvp_do_daless_decomp_raw <- function(s, fs, i) {
-    .Call(`_covarepr_cvp_do_daless_decomp_raw`, s, fs, i)
+cvp_do_daless_decomp_raw <- function(s, fs, i, threads = 1L) {
+    .Call(`_covarepr_cvp_do_daless_decomp_raw`, s, fs, i, threads)
 }
 
 cvp_cpp_raw <- function(x, fs, smooth, norm) {

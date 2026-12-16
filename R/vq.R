@@ -23,7 +23,7 @@
 #' @export
 cvp_peakslope <- function(s, fs) {
   fn <- "peakslope"
-  r <- cvp_peakslope_raw(.signal(s, fn, "s"), .rate(fs, fn))
+  r <- cvp_peakslope_raw(.signal(s, fn, "s"), .rate(fs, fn), .threads())
   colnames(r) <- c("time", "slope")
   r
 }
@@ -51,7 +51,7 @@ cvp_peakslope <- function(s, fs) {
 #' @export
 cvp_mdq <- function(res, fs, GCI) {
   fn <- "mdq"
-  r <- cvp_mdq_raw(.signal(res, fn, "res"), .rate(fs, fn), .signal(GCI, fn, "GCI"))
+  r <- cvp_mdq_raw(.signal(res, fn, "res"), .rate(fs, fn), .signal(GCI, fn, "GCI"), .threads())
   colnames(r) <- c("time", "mdq")
   r
 }

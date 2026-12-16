@@ -1343,40 +1343,43 @@ BEGIN_RCPP
 END_RCPP
 }
 // cvp_peakslope_raw
-arma::mat cvp_peakslope_raw(const arma::vec& s, double fs);
-RcppExport SEXP _covarepr_cvp_peakslope_raw(SEXP sSEXP, SEXP fsSEXP) {
+arma::mat cvp_peakslope_raw(const arma::vec& s, double fs, int threads);
+RcppExport SEXP _covarepr_cvp_peakslope_raw(SEXP sSEXP, SEXP fsSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type s(sSEXP);
     Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_peakslope_raw(s, fs));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_peakslope_raw(s, fs, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // cvp_mdq_raw
-arma::mat cvp_mdq_raw(const arma::vec& res, double fs, const arma::vec& GCI);
-RcppExport SEXP _covarepr_cvp_mdq_raw(SEXP resSEXP, SEXP fsSEXP, SEXP GCISEXP) {
+arma::mat cvp_mdq_raw(const arma::vec& res, double fs, const arma::vec& GCI, int threads);
+RcppExport SEXP _covarepr_cvp_mdq_raw(SEXP resSEXP, SEXP fsSEXP, SEXP GCISEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type res(resSEXP);
     Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type GCI(GCISEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_mdq_raw(res, fs, GCI));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_mdq_raw(res, fs, GCI, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // cvp_do_daless_decomp_raw
-Rcpp::List cvp_do_daless_decomp_raw(const arma::vec& s, double fs, const arma::vec& i);
-RcppExport SEXP _covarepr_cvp_do_daless_decomp_raw(SEXP sSEXP, SEXP fsSEXP, SEXP iSEXP) {
+Rcpp::List cvp_do_daless_decomp_raw(const arma::vec& s, double fs, const arma::vec& i, int threads);
+RcppExport SEXP _covarepr_cvp_do_daless_decomp_raw(SEXP sSEXP, SEXP fsSEXP, SEXP iSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type s(sSEXP);
     Rcpp::traits::input_parameter< double >::type fs(fsSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type i(iSEXP);
-    rcpp_result_gen = Rcpp::wrap(cvp_do_daless_decomp_raw(s, fs, i));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_do_daless_decomp_raw(s, fs, i, threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1513,9 +1516,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_vad_mfcc_raw", (DL_FUNC) &_covarepr_cvp_vad_mfcc_raw, 2},
     {"_covarepr_cvp_vad_drugman_features_raw", (DL_FUNC) &_covarepr_cvp_vad_drugman_features_raw, 2},
     {"_covarepr_cvp_vad_drugman_raw", (DL_FUNC) &_covarepr_cvp_vad_drugman_raw, 5},
-    {"_covarepr_cvp_peakslope_raw", (DL_FUNC) &_covarepr_cvp_peakslope_raw, 2},
-    {"_covarepr_cvp_mdq_raw", (DL_FUNC) &_covarepr_cvp_mdq_raw, 3},
-    {"_covarepr_cvp_do_daless_decomp_raw", (DL_FUNC) &_covarepr_cvp_do_daless_decomp_raw, 3},
+    {"_covarepr_cvp_peakslope_raw", (DL_FUNC) &_covarepr_cvp_peakslope_raw, 3},
+    {"_covarepr_cvp_mdq_raw", (DL_FUNC) &_covarepr_cvp_mdq_raw, 4},
+    {"_covarepr_cvp_do_daless_decomp_raw", (DL_FUNC) &_covarepr_cvp_do_daless_decomp_raw, 4},
     {"_covarepr_cvp_cpp_raw", (DL_FUNC) &_covarepr_cvp_cpp_raw, 4},
     {"_covarepr_cvp_get_vq_params_raw", (DL_FUNC) &_covarepr_cvp_get_vq_params_raw, 4},
     {NULL, NULL, 0}

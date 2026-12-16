@@ -4,7 +4,7 @@
 
 namespace cvp {
 
-arma::mat mdq(const arma::vec& res, double fs, const arma::vec& gci_s) {
+arma::mat mdq(const arma::vec& res, double fs, const arma::vec& gci_s, int threads) {
   if (!gci_s.is_finite()) throw std::invalid_argument("mdq: GCI must be finite");
   arma::vec rounded(gci_s.n_elem);
   for (arma::uword k = 0; k < gci_s.n_elem; ++k) rounded(k) = std::round(gci_s(k) * fs) + 1;
@@ -14,7 +14,7 @@ arma::mat mdq(const arma::vec& res, double fs, const arma::vec& gci_s) {
   const arma::vec scales = arma::regspace(2, 6);   // 2000, 1000, 500, 250, 125 Hz
   const double searchRate = 0.2;
   arma::vec m(ng, arma::fill::zeros);
-  const arma::mat yn = do_daless_decomp(res, fs, scales).y_norm;
+  const arma::mat yn = do_daless_decomp(res, fs, scales, threads).y_norm;
   const double N = static_cast<double>(res.n_elem);
   for (arma::uword n = 0; n < ng; ++n) {
     const double T0 = n == 0 ? G(1) - G(0) : G(n) - G(n - 1);

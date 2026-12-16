@@ -5,14 +5,14 @@
 
 namespace cvp {
 
-arma::mat peakslope(const arma::vec& s, double fs) {
+arma::mat peakslope(const arma::vec& s, double fs, int threads) {
   const long frameLen = std::lround((40.0 / 1000.0) * fs);
   const long frameShift = std::lround((10.0 / 1000.0) * fs);
   if (frameLen < 1 || frameShift < 1) throw std::invalid_argument("peakslope: sampling rate too low");
   const arma::vec scales = arma::regspace(0, 6);
   arma::mat y(scales.n_elem, s.n_elem, arma::fill::zeros);
   for (arma::uword n = 0; n < scales.n_elem; ++n) {
-    const arma::vec yi = do_daless_filt(s, daless_mw(scales, static_cast<int>(n) + 1, fs));
+    const arma::vec yi = do_daless_filt(s, daless_mw(scales, static_cast<int>(n) + 1, fs), threads);
     if (!yi.is_empty()) y.row(n) = yi.t();
   }
   const long N = static_cast<long>(s.n_elem);

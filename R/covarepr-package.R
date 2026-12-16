@@ -19,6 +19,10 @@
 #' Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz follow COVAREP
 #' most closely.
 #'
+#' Option `covarepr.threads` (default 2) sets the number of OpenMP threads for
+#' the wavelet filtering in [cvp_peakslope()] and [cvp_mdq()]. Results are the
+#' same for any number of threads; builds without OpenMP use one.
+#'
 #' @references
 #'   \insertAllCited{}
 #'

@@ -3,12 +3,12 @@
 #include "alg_vq.h"
 
 // [[Rcpp::export]]
-arma::mat cvp_peakslope_raw(const arma::vec& s, double fs) { return cvp::peakslope(s, fs); }
+arma::mat cvp_peakslope_raw(const arma::vec& s, double fs, int threads = 1) { return cvp::peakslope(s, fs, threads); }
 // [[Rcpp::export]]
-arma::mat cvp_mdq_raw(const arma::vec& res, double fs, const arma::vec& GCI) { return cvp::mdq(res, fs, GCI); }
+arma::mat cvp_mdq_raw(const arma::vec& res, double fs, const arma::vec& GCI, int threads = 1) { return cvp::mdq(res, fs, GCI, threads); }
 // [[Rcpp::export]]
-Rcpp::List cvp_do_daless_decomp_raw(const arma::vec& s, double fs, const arma::vec& i) {
-  const cvp::Daless d = cvp::do_daless_decomp(s, fs, i);
+Rcpp::List cvp_do_daless_decomp_raw(const arma::vec& s, double fs, const arma::vec& i, int threads = 1) {
+  const cvp::Daless d = cvp::do_daless_decomp(s, fs, i, threads);
   return Rcpp::List::create(Rcpp::Named("y") = d.y, Rcpp::Named("y_norm") = d.y_norm);
 }
 // [[Rcpp::export]]
