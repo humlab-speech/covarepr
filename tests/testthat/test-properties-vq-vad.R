@@ -19,7 +19,7 @@ test_that("mdq is invariant to GCI order and duplicates and zero outside", {
   v <- contract_vowel(fs, 0.4, 120)
   g <- cvp_gci_sedreams(v, fs, 120, 1)$gci
   g <- g[g > 0]
-  res <- as.numeric(seq_len(length(v)) %% round(fs / 120) == 0)
+  res <- as.numeric(seq_along(v) %% round(fs / 120) == 0)
   m <- cvp_mdq(res, fs, g)
   expect_identical(ncol(m), 2L)
   expect_equal(nrow(m), length(unique(g)))
