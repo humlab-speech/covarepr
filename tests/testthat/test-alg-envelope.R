@@ -123,3 +123,9 @@ test_that("phase_rpspd matches MATLAB given the same random draws", {
   expect_equal(dim(r$PE), c(1, 6))
   expect_error(cvp_phase_rpspd(list(), 16000), "^phase_rpspd: ")
 })
+test_that("env_te does not depend on the number of threads", {
+  set.seed(4)
+  S <- t(apply(matrix(rnorm(12 * 256), 12), 1, stats::fft))
+  old <- options(covarepr.threads = 1); r1 <- cvp_env_te(S, 20); options(covarepr.threads = 4); r4 <- cvp_env_te(S, 20); options(old)
+  expect_identical(r4, r1)
+})

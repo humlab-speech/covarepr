@@ -21,6 +21,12 @@ arma::cx_vec gba2hspec_frame(double g, const arma::vec& b, const arma::vec& a, l
 // Multi-frame form (one frame per row of b and a; either may be empty). g has one value per frame.
 arma::cx_mat gba2hspec_frames(const arma::vec& g, const arma::mat& b, const arma::mat& a, long dftlen);
 
+// The iteration of envelope/env_te.m on one full log-amplitude spectrum per column of A. win: the half smoothing
+// window of length order + 1 (empty: no window). lV: half spectra (one column each) of the final cepstra; cc: final
+// cepstra of the columns that never converged; n: iterations. Errors start "env_te: "
+struct EnvTeIter { arma::cx_mat lV; arma::mat cc; int n; };
+EnvTeIter env_te_iterate(const arma::mat& A, int order, const arma::vec& win, int maxit, double dblim, int threads = 1);
+
 }
 
 #include "rng.h"

@@ -381,6 +381,10 @@ cvp_gba2hspec_frames_raw <- function(g, b, a, dftlen) {
     .Call(`_covarepr_cvp_gba2hspec_frames_raw`, g, b, a, dftlen)
 }
 
+cvp_env_te_iterate_raw <- function(A, order, win, maxit, dblim, threads) {
+    .Call(`_covarepr_cvp_env_te_iterate_raw`, A, order, win, maxit, dblim, threads)
+}
+
 cvp_drugman_unwrapping_raw <- function(x, Nfft, u) {
     .Call(`_covarepr_cvp_drugman_unwrapping_raw`, x, Nfft, u)
 }

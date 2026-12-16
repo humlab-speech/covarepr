@@ -302,8 +302,6 @@ cvp_env_xlp_avs <- function(s, p, m = NULL) {
   }
   if (order != trunc(order) || order < 1) .fail(fn, "order must be a whole number between 1 and dftlen/2 - 1")
   A <- fnlog(abs(S))
-  nr <- nrow(S)
-  cc <- matrix(0, nr, 1 + order)
   half <- N %/% 2 + 1
   mirror <- function(h) cbind(h, Conj(h[, (ncol(h) - 1):2, drop = FALSE]))
   if (bitwAnd(mode, 512L)) {
@@ -314,47 +312,8 @@ cvp_env_xlp_avs <- function(s, p, m = NULL) {
     if (length(r) && r[1] <= half) A[, r] <- fnlog(abs(pE[, r]))
     A <- mirror(A[, 1:half, drop = FALSE])
   }
-  # The loop keeps one spectrum per column, so mvfft needs no transposes. Same values and operations as row-wise
-  # (row sums still go through rowSums), hence the same bits.
-  A <- t(A)
-  A0 <- A
-  n <- 0
-  lVf <- matrix(NA_complex_, N, nr)
-  idxf <- seq_len(nr)
-  lV <- NULL
-  cc <- t(cc)
-  ccN <- matrix(0, N, nr)                         # cc zero-padded to N
-  while (n < maxit) {
-    cca <- Re(stats::mvfft(A, inverse = TRUE)) / N
-    ccp <- rbind(cca[1, ], 2 * cca[2:(1 + order), , drop = FALSE])
-    if (bitwAnd(mode, 1L)) {
-      Eo <- sqrt(rowSums(t(2 * cca[if (order + 2 <= N / 2) (order + 2):(N / 2) else integer(0), , drop = FALSE])^2))
-      Ei <- sqrt(rowSums(t(ccp[1:(order + 1), , drop = FALSE])^2))
-      lambda <- (Ei + Eo) / Ei
-      cc <- (win %o% lambda) * (ccp - cc) + cc    # Eq. (5) in the reference
-    } else cc <- ccp
-    ccN[seq_len(1 + order), ] <- cc
-    lV <- stats::mvfft(ccN)
-    rlV <- Re(lV)
-    A <- pmax(A, rlV)
-    D <- A0 - rlV
-    maxdiff <- vapply(seq_len(ncol(D)), function(j) max(D[, j]), 0)
-    n <- n + 1
-    idx <- maxdiff <= dblim
-    if (any(idx)) {
-      lVf[, idxf[idx]] <- lV[, idx]
-      if (all(idx) || n >= maxit) {
-        if (!all(idx)) .fail(fn, "rows converged in the last iteration while others did not (COVAREP's assignment fails)")
-      }
-      idxf <- idxf[!idx]
-      A <- A[, !idx, drop = FALSE]; cc <- cc[, !idx, drop = FALSE]; A0 <- A0[, !idx, drop = FALSE]
-      ccN <- ccN[, !idx, drop = FALSE]
-    }
-    if (ncol(A) == 0) { lV <- NULL; break }
-  }
-  if (length(idxf)) lVf[, idxf] <- lV
-  lVf <- t(lVf[1:half, , drop = FALSE])
-  list(E = fnexp(lVf), cc = t(cc), n = n)
+  r <- cvp_env_te_iterate_raw(t(A), order, if (bitwAnd(mode, 1L)) win else numeric(0), maxit, dblim, .threads())
+  list(E = fnexp(t(r$lV)), cc = t(r$cc), n = as.double(r$n))
 }
 
 #' True envelope of a spectrum

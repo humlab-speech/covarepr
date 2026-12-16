@@ -1238,6 +1238,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_env_te_iterate_raw
+Rcpp::List cvp_env_te_iterate_raw(const arma::mat& A, int order, const arma::vec& win, int maxit, double dblim, int threads);
+RcppExport SEXP _covarepr_cvp_env_te_iterate_raw(SEXP ASEXP, SEXP orderSEXP, SEXP winSEXP, SEXP maxitSEXP, SEXP dblimSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type A(ASEXP);
+    Rcpp::traits::input_parameter< int >::type order(orderSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type win(winSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< double >::type dblim(dblimSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_env_te_iterate_raw(A, order, win, maxit, dblim, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_drugman_unwrapping_raw
 Rcpp::List cvp_drugman_unwrapping_raw(const arma::vec& x, double Nfft, const std::vector<double>& u);
 RcppExport SEXP _covarepr_cvp_drugman_unwrapping_raw(SEXP xSEXP, SEXP NfftSEXP, SEXP uSEXP) {
@@ -1508,6 +1524,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_fchtgram_raw", (DL_FUNC) &_covarepr_cvp_fchtgram_raw, 6},
     {"_covarepr_cvp_gba2hspec_frame_raw", (DL_FUNC) &_covarepr_cvp_gba2hspec_frame_raw, 4},
     {"_covarepr_cvp_gba2hspec_frames_raw", (DL_FUNC) &_covarepr_cvp_gba2hspec_frames_raw, 4},
+    {"_covarepr_cvp_env_te_iterate_raw", (DL_FUNC) &_covarepr_cvp_env_te_iterate_raw, 6},
     {"_covarepr_cvp_drugman_unwrapping_raw", (DL_FUNC) &_covarepr_cvp_drugman_unwrapping_raw, 3},
     {"_covarepr_cvp_hspec2spec_raw", (DL_FUNC) &_covarepr_cvp_hspec2spec_raw, 2},
     {"_covarepr_cvp_hspec2fwcep_raw", (DL_FUNC) &_covarepr_cvp_hspec2fwcep_raw, 3},

@@ -19,6 +19,11 @@ arma::cx_vec cvp_gba2hspec_frame_raw(double g, const arma::vec& b, const arma::v
 arma::cx_mat cvp_gba2hspec_frames_raw(const arma::vec& g, const arma::mat& b, const arma::mat& a, double dftlen) {
   return cvp::gba2hspec_frames(g, b, a, static_cast<long>(dftlen));
 }
+// [[Rcpp::export]]
+Rcpp::List cvp_env_te_iterate_raw(const arma::mat& A, int order, const arma::vec& win, int maxit, double dblim, int threads) {
+  const cvp::EnvTeIter r = cvp::env_te_iterate(A, order, win, maxit, dblim, threads);
+  return Rcpp::List::create(Rcpp::Named("lV") = r.lV, Rcpp::Named("cc") = r.cc, Rcpp::Named("n") = r.n);
+}
 
 #include "rng_r.h"
 // [[Rcpp::export]]
