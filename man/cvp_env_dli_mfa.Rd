@@ -39,6 +39,7 @@ Other spectral envelope estimation:
 \code{\link[=cvp_env_interp]{cvp_env_interp()}},
 \code{\link[=cvp_env_te]{cvp_env_te()}},
 \code{\link[=cvp_env_xlp_avs]{cvp_env_xlp_avs()}},
+\code{\link[=cvp_mcep_te]{cvp_mcep_te()}},
 \code{\link[=cvp_phase_rpspd]{cvp_phase_rpspd()}},
 \code{\link[=cvp_polystab2]{cvp_polystab2()}}
 }

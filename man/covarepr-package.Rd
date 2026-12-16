@@ -33,6 +33,7 @@ most closely.
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://humlab-speech.github.io/covarepr/}
   \item \url{https://github.com/humlab-speech/covarepr}
   \item Report bugs at \url{https://github.com/humlab-speech/covarepr/issues}
 }

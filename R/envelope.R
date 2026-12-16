@@ -388,6 +388,40 @@ cvp_env_te <- function(S, order, mode = 513, maxit = 200, prec = 2, presmooth_fa
           .number(presmooth_factor, fn, "presmooth_factor"), gamma, fn)
 }
 
+#' Mel cepstrum of the true envelope, as `COVAREP_feature_extraction`
+#'
+#' The chain COVAREP uses for its MCEP features: the half spectra of the sinusoidal frames go through
+#' `hspec2spec`, then `env_te` of order `round(0.5 * fs / f0)` per frame (frames of equal order are
+#' processed together), then `hspec2fwcep` of the conjugated envelope. The envelope `E`, which the
+#' MATLAB script discards, is returned too.
+#'
+#' @param frames Frames from `cvp_sin_analysis(..., frames_keepspec = TRUE)$frames` (each with `S` and `f0`).
+#' @param fs Sampling rate in Hz.
+#' @param order Order of the mel cepstrum (default 24).
+#' @return A list: `E` (one half-spectrum envelope per row, in frame order), `mcep` (one row of `order + 1`
+#'   coefficients per frame) and `te_order` (the `env_te` order of each frame).
+#' @family spectral envelope estimation
+#' @export
+cvp_mcep_te <- function(frames, fs, order = 24) {
+  fn <- "mcep_te"
+  fs <- .rate(fs, fn); order <- .whole(order, fn, "order")
+  if (!is.list(frames) || !length(frames) || !all(vapply(frames, function(f) is.list(f) && !is.null(f$S) && is.numeric(f$f0), TRUE)))
+    .fail(fn, "frames must be a list of frames with S and f0 (cvp_sin_analysis with frames_keepspec = TRUE)")
+  M <- length(frames)
+  te <- .mround(0.5 * fs / vapply(frames, function(f) f$f0, 0))
+  spec <- matrix(cvp_hspec2spec_raw(do.call(rbind, lapply(frames, function(f) as.complex(f$S))), TRUE), M)
+  E <- NULL
+  mcep <- matrix(0, M, order + 1)
+  for (o in sort(unique(te))) {
+    idx <- which(te == o)
+    Eo <- cvp_env_te(spec[idx, , drop = FALSE], o)$E
+    if (is.null(E)) E <- matrix(0i, M, ncol(Eo))
+    E[idx, ] <- Eo
+    for (k in seq_along(idx)) mcep[idx[k], ] <- cvp_hspec2fwcep_raw(Conj(Eo[k, ]), fs, order)
+  }
+  list(E = E, mcep = mcep, te_order = te)
+}
+
 # Log amplitude as MATLAB's log: complex for negative or complex input, real when no imaginary part remains
 .logamp <- function(a) { l <- log(as.complex(a)); if (all(Im(l) == 0)) Re(l) else l }
 .frames <- function(af, fn, single = FALSE) {
