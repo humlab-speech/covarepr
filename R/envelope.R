@@ -286,12 +286,6 @@ cvp_env_xlp_avs <- function(s, p, m = NULL) {
 .genlog <- function(x, gamma) if (gamma == 0) log(x) else (x^gamma - 1) / gamma
 .igenlog <- function(y, gamma) if (gamma == 0) exp(y) else exp(log(gamma * y + 1) / gamma)
 .hamming <- function(L) if (L == 1) 1 else 0.54 - 0.46 * cos(2 * pi * (0:(L - 1)) / (L - 1))
-# Row-wise transforms of a matrix
-.rfft <- function(M, n = ncol(M)) {
-  if (n > ncol(M)) M <- cbind(M, matrix(0, nrow(M), n - ncol(M)))
-  t(matrix(stats::mvfft(t(M)), n, nrow(M)))
-}
-.rifft_re <- function(M) t(matrix(Re(stats::mvfft(t(M), inverse = TRUE)), ncol(M), nrow(M))) / ncol(M)
 
 .env_te <- function(S, order, mode, maxit, prec, pf, gamma, fn) {
   if (ncol(S) == 1) S <- t(S)
@@ -320,38 +314,47 @@ cvp_env_xlp_avs <- function(s, p, m = NULL) {
     if (length(r) && r[1] <= half) A[, r] <- fnlog(abs(pE[, r]))
     A <- mirror(A[, 1:half, drop = FALSE])
   }
+  # The loop keeps one spectrum per column, so mvfft needs no transposes. Same values and operations as row-wise
+  # (row sums still go through rowSums), hence the same bits.
+  A <- t(A)
   A0 <- A
   n <- 0
-  lVf <- matrix(NA_complex_, nr, N)
+  lVf <- matrix(NA_complex_, N, nr)
   idxf <- seq_len(nr)
   lV <- NULL
+  cc <- t(cc)
+  ccN <- matrix(0, N, nr)                         # cc zero-padded to N
   while (n < maxit) {
-    cca <- .rifft_re(A)
-    ccp <- cbind(cca[, 1], 2 * cca[, 2:(1 + order), drop = FALSE])
+    cca <- Re(stats::mvfft(A, inverse = TRUE)) / N
+    ccp <- rbind(cca[1, ], 2 * cca[2:(1 + order), , drop = FALSE])
     if (bitwAnd(mode, 1L)) {
-      Eo <- sqrt(rowSums((2 * cca[, if (order + 2 <= N / 2) (order + 2):(N / 2) else integer(0), drop = FALSE])^2))
-      Ei <- sqrt(rowSums(ccp[, 1:(order + 1), drop = FALSE]^2))
+      Eo <- sqrt(rowSums(t(2 * cca[if (order + 2 <= N / 2) (order + 2):(N / 2) else integer(0), , drop = FALSE])^2))
+      Ei <- sqrt(rowSums(t(ccp[1:(order + 1), , drop = FALSE])^2))
       lambda <- (Ei + Eo) / Ei
-      cc <- (lambda %o% win) * (ccp - cc) + cc    # Eq. (5) in the reference
+      cc <- (win %o% lambda) * (ccp - cc) + cc    # Eq. (5) in the reference
     } else cc <- ccp
-    lV <- .rfft(cc, N)
-    A <- pmax(A, Re(lV))
-    maxdiff <- apply(A0 - Re(lV), 1, max)
+    ccN[seq_len(1 + order), ] <- cc
+    lV <- stats::mvfft(ccN)
+    rlV <- Re(lV)
+    A <- pmax(A, rlV)
+    D <- A0 - rlV
+    maxdiff <- vapply(seq_len(ncol(D)), function(j) max(D[, j]), 0)
     n <- n + 1
     idx <- maxdiff <= dblim
     if (any(idx)) {
-      lVf[idxf[idx], ] <- lV[idx, ]
+      lVf[, idxf[idx]] <- lV[, idx]
       if (all(idx) || n >= maxit) {
         if (!all(idx)) .fail(fn, "rows converged in the last iteration while others did not (COVAREP's assignment fails)")
       }
       idxf <- idxf[!idx]
-      A <- A[!idx, , drop = FALSE]; cc <- cc[!idx, , drop = FALSE]; A0 <- A0[!idx, , drop = FALSE]
+      A <- A[, !idx, drop = FALSE]; cc <- cc[, !idx, drop = FALSE]; A0 <- A0[, !idx, drop = FALSE]
+      ccN <- ccN[, !idx, drop = FALSE]
     }
-    if (nrow(A) == 0) { lV <- NULL; break }
+    if (ncol(A) == 0) { lV <- NULL; break }
   }
-  if (length(idxf)) lVf[idxf, ] <- lV
-  lVf <- lVf[, 1:half, drop = FALSE]
-  list(E = fnexp(lVf), cc = cc, n = n)
+  if (length(idxf)) lVf[, idxf] <- lV
+  lVf <- t(lVf[1:half, , drop = FALSE])
+  list(E = fnexp(lVf), cc = t(cc), n = n)
 }
 
 #' True envelope of a spectrum
