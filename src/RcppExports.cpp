@@ -1180,6 +1180,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_nearest_first_raw
+Rcpp::IntegerVector cvp_nearest_first_raw(const arma::vec& k, const arma::vec& t);
+RcppExport SEXP _covarepr_cvp_nearest_first_raw(SEXP kSEXP, SEXP tSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type k(kSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type t(tSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_nearest_first_raw(k, t));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_fcht_raw
 arma::cx_vec cvp_fcht_raw(const arma::vec& x, double ahat, double N, const arma::vec& ks);
 RcppExport SEXP _covarepr_cvp_fcht_raw(SEXP xSEXP, SEXP ahatSEXP, SEXP NSEXP, SEXP ksSEXP) {
@@ -1520,6 +1532,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_se_vq_raw", (DL_FUNC) &_covarepr_cvp_se_vq_raw, 4},
     {"_covarepr_cvp_mainlobebw_raw", (DL_FUNC) &_covarepr_cvp_mainlobebw_raw, 2},
     {"_covarepr_cvp_rd_msp_frame_raw", (DL_FUNC) &_covarepr_cvp_rd_msp_frame_raw, 4},
+    {"_covarepr_cvp_nearest_first_raw", (DL_FUNC) &_covarepr_cvp_nearest_first_raw, 2},
     {"_covarepr_cvp_fcht_raw", (DL_FUNC) &_covarepr_cvp_fcht_raw, 4},
     {"_covarepr_cvp_fchtgram_raw", (DL_FUNC) &_covarepr_cvp_fchtgram_raw, 6},
     {"_covarepr_cvp_gba2hspec_frame_raw", (DL_FUNC) &_covarepr_cvp_gba2hspec_frame_raw, 4},

@@ -1,4 +1,5 @@
 #include "alg_sinusoidal.h"
+#include <algorithm>
 #include <cmath>
 #include <complex>
 
@@ -80,6 +81,41 @@ RdFit rd_msp_frame(const arma::cx_vec& M, double fs, double f0, int search_metho
     r.Rd = m.x; r.err = m.fval;
   } else throw std::invalid_argument("rd_msp: search_method must be 1 or 2");
   return r;
+}
+
+
+arma::ivec nearest_first(const arma::vec& k, const arma::vec& t) {
+  const long P = k.n_elem;
+  arma::ivec out(t.n_elem);
+  bool sorted = !k.has_nan();
+  for (long j = 1; sorted && j < P; ++j) sorted = k(j - 1) <= k(j);
+  for (arma::uword q = 0; q < t.n_elem; ++q) {
+    const double tq = t(q);
+    long best = -1;
+    double bd = arma::datum::nan;
+    if (sorted && !std::isnan(tq)) {
+      // |k - t| is non-increasing below t and non-decreasing from t on (rounding is monotone): the first
+      // minimum is the leftmost of the equal values below t, or the first k >= t
+      const long pos = std::lower_bound(k.begin(), k.end(), tq) - k.begin();
+      if (pos > 0) {
+        long j = pos - 1;
+        const double dl = std::abs(k(j) - tq);
+        while (j > 0 && std::abs(k(j - 1) - tq) == dl) --j;
+        best = j; bd = dl;
+      }
+      if (pos < P) {
+        const double dr = std::abs(k(pos) - tq);
+        if (best < 0 || dr < bd) { best = pos; bd = dr; }
+      }
+    } else {
+      for (long j = 0; j < P; ++j) {
+        const double d = std::abs(k(j) - tq);
+        if (!std::isnan(d) && (best < 0 || d < bd)) { best = j; bd = d; }
+      }
+    }
+    out(q) = best;
+  }
+  return out;
 }
 
 }

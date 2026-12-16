@@ -261,9 +261,9 @@ cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
   pk <- cvp_v_findpeaks(log(Mod(S[1:(n / 2 + 1)])), quadratic = TRUE)
   k <- pk$k; v <- pk$v
   if (length(k) >= 1) {
-    D <- abs(outer(k, 1 + sins[1, ], "-"))
-    mi <- apply(D, 2, which.min)
-    mind <- D[cbind(mi, seq_len(max_h))]
+    tgt <- 1 + sins[1, ]
+    mi <- cvp_nearest_first_raw(k, tgt)            # which.min(abs(k - tgt[h])) for each harmonic h
+    mind <- abs(k[mi] - tgt)
     idx <- mind < step / 2
     sins[1, idx] <- k[mi[idx]] - 1
     sins[2, idx] <- exp(v[mi[idx]])

@@ -9,5 +9,8 @@
 * `cvp_env_te()` (and so `cvp_mcep_te()`): the iteration runs in C++ with real FFTs, as MATLAB's `ifft(..., 'symmetric')`
   and `fft`, and OpenMP across spectra. Relative error against the MATLAB fixtures drops from 2.4e-14 to 3.1e-15;
   iteration counts unchanged. `mcep_te` on a1 about 2.3 times faster.
+* `cvp_spec_getsins_f0()` (and so `cvp_sin_analysis()`): the nearest spectral peak of each harmonic is found by
+  binary search instead of a peaks-by-harmonics distance matrix; same result as `which.min`, bit-identical output,
+  `sin_analysis` on a1 about 1.7 times faster.
 * Vignettes `covarepr` and `voice-quality`; bundled 2.5 s speech sample in `inst/extdata`.
 * References are in `inst/REFERENCES.bib` and cited with Rdpack.

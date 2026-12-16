@@ -113,3 +113,15 @@ test_that("gen_analysis_times matches MATLAB", {
     expect_parity(as.vector(r), as.vector(f$r), label = case)
   }
 })
+test_that("nearest_first is which.min(abs(k - t)) per target", {
+  ref <- function(k, t) vapply(t, function(x) { w <- which.min(abs(k - x)); if (length(w)) w else NA_integer_ }, 0L)
+  set.seed(5)
+  for (i in 1:200) {
+    k <- sort(round(runif(sample(1:30, 1), 0, 50) * 2) / 2)   # ties and repeated values
+    t <- c(round(runif(20, -5, 55) * 2) / 2, k[1], k[length(k)])
+    expect_identical(covarepr:::cvp_nearest_first_raw(k, t), ref(k, t))
+    ku <- sample(k); ku[sample(length(ku), 1)] <- NaN            # unsorted, NaN: full scan
+    expect_identical(covarepr:::cvp_nearest_first_raw(ku, t), ref(ku, t))
+  }
+  expect_identical(covarepr:::cvp_nearest_first_raw(c(NaN, NaN), 1), NA_integer_)
+})
