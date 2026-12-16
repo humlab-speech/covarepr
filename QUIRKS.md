@@ -354,6 +354,11 @@ to compare with MATLAB exactly.
   others do not, MATLAB’s final assignment fails on sizes; the port
   errors. `winlen` (not implemented in MATLAB) not ported. The returned
   `cc` holds only the rows that never converged, as the `.m`.
+- `mcep_te`: the `COVAREP_feature_extraction` chain (`hspec2spec` -\>
+  `env_te` of order `round(0.5*fs/f0)` per frame -\> `hspec2fwcep` of
+  the conjugated envelope). Frames of equal order go through `env_te`
+  together; rows come back in frame order. `E` is returned although the
+  `.m` discards it. Frames need `S` (`frames_keepspec = TRUE`).
 - `env_dce_sfa`, `env_dce_mfa`: the `scale` option is not ported (the
   SFA branch fails in MATLAB: `af(n)` with undefined `n`; the MFA branch
   needs the `frq2*`/`barkcc2spec`/`fwcep2hspec` functions). Frames are

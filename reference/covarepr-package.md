@@ -48,6 +48,8 @@ and Signal Processing (ICASSP)*, 960–964.
 
 Useful links:
 
+- <https://humlab-speech.github.io/covarepr/>
+
 - <https://github.com/humlab-speech/covarepr>
 
 - Report bugs at <https://github.com/humlab-speech/covarepr/issues>

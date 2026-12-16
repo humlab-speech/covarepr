@@ -39,4 +39,5 @@ Other spectral envelope estimation:
 [`cvp_env_interp()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_interp.md),
 [`cvp_env_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_te.md),
 [`cvp_env_xlp_avs()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_xlp_avs.md),
+[`cvp_mcep_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_mcep_te.md),
 [`cvp_phase_rpspd()`](https://humlab-speech.github.io/covarepr/reference/cvp_phase_rpspd.md)

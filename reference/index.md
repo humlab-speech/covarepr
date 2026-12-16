@@ -93,52 +93,79 @@ Polarity, pitch, closure instants, inverse filtering and residuals.
 
 - [`cvp_drugmanunwrapping()`](https://humlab-speech.github.io/covarepr/reference/cvp_drugmanunwrapping.md)
   : Phase unwrapping by the Schur-Cohn zero count
+
 - [`cvp_fcht()`](https://humlab-speech.github.io/covarepr/reference/cvp_fcht.md)
   : Fan-chirp transform
+
 - [`cvp_fchtgram()`](https://humlab-speech.github.io/covarepr/reference/cvp_fchtgram.md)
   : Short-time fan-chirp transform
+
 - [`cvp_gba2hspec()`](https://humlab-speech.github.io/covarepr/reference/cvp_gba2hspec.md)
   : Spectrum from ARMA coefficients
+
 - [`cvp_env_dap()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_dap.md)
   : Discrete all-pole (DAP) envelope
+
 - [`cvp_env_dce_mfa()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_dce_mfa.md)
   : Discrete cepstrum envelope from sinusoids of several frames
+
 - [`cvp_env_dce_sfa()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_dce_sfa.md)
   : Discrete cepstrum envelope from sinusoids (single frame)
+
 - [`cvp_env_dli_mfa()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_dli_mfa.md)
   : Envelope from the derivative of the log amplitude (dLI-MFA)
+
 - [`cvp_env_extrap_sins_dcny()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_extrap_sins_dcny.md)
   : Add DC and Nyquist components to sinusoidal parameters
+
 - [`cvp_env_interp()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_interp.md)
   : Spectral envelope from sinusoidal parameters
+
 - [`cvp_env_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_te.md)
   : True envelope of a spectrum
+
 - [`cvp_env_xlp_avs()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_xlp_avs.md)
   : Linear prediction weighted by the average magnitude of the signal
   (AVS-XLP)
+
+- [`cvp_mcep_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_mcep_te.md)
+  :
+
+  Mel cepstrum of the true envelope, as `COVAREP_feature_extraction`
+
 - [`cvp_phase_rpspd()`](https://humlab-speech.github.io/covarepr/reference/cvp_phase_rpspd.md)
   : Relative phase shift (PD, RPS) of harmonics
+
 - [`cvp_env_fihr()`](https://humlab-speech.github.io/covarepr/reference/env_fihr.md)
   [`cvp_env_fihrzp()`](https://humlab-speech.github.io/covarepr/reference/env_fihr.md)
   : Linear prediction with the harmonic structure flattened
+
 - [`cvp_env_wlp_ste()`](https://humlab-speech.github.io/covarepr/reference/env_wlp_ste.md)
   [`cvp_env_swlp_ste()`](https://humlab-speech.github.io/covarepr/reference/env_wlp_ste.md)
   : Weighted linear prediction with short-time energy weighting
+
 - [`cvp_circmap()`](https://humlab-speech.github.io/covarepr/reference/cvp_circmap.md)
   : Circular colour map
+
 - [`cvp_delay2spec()`](https://humlab-speech.github.io/covarepr/reference/cvp_delay2spec.md)
   : Spectrum of a time delay
+
 - [`cvp_spec2hspec()`](https://humlab-speech.github.io/covarepr/reference/cvp_spec2hspec.md)
   : Half spectrum of a full spectrum
+
 - [`cvp_spec_derivative()`](https://humlab-speech.github.io/covarepr/reference/cvp_spec_derivative.md)
   : Spectrum of the time derivative
+
 - [`cvp_wrappednormestim()`](https://humlab-speech.github.io/covarepr/reference/cvp_wrappednormestim.md)
   : Wrapped normal parameters from angles
+
 - [`cvp_wrappednormrnd()`](https://humlab-speech.github.io/covarepr/reference/cvp_wrappednormrnd.md)
   : Random wrapped normal angles
+
 - [`cvp_wrappednormpdf()`](https://humlab-speech.github.io/covarepr/reference/wrappednorm.md)
   [`cvp_wrappednormcdf()`](https://humlab-speech.github.io/covarepr/reference/wrappednorm.md)
   : Wrapped normal distribution
+
 - [`cvp_hspec2minphaseloghspec()`](https://humlab-speech.github.io/covarepr/reference/minphase.md)
   [`cvp_hspec2minphasehspec()`](https://humlab-speech.github.io/covarepr/reference/minphase.md)
   [`cvp_spec2minphasespec()`](https://humlab-speech.github.io/covarepr/reference/minphase.md)
