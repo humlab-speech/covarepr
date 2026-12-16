@@ -35,6 +35,16 @@ Signals are numeric vectors holding one channel; `fs` is the sampling
 rate in Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz
 follow COVAREP most closely.
 
+Option `covarepr.threads` (default 2) sets the number of OpenMP threads
+for the wavelet filtering in
+[`cvp_peakslope()`](https://humlab-speech.github.io/covarepr/reference/cvp_peakslope.md)
+and
+[`cvp_mdq()`](https://humlab-speech.github.io/covarepr/reference/cvp_mdq.md)
+and the iteration of
+[`cvp_env_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_te.md).
+Results are the same for any number of threads; builds without OpenMP
+use one.
+
 ## References
 
 Degottex G, Kane J, Drugman T, Raitio T, Scherer S (2014). “COVAREP – a

@@ -353,7 +353,9 @@ to compare with MATLAB exactly.
   errors up front). If some rows converge in the last iteration while
   others do not, MATLAB’s final assignment fails on sizes; the port
   errors. `winlen` (not implemented in MATLAB) not ported. The returned
-  `cc` holds only the rows that never converged, as the `.m`.
+  `cc` holds only the rows that never converged, as the `.m`. As
+  MATLAB’s `ifft(A, 'symmetric')`, the iteration reads only bins 0..N/2
+  of the log amplitude, and the maxima skip NaN as MATLAB’s `max`.
 - `mcep_te`: the `COVAREP_feature_extraction` chain (`hspec2spec` -\>
   `env_te` of order `round(0.5*fs/f0)` per frame -\> `hspec2fwcep` of
   the conjugated envelope). Frames of equal order go through `env_te`

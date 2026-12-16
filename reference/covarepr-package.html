@@ -56,6 +56,10 @@ recordings, using the algorithms of the COVAREP voice analysis repository.</p>
 <p>Signals are numeric vectors holding one channel; <code>fs</code> is the sampling rate in
 Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz follow COVAREP
 most closely.</p>
+<p>Option <code>covarepr.threads</code> (default 2) sets the number of OpenMP threads for
+the wavelet filtering in <code><a href="cvp_peakslope.html">cvp_peakslope()</a></code> and <code><a href="cvp_mdq.html">cvp_mdq()</a></code> and the iteration of
+<code><a href="cvp_env_te.html">cvp_env_te()</a></code>. Results are the
+same for any number of threads; builds without OpenMP use one.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

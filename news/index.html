@@ -41,6 +41,12 @@
 <li>
 <code><a href="../reference/cvp_mcep_te.html">cvp_mcep_te()</a></code>: COVAREP’s mel cepstrum of the true envelope (the <code>COVAREP_feature_extraction</code> chain), also returning the envelopes.</li>
 <li>Voice quality, voice activity, creaky voice, EGG, formant, envelope, sinusoidal and HMPD vocoder functions.</li>
+<li>
+<code><a href="../reference/cvp_peakslope.html">cvp_peakslope()</a></code> and <code><a href="../reference/cvp_mdq.html">cvp_mdq()</a></code>: faster wavelet filtering (zero taps skipped, outputs blocked in registers, OpenMP across outputs; option <code>covarepr.threads</code>, default 2). Output is bit-identical to the previous build for any thread count.</li>
+<li>
+<code><a href="../reference/cvp_env_te.html">cvp_env_te()</a></code> (and so <code><a href="../reference/cvp_mcep_te.html">cvp_mcep_te()</a></code>): the iteration runs in C++ with real FFTs, as MATLAB’s <code>ifft(..., 'symmetric')</code> and <code>fft</code>, and OpenMP across spectra. Relative error against the MATLAB fixtures drops from 2.4e-14 to 3.1e-15; iteration counts unchanged. <code>mcep_te</code> on a1 about 2.3 times faster.</li>
+<li>
+<code><a href="../reference/cvp_spec_getsins_f0.html">cvp_spec_getsins_f0()</a></code> (and so <code><a href="../reference/cvp_sin_analysis.html">cvp_sin_analysis()</a></code>): the nearest spectral peak of each harmonic is found by binary search instead of a peaks-by-harmonics distance matrix; same result as <code>which.min</code>, bit-identical output, <code>sin_analysis</code> on a1 about 1.7 times faster.</li>
 <li>Vignettes <code>covarepr</code> and <code>voice-quality</code>; bundled 2.5 s speech sample in <code>inst/extdata</code>.</li>
 <li>References are in <code>inst/REFERENCES.bib</code> and cited with Rdpack.</li>
 </ul></div>
