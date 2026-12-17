@@ -272,10 +272,11 @@ uses `tic`/`toc` (`tools/matlab/bench_baseline.m`) and covarepr `bench::mark()` 
 (`tools/bench/bench_stages.R`). The two recordings are a 4 s sustained vowel at 44.1 kHz (`a1`) and 3 s of read
 speech at 16 kHz (`arctic_a0007`).
 
-The comparison is not strictly like for like. covarepr is compiled without OpenMP and with single-threaded pocketfft,
-while MATLAB may use up to ten threads. The covarepr timings include the R-level argument checks and conversion.
+The comparison is not strictly like for like. covarepr uses two OpenMP threads by default (option
+`covarepr.threads`) in the wavelet filtering of `mdq` and `peakslope`, across spectra in `env_te`, and in the mel
+cepstra of HMPD; everything else, pocketfft included, is single-threaded. MATLAB may use up to ten threads. The covarepr timings include the R-level argument checks and conversion.
 
-```{r speed-plot, fig.width = 7.2, fig.height = 5, fig.alt = "Dot plot of the speed ratio of covarepr over MATLAB for thirteen analysis stages on two recordings, on a logarithmic axis with a vertical line at 1. Most stages are 1 to 3 times faster, detect_creaky_voice on the vowel is 16 times faster, and mdq, peakslope and env_te are slower."}
+```{r speed-plot, fig.width = 7.2, fig.height = 5, fig.alt = "Dot plot of the speed ratio of covarepr over MATLAB for thirteen analysis stages on two recordings, on a logarithmic axis with a vertical line at 1. Most stages are 1 to 3 times faster, detect_creaky_voice on the vowel is 17 times faster, and mdq, peakslope and hmpd_analysis_features are slightly slower."}
 st$stage <- st$`function`
 ord <- tapply(log(st$ratio), st$stage, mean)
 stages <- names(sort(ord))
@@ -309,11 +310,12 @@ knitr::kable(out, align = c("l", rep("r", 6)), row.names = FALSE)
 
 *Left block: sustained vowel `a1`. Right block: read speech `arctic_a0007`. Ratio is MATLAB time over covarepr time.*
 
-`mdq` and `peakslope` are seven to ten times slower than MATLAB. Both run a multi-scale filter bank over the whole
-signal, and the time does not change with the number of closure instants (0.27 s for 100 or for 380 instants on `a1`).
-`env_te` is about three times slower. These are the first candidates if speed matters. The largest gain is
-`detect_creaky_voice` (16 times on `a1`, where MATLAB takes 9 s); `VAD_Drugman`, `rd_msp` and `get_vq_params` are two to
-three times faster, and `iaif_ola` is faster still (next section).
+`mdq` and `peakslope` remain slower than MATLAB, by up to two times on `a1`. Both run a multi-scale filter bank over
+the whole signal, which MATLAB computes with `conv`; covarepr keeps MATLAB's order of additions so
+that the output is unchanged, which rules out FFT convolution. `hmpd_analysis_features` is about as fast as MATLAB.
+`env_te` and `sin_analysis` are now faster than MATLAB. The largest gain is `detect_creaky_voice` (17 times on `a1`,
+where MATLAB takes 9 s); `VAD_Drugman`, `rd_msp` and `get_vq_params` are two to three times faster, and `iaif_ola` is
+faster still (next section).
 
 ### Sampling rate and signal length
 

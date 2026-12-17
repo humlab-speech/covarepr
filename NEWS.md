@@ -1,11 +1,7 @@
-# covarepr 0.1.0
+# covarepr 0.2.0
 
-* First release: C++ port of the COVAREP voice analysis algorithms, verified against MATLAB output.
-* Pipeline: `cvp_polarity_reskew()`, `cvp_pitch_srh()`, `cvp_gci_sedreams()`, `cvp_iaif_gci()`.
-* `cvp_mcep_te()`: COVAREP's mel cepstrum of the true envelope (the `COVAREP_feature_extraction` chain), also returning the envelopes.
-* Voice quality, voice activity, creaky voice, EGG, formant, envelope, sinusoidal and HMPD vocoder functions.
 * `cvp_peakslope()` and `cvp_mdq()`: faster wavelet filtering (zero taps skipped, outputs blocked in registers,
-  OpenMP across outputs; option `covarepr.threads`, default 2). Output is bit-identical to the previous build for any thread count.
+  OpenMP across outputs; option `covarepr.threads`, default 2). Output is bit-identical to 0.1.0 for any thread count.
 * `cvp_env_te()` (and so `cvp_mcep_te()`): the iteration runs in C++ with real FFTs, as MATLAB's `ifft(..., 'symmetric')`
   and `fft`, and OpenMP across spectra. Relative error against the MATLAB fixtures drops from 2.4e-14 to 3.1e-15;
   iteration counts unchanged. `mcep_te` on a1 about 3 times faster.
@@ -14,5 +10,12 @@
   `sin_analysis` on a1 about 2.4 times faster.
 * `cvp_mcep_te()` and the HMPD cepstral compression call `hspec2fwcep` once for all frames (mel grid and FFT
   plan shared, OpenMP across frames) instead of once per frame from R; bit-identical output.
+
+# covarepr 0.1.0
+
+* First release: C++ port of the COVAREP voice analysis algorithms, verified against MATLAB output.
+* Pipeline: `cvp_polarity_reskew()`, `cvp_pitch_srh()`, `cvp_gci_sedreams()`, `cvp_iaif_gci()`.
+* `cvp_mcep_te()`: COVAREP's mel cepstrum of the true envelope (the `COVAREP_feature_extraction` chain), also returning the envelopes.
+* Voice quality, voice activity, creaky voice, EGG, formant, envelope, sinusoidal and HMPD vocoder functions.
 * Vignettes `covarepr` and `voice-quality`; bundled 2.5 s speech sample in `inst/extdata`.
 * References are in `inst/REFERENCES.bib` and cited with Rdpack.
