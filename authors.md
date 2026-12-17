@@ -37,14 +37,14 @@ Source:
 [`inst/CITATION`](https://github.com/humlab-speech/covarepr/blob/main/inst/CITATION)
 
 Nylén, F. (2026). covarepr: C++ Port of the COVAREP Voice Analysis
-Algorithms. R package version 0.1.0.
+Algorithms. R package version 0.2.0.
 https://github.com/humlab-speech/covarepr
 
     @Manual{,
       title = {covarepr: C++ Port of the COVAREP Voice Analysis Algorithms},
       author = {Fredrik Nylén},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.2.0},
       url = {https://github.com/humlab-speech/covarepr},
     }
 

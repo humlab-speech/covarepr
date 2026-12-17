@@ -25,10 +25,9 @@ timed on the same machine under R 4.6.1.
   built on linear prediction (residual, glottal flow, closure instants)
   diverge on a synthetic vowel; see below.
 - **Speed.** Of 26 pairs of pipeline stage and recording, covarepr is
-  faster than MATLAB in 17, up to 16 times, and slower in 9 (`mdq`,
-  `peakslope`, `sin_analysis`, `env_te`, `hmpd_analysis_features`), by
-  up to 10 times. The advantage over MATLAB shrinks as the sampling rate
-  grows.
+  faster than MATLAB in 20, up to 17 times, and slower in 6 (`mdq`,
+  `peakslope`, `hmpd_analysis_features`), by up to 2 times. The
+  advantage over MATLAB shrinks as the sampling rate grows.
 
 ## What is compared
 
@@ -158,9 +157,9 @@ Every function, with its comparisons and worst error
 | Spectra and envelopes | env_xlp_avs | 12 | 27,552 | 50% | 1.0e-12 |
 | Spectra and envelopes | discrete cepstrum envelopes | 66 | 5,710 | 0% | 2.2e-13 |
 | Spectra and envelopes | fcht and fchtgram | 24 | 10,150 | 42% | 2.5e-14 |
-| Spectra and envelopes | env_te | 24 | 8,113 | 42% | 2.4e-14 |
 | Spectra and envelopes | env_dap | 15 | 1,495 | 0% | 2.3e-14 |
 | Spectra and envelopes | phase_rpspd | 19 | 22,284 | 0% | 9.0e-15 |
+| Spectra and envelopes | env_te | 24 | 8,113 | 42% | 3.1e-15 |
 | Spectra and envelopes | drugmanunwrapping | 18 | 2,332 | 28% | 2.5e-15 |
 | Spectra and envelopes | env_dli_mfa | 8 | 2,056 | 0% | 1.9e-15 |
 | Spectra and envelopes | gba2hspec | 13 | 659 | 23% | 1.3e-15 |
@@ -305,42 +304,46 @@ installed `-O2` build (`tools/bench/bench_stages.R`). The two recordings
 are a 4 s sustained vowel at 44.1 kHz (`a1`) and 3 s of read speech at
 16 kHz (`arctic_a0007`).
 
-The comparison is not strictly like for like. covarepr is compiled
-without OpenMP and with single-threaded pocketfft, while MATLAB may use
-up to ten threads. The covarepr timings include the R-level argument
-checks and conversion.
+The comparison is not strictly like for like. covarepr uses two OpenMP
+threads by default (option `covarepr.threads`) in the wavelet filtering
+of `mdq` and `peakslope`, across spectra in `env_te`, and in the mel
+cepstra of HMPD; everything else, pocketfft included, is
+single-threaded. MATLAB may use up to ten threads. The covarepr timings
+include the R-level argument checks and conversion.
 
 ![Dot plot of the speed ratio of covarepr over MATLAB for thirteen
 analysis stages on two recordings, on a logarithmic axis with a vertical
 line at 1. Most stages are 1 to 3 times faster, detect_creaky_voice on
-the vowel is 16 times faster, and mdq, peakslope and env_te are
+the vowel is 17 times faster, and mdq, peakslope and
+hmpd_analysis_features are slightly
 slower.](fidelity-performance_files/figure-html/speed-plot-1.png)
 
 | Stage | MATLAB (s) | covarepr (s) | Ratio | MATLAB (s) | covarepr (s) | Ratio |
 |:---|---:|---:|---:|---:|---:|---:|
-| detect_creaky_voice | 9.1 | 0.56 | 16 | 0.25 | 0.17 | 1.5 |
-| VAD_Drugman | 0.22 | 0.079 | 2.7 | 0.15 | 0.052 | 2.8 |
-| rd_msp | 0.14 | 0.062 | 2.3 | 0.092 | 0.041 | 2.2 |
-| get_vq_params | 0.57 | 0.29 | 2 | 0.21 | 0.084 | 2.5 |
-| gci_sedreams | 0.11 | 0.086 | 1.3 | 0.032 | 0.014 | 2.3 |
-| iaif_gci | 0.15 | 0.15 | 1 | 0.049 | 0.028 | 1.8 |
-| formant_CGDZP | 0.051 | 0.045 | 1.1 | 0.021 | 0.016 | 1.3 |
-| pitch_srh | 0.1 | 0.082 | 1.2 | 0.071 | 0.059 | 1.2 |
-| hmpd_analysis_features | 0.17 | 0.22 | 0.79 | 0.12 | 0.14 | 0.86 |
-| sin_analysis | 0.21 | 0.39 | 0.54 | 0.12 | 0.098 | 1.3 |
-| env_te | 0.34 | 1.3 | 0.27 | 0.29 | 0.76 | 0.39 |
-| mdq | 0.027 | 0.26 | 0.1 | 0.01 | 0.072 | 0.14 |
-| peakslope | 0.042 | 0.38 | 0.11 | 0.013 | 0.1 | 0.13 |
+| detect_creaky_voice | 9.1 | 0.54 | 17 | 0.25 | 0.16 | 1.6 |
+| VAD_Drugman | 0.22 | 0.071 | 3 | 0.15 | 0.051 | 2.9 |
+| rd_msp | 0.14 | 0.063 | 2.2 | 0.092 | 0.04 | 2.3 |
+| get_vq_params | 0.57 | 0.3 | 1.9 | 0.21 | 0.084 | 2.5 |
+| env_te | 0.34 | 0.23 | 1.5 | 0.29 | 0.14 | 2 |
+| gci_sedreams | 0.11 | 0.088 | 1.2 | 0.032 | 0.014 | 2.4 |
+| sin_analysis | 0.21 | 0.13 | 1.6 | 0.12 | 0.069 | 1.8 |
+| iaif_gci | 0.15 | 0.15 | 1 | 0.049 | 0.027 | 1.8 |
+| formant_CGDZP | 0.051 | 0.046 | 1.1 | 0.021 | 0.017 | 1.3 |
+| pitch_srh | 0.1 | 0.089 | 1.1 | 0.071 | 0.057 | 1.3 |
+| hmpd_analysis_features | 0.17 | 0.2 | 0.87 | 0.12 | 0.13 | 0.9 |
+| peakslope | 0.042 | 0.058 | 0.72 | 0.013 | 0.017 | 0.79 |
+| mdq | 0.027 | 0.05 | 0.53 | 0.01 | 0.015 | 0.71 |
 
 *Left block: sustained vowel `a1`. Right block: read speech
 `arctic_a0007`. Ratio is MATLAB time over covarepr time.*
 
-`mdq` and `peakslope` are seven to ten times slower than MATLAB. Both
-run a multi-scale filter bank over the whole signal, and the time does
-not change with the number of closure instants (0.27 s for 100 or for
-380 instants on `a1`). `env_te` is about three times slower. These are
-the first candidates if speed matters. The largest gain is
-`detect_creaky_voice` (16 times on `a1`, where MATLAB takes 9 s);
+`mdq` and `peakslope` remain slower than MATLAB, by up to two times on
+`a1`. Both run a multi-scale filter bank over the whole signal, which
+MATLAB computes with `conv`; covarepr keeps MATLAB’s order of additions
+so that the output is unchanged, which rules out FFT convolution.
+`hmpd_analysis_features` is about as fast as MATLAB. `env_te` and
+`sin_analysis` are now faster than MATLAB. The largest gain is
+`detect_creaky_voice` (17 times on `a1`, where MATLAB takes 9 s);
 `VAD_Drugman`, `rd_msp` and `get_vq_params` are two to three times
 faster, and `iaif_ola` is faster still (next section).
 

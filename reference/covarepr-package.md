@@ -41,9 +41,11 @@ for the wavelet filtering in
 and
 [`cvp_mdq()`](https://humlab-speech.github.io/covarepr/reference/cvp_mdq.md)
 and the iteration of
-[`cvp_env_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_te.md).
-Results are the same for any number of threads; builds without OpenMP
-use one.
+[`cvp_env_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_env_te.md),
+and the mel cepstra of
+[`cvp_mcep_te()`](https://humlab-speech.github.io/covarepr/reference/cvp_mcep_te.md)
+and HMPD. Results are the same for any number of threads; builds without
+OpenMP use one.
 
 ## References
 

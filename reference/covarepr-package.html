@@ -9,7 +9,7 @@ recordings, using the algorithms of the COVAREP voice analysis repository."></he
 
     <a class="navbar-brand me-2" href="../index.html">covarepr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +58,7 @@ Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz follow COVAREP
 most closely.</p>
 <p>Option <code>covarepr.threads</code> (default 2) sets the number of OpenMP threads for
 the wavelet filtering in <code><a href="cvp_peakslope.html">cvp_peakslope()</a></code> and <code><a href="cvp_mdq.html">cvp_mdq()</a></code> and the iteration of
-<code><a href="cvp_env_te.html">cvp_env_te()</a></code>. Results are the
+<code><a href="cvp_env_te.html">cvp_env_te()</a></code>, and the mel cepstra of <code><a href="cvp_mcep_te.html">cvp_mcep_te()</a></code> and HMPD. Results are the
 same for any number of threads; builds without OpenMP use one.</p>
     </div>
     <div class="section level2">
