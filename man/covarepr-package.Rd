@@ -24,7 +24,7 @@ A typical analysis of one recording runs in this order:
 Reference implementation: \insertCite{Degottex2014;textual}{covarepr}.
 
 Signals are numeric vectors holding one channel; \code{fs} is the sampling rate in
-Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz follow COVAREP
+Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48, 50 and 96 kHz follow COVAREP
 most closely.
 
 Option \code{covarepr.threads} (default 2) sets the number of OpenMP threads for

@@ -16,5 +16,5 @@ test_that("pipeline accuracy on SVD excerpts stays above the recorded floors", {
   expect_true(all(r$ida_acc >= 0.65) && all(r$ida_sd_ms <= 0.5))
   expect_true(all(abs(r$lag_ms) < 1))                 # speech-EGG delay is acoustic travel time, ~0.5 ms
   expect_true(all(r$f0_gross <= 0.08) && all(r$vuv_error <= 0.30))
-  expect_identical(r$parity_warning, r$fs == 50000)   # 50 kHz has no tabulated filter designs
+  expect_false(any(r$parity_warning))                 # every rate tabulated (50 kHz since 0.2.1)
 })

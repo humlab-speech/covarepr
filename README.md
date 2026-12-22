@@ -68,7 +68,7 @@ method; start at `?covarepr`.
 
 ## Sampling rates
 
-Prefer 8, 11.025, 16, 22.05, 32, 44.1, 48 or 96 kHz. At other rates the polarity and closure
+Prefer 8, 11.025, 16, 22.05, 32, 44.1, 48, 50 or 96 kHz. At other rates the polarity and closure
 instant functions warn that their results have not been compared with COVAREP's.
 
 ## Citing and licence

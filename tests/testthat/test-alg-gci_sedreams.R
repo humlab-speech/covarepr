@@ -18,3 +18,7 @@ test_that("an untabulated sampling rate is flagged", {
   x <- fx_load("audio", "syn_vowel")$x
   expect_warning(cvp_gci_sedreams(x, 24000, 120, 1), "parity")
 })
+test_that("50 kHz (Saarbruecken Voice Database) uses MATLAB's tabulated design", {
+  x <- cvp_resample(fx_load("audio", "syn_vowel")$x, 25, 8)
+  expect_no_warning(cvp_gci_sedreams(x, 50000, 120, 1))
+})

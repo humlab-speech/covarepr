@@ -87,7 +87,7 @@ plot(t[win], flow$g[win], type = "l", xlab = "time (s)", ylab = "glottal flow")
 ## Next steps
 
 - Voice quality measures from the flow: `vignette("voice-quality")`.
-- Sampling rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz match COVAREP
+- Sampling rates of 8, 11.025, 16, 22.05, 32, 44.1, 48, 50 and 96 kHz match COVAREP
   most closely; other rates give a warning.
 - Every function has a help page with its arguments, results and the
   publication behind the method; start at `?covarepr`.

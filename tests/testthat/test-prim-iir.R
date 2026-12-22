@@ -4,7 +4,7 @@
 # Measured on R2025b / arm64. Only these designs reproduce MATLAB's output within the default bound.
 y_within_default <- c("ccep_11025", "ccep_16000", "mbs_8000", "mbs_11025")
 # Numerators that differ: MATLAB scales ill-conditioned band-pass designs by a cancelling sum
-b_exceptions <- c("ccep_22050", paste0("ishi_", c(8000, 11025, 16000, 22050, 32000, 44100, 48000, 96000)))
+b_exceptions <- c("ccep_22050", paste0("ishi_", c(8000, 11025, 16000, 22050, 32000, 44100, 48000, 50000, 96000)))
 # With MATLAB's own coefficients filtfilt reproduces MATLAB to the last bit for these
 bit_exact <- c(paste0("mbs_", c(8000, 11025, 16000, 22050, 32000, 44100, 48000, 96000)),
                paste0("sedreams_", c(8000, 11025, 16000, 22050, 32000, 44100, 96000)),

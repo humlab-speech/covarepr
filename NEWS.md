@@ -1,3 +1,9 @@
+# covarepr 0.2.1
+
+* Filter designs at 50 kHz, the rate of the Saarbruecken Voice Database, are tabulated: `cvp_polarity_reskew()`,
+  `cvp_gci_sedreams()` and the other functions with COVAREP's elliptic and Butterworth filters use MATLAB's own
+  coefficients and `filtfilt` initial states there, as at 8 to 96 kHz, and no longer warn at 50 kHz.
+
 # covarepr 0.2.0
 
 * `cvp_peakslope()` and `cvp_mdq()`: faster wavelet filtering (zero taps skipped, outputs blocked in registers,

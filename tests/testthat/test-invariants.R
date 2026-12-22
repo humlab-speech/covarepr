@@ -38,8 +38,8 @@ test_that("SVD excerpts: flipping the speech flips the polarity verdict", {
   for (id in list.files(svd)) {
     s <- covarepr:::.read_case(file.path(svd, id))
     x <- s$x[seq_len(min(length(s$x), 50000))]
-    expect_warning(p <- cvp_polarity_reskew(x, s$fs), "parity")   # 50 kHz has no tabulated filters
-    expect_warning(q <- cvp_polarity_reskew(-x, s$fs), "parity")
+    p <- cvp_polarity_reskew(x, s$fs)
+    q <- cvp_polarity_reskew(-x, s$fs)
     expect_identical(q, -p, info = id)
   }
 })

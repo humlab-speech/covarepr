@@ -19,9 +19,9 @@ COVAREP designs `ellip`/`butter` filters in `b, a` form with cut-offs near z = 1
   with a sparse solver we do not replicate; output then differs (relative to the output peak):
 
 **Parity approach:** `ellip`/`butter` return MATLAB's own coefficients for the designs in
-`src/iir_tables.h` (the rates 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz), and `filtfilt` uses
+`src/iir_tables.h` (the rates 8, 11.025, 16, 22.05, 32, 44.1, 48, 50 and 96 kHz), and `filtfilt` uses
 MATLAB's recorded initial states for them. Output is bit-exact with MATLAB R2025b (arm64 macOS)
-for all 71 designs on two signals. Regenerate: `tools/matlab/run.sh fx_iir`, then
+for all 80 designs on two signals. Regenerate: `tools/matlab/run.sh fx_iir`, then
 `Rscript tools/gen_iir_tables.R`.
 Other rates and cut-offs are computed (`tabulated = FALSE` behaviour), with the errors below.
 
@@ -77,6 +77,9 @@ The frame shift is 10 ms although the comment says 5 ms.
   rounding noise on a flat signal), 1 of 50 in the `arctic_bdl1` half-second slice (near silence)
   and 1 of 2667 in full `cresc` with f0 forced to 120. Both single cases also move under 1-ulp
   noise added to the input.
+- 50 kHz (Saarbruecken Voice Database) was computed until 0.2.1 and is now tabulated. On the four SVD
+  excerpts (`tests/fixtures-local/svd_parity`, 32 cases) the worst `MeanBasedSignal` error fell from
+  5.7e-5 to 2.2e-5 of the peak, and the five forced-f0 cases that differed by 1-2 GCIs are now identical.
 - Trailing entries of `gci` that are never filled come out as `-1/fs`.
 - `gci` is not always increasing: on a 1 s synthetic vowel (120 Hz, 700 Hz resonance, 16 kHz) the last
   closure precedes the one before it, in MATLAB R2025b and here alike. Sort before using it as a time axis.

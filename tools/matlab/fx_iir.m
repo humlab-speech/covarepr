@@ -1,6 +1,6 @@
 % Exactly the filter designs used in COVAREP, over a range of sampling rates
 s = fx_signals();
-for fs = [8000 11025 16000 22050 32000 44100 48000 96000]
+for fs = [8000 11025 16000 22050 32000 44100 48000 50000 96000]
     % name, kind, order function, Wp, Ws, Rp, Rs, type ('' | 'high')
     d = {'sedreams', 'ellip', 50/(fs/2), 30/(fs/2), 3, 60, 'high'     % gci_sedreams.m
          'polarity', 'ellip', 480/(fs/2), 500/(fs/2), 3, 60, 'high'   % polarity_reskew.m
