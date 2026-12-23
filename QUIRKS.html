@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">covarepr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@
 <div class="section level2">
 <h2 id="high-order-direct-form-iir-filters-are-ill-conditioned">High-order direct-form IIR filters are ill-conditioned<a class="anchor" aria-label="anchor" href="#high-order-direct-form-iir-filters-are-ill-conditioned"></a></h2>
 <p>COVAREP designs <code>ellip</code>/<code>butter</code> filters in <code>b, a</code> form with cut-offs near z = 1. - <code>ishi_creak_detection.m</code>: the 100-1500 Hz Butterworth band-pass is unstable in MATLAB itself from 22050 Hz (outputs from 1e52 to 1e289). <code>detect_creaky_voice</code> runs it at the input rate. - Filtered output depends on every rounding step. <code>filter</code> is compiled without fused multiply-add, which makes <code>filtfilt</code> bit-exact with MATLAB for many designs when given MATLAB’s coefficients. - Denominators match to 1e-10 relative; so do numerators except <code>ccep_22050</code> (1.1e-10) and the band-pass of <code>ishi_creak_detection.m</code>, whose gain MATLAB scales by a cancelling sum: it differs by 1.2e-10 at 8 kHz, 2.8e-6 at 16 kHz, 6e-4 at 22.05 kHz and by orders of magnitude above that. - MATLAB also computes <code>filtfilt</code>’s initial state with a sparse solver we do not replicate; output then differs (relative to the output peak):</p>
-<p><strong>Parity approach:</strong> <code>ellip</code>/<code>butter</code> return MATLAB’s own coefficients for the designs in <code>src/iir_tables.h</code> (the rates 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz), and <code>filtfilt</code> uses MATLAB’s recorded initial states for them. Output is bit-exact with MATLAB R2025b (arm64 macOS) for all 71 designs on two signals. Regenerate: <code>tools/matlab/run.sh fx_iir</code>, then <code>Rscript tools/gen_iir_tables.R</code>. Other rates and cut-offs are computed (<code>tabulated = FALSE</code> behaviour), with the errors below.</p>
+<p><strong>Parity approach:</strong> <code>ellip</code>/<code>butter</code> return MATLAB’s own coefficients for the designs in <code>src/iir_tables.h</code> (the rates 8, 11.025, 16, 22.05, 32, 44.1, 48, 50 and 96 kHz), and <code>filtfilt</code> uses MATLAB’s recorded initial states for them. Output is bit-exact with MATLAB R2025b (arm64 macOS) for all 80 designs on two signals. Regenerate: <code>tools/matlab/run.sh fx_iir</code>, then <code>Rscript tools/gen_iir_tables.R</code>. Other rates and cut-offs are computed (<code>tabulated = FALSE</code> behaviour), with the errors below.</p>
 <p>Computed (not tabulated) designs, error relative to the output peak:</p>
 <table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>design (file)</th>
 <th>8 kHz</th>
@@ -106,6 +106,7 @@
 <ul><li>
 <code>MeanBasedSignal</code> differs from MATLAB by up to 9e-6 (44.1 kHz): the ill-conditioned high-pass amplifies last-bit differences in its input. Those come from MATLAB’s own cosine (windows are not bit-exact with libm or Accelerate) and its blocked SIMD FIR kernel (a 512-sample block model with fused multiply-add reduces differing samples from over 2000 to about 9 in 4000, not to zero).</li>
 <li>Through the pipeline (median F0, corrected polarity) GCIs are identical on all 13 full-length files that MATLAB can process. In forced-parameter cases they differ for: <code>syn_pulse</code> (peaks are rounding noise on a flat signal), 1 of 50 in the <code>arctic_bdl1</code> half-second slice (near silence) and 1 of 2667 in full <code>cresc</code> with f0 forced to 120. Both single cases also move under 1-ulp noise added to the input.</li>
+<li>50 kHz (Saarbruecken Voice Database) was computed until 0.2.1 and is now tabulated. On the four SVD excerpts (<code>tests/fixtures-local/svd_parity</code>, 32 cases) the worst <code>MeanBasedSignal</code> error fell from 5.7e-5 to 2.2e-5 of the peak, and the five forced-f0 cases that differed by 1-2 GCIs are now identical.</li>
 <li>Trailing entries of <code>gci</code> that are never filled come out as <code>-1/fs</code>.</li>
 <li>
 <code>gci</code> is not always increasing: on a 1 s synthetic vowel (120 Hz, 700 Hz resonance, 16 kHz) the last closure precedes the one before it, in MATLAB R2025b and here alike. Sort before using it as a time axis.</li>

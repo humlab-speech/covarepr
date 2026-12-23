@@ -32,7 +32,7 @@ give linear prediction residuals.
 Reference implementation: Degottex et al. (2014) .
 
 Signals are numeric vectors holding one channel; `fs` is the sampling
-rate in Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz
+rate in Hz. Rates of 8, 11.025, 16, 22.05, 32, 44.1, 48, 50 and 96 kHz
 follow COVAREP most closely.
 
 Option `covarepr.threads` (default 2) sets the number of OpenMP threads

@@ -1,5 +1,15 @@
 # Changelog
 
+## covarepr 0.2.1
+
+- Filter designs at 50 kHz, the rate of the Saarbruecken Voice Database,
+  are tabulated:
+  [`cvp_polarity_reskew()`](https://humlab-speech.github.io/covarepr/reference/cvp_polarity_reskew.md),
+  [`cvp_gci_sedreams()`](https://humlab-speech.github.io/covarepr/reference/cvp_gci_sedreams.md)
+  and the other functions with COVAREP’s elliptic and Butterworth
+  filters use MATLAB’s own coefficients and `filtfilt` initial states
+  there, as at 8 to 96 kHz, and no longer warn at 50 kHz.
+
 ## covarepr 0.2.0
 
 - [`cvp_peakslope()`](https://humlab-speech.github.io/covarepr/reference/cvp_peakslope.md)

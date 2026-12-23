@@ -100,8 +100,8 @@ plot(t[win], flow$g[win], type = "l", xlab = "time (s)", ylab = "glottal flow")
 
 - Voice quality measures from the flow:
   [`vignette("voice-quality")`](https://humlab-speech.github.io/covarepr/articles/voice-quality.md).
-- Sampling rates of 8, 11.025, 16, 22.05, 32, 44.1, 48 and 96 kHz match
-  COVAREP most closely; other rates give a warning.
+- Sampling rates of 8, 11.025, 16, 22.05, 32, 44.1, 48, 50 and 96 kHz
+  match COVAREP most closely; other rates give a warning.
 - Every function has a help page with its arguments, results and the
   publication behind the method; start at
   [`?covarepr`](https://humlab-speech.github.io/covarepr/reference/covarepr-package.md).

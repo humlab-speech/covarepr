@@ -32,7 +32,7 @@ timed on the same machine under R 4.6.1.
 ## What is compared
 
 MATLAB’s outputs were recorded as float64 arrays (`tools/matlab/fx_*.m`,
-2,321 cases in the repository) for speech, sustained vowels, EGG
+2,330 cases in the repository) for speech, sustained vowels, EGG
 recordings and synthetic signals: pulse trains, vowels, noise, silence,
 DC offset, clipping and very short inputs. The test suite runs covarepr
 on the same inputs and compares each output array.
