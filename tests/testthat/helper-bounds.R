@@ -15,21 +15,18 @@ parity_bounds <- c(
 # A constant signal through iaif_gci is ill-conditioned: 1-ulp input noise moves our own output as much
 parity_exceptions <- list(
   list(case = "^syn_dc__", bounds = c(gci_g = 3e-4, gci_gd = 1e-3, gci_a = 1e-3, gci_ag = 5e-4)),
-  # Approved by owner 2026-12-07: SVD excerpts at 50 kHz, a rate with no tabulated filter
-  # design (computed designs, QUIRKS.md). Measured worst: mbs 5.7e-5, gci_ag 8.7e-9 of the reference peak.
-  list(case = "_50k__", bounds = c(mbs = 1e-4, gci_ag = 1e-8))
+  # Approved by owner 2026-12-07 (computed 50 kHz designs; mbs worst 5.7e-5, gci_ag 8.7e-9). Tightened by
+  # owner 2026-12-23 after 50 kHz was tabulated in 0.2.1: mbs worst 2.2e-5 (macOS arm64); gci_ag unchanged.
+  list(case = "_50k__", bounds = c(mbs = 3e-5, gci_ag = 1e-8))
 )
 # GCIs that differ in forced-parameter cases: case, number of GCIs in MATLAB's answer, most that may differ.
 # Forced syn_pulse GCIs are rounding noise on a flat signal (QUIRKS.md); Linux gcc differs on 57/59, so the
 # two short cases assert length while the longer ones retain the existing count bound.
 gci_exceptions <- data.frame(
   case = c("arctic_bdl1__med_p0_m1", "syn_pulse__f120_p0_m0", "syn_pulse__f120_p0_m0",
-           "syn_pulse__med_p0_m0", "syn_pulse__med_p0_m0", "cresc__f120_p0_m0",
-           # Approved by owner 2026-12-07: forced F0 on SVD excerpts at 50 kHz (untabulated rate)
-           "h1029_a_50k__f120_p0_m1", "h1029_a_50k__f120_p1_m1", "h1029_phrase_50k__f120_p0_m0",
-           "h1029_phrase_50k__f120_p1_m0", "h1029_phrase_50k__f120_p1_m1"),
-  n = c(50, 59, 119, 59, 119, 2667, 565, 565, 483, 484, 484),
-  differ = c(1, 59, 79, 59, 79, 1, 2, 1, 1, 1, 1)
+           "syn_pulse__med_p0_m0", "syn_pulse__med_p0_m0", "cresc__f120_p0_m0"),
+  n = c(50, 59, 119, 59, 119, 2667),
+  differ = c(1, 59, 79, 59, 79, 1)
 )
 # Notes: Linux and Windows x86_64 gcc produce slightly larger libm/FFT rounding differences than macOS
 # arm64; bounds above include those measurements, with the failing cases annotated inline.
