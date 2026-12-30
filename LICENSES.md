@@ -188,7 +188,7 @@ authors (named in the table below where the header gives one); it should be conf
 
 ## fdlibm (vendored C sources)
 
-`src/numerics/fdlibm/`: netlib fdlibm 5.3, Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved. The notice stays in each file; patches and checksums are in `src/numerics/fdlibm/README`. Used so elementary functions match MATLAB bit for bit.
+`src/numerics/fdlibm/`: netlib fdlibm 5.3 (including `s_erf.c`, same Sun notice), Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved. The notice stays in each file; patches and checksums are in `src/numerics/fdlibm/README`. Used so elementary functions match MATLAB bit for bit.
 
 ## FFTW (vendored C sources)
 

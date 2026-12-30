@@ -16,7 +16,8 @@ used by any exported function.
 
 src/numerics/fdlibm/
   fdlibm 5.3, Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and
-  distribute is freely granted provided the notice is preserved (kept in each file). See src/numerics/fdlibm/README.
+  distribute is freely granted provided the notice is preserved (kept in each file). s_erf.c is the netlib fdlibm
+  file of the same origin and notice. See src/numerics/fdlibm/README.
 
 src/numerics/fftw/
   FFTW 3.3.8 (scalar double-precision subset). Copyright (c) 2003, 2007-14 Matteo Frigo;
