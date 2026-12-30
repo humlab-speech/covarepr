@@ -21,6 +21,12 @@ COVAREP's \code{hspec2fwcep} with the default mel warping: the magnitude of each
 interpolated onto the mel grid, and the real cepstrum of its logarithm is returned
 (the first coefficient as is, the others doubled).
 }
+\details{
+Based on \insertCite{Degottex2014;textual}{covarepr} (COVAREP \code{envelope/hspec2fwcep.m}). Non-finite values are rejected with an error (MATLAB would propagate NaN).
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectrum and wrapped-normal utilities:
 \code{\link[=cvp_circmap]{cvp_circmap()}},

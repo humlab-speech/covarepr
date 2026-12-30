@@ -4,7 +4,8 @@ test_that("hspec2spec matches MATLAB", {
     f <- fx_load("hspec", case)
     r <- cvp_hspec2spec(f$hS, as.logical(f$has_nyquist))
     expect_true(is.complex(r))
-    expect_identical(dim(r), dim(matrix(f$r, nrow = if (is.null(dim(f$r))) 1 else nrow(f$r))))
+    hS <- if (is.null(dim(f$hS))) matrix(f$hS, 1) else f$hS
+    expect_identical(dim(r), c(nrow(hS), as.integer(2 * ncol(hS) - if (f$has_nyquist == 1) 2 else 1)))
     expect_bound(Re(r), Re(f$r), "hspec2spec", case)
     expect_bound(Im(r), Im(f$r), "hspec2spec", case)
   }
@@ -29,27 +30,69 @@ test_that("fwcep2hspec matches MATLAB", {
   }
 })
 
+test_that("hspec2spec output shape follows has_nyquist", {
+  H <- matrix(complex(real = 1:12, imaginary = 12:1), 3, 4)
+  expect_identical(dim(cvp_hspec2spec(H, TRUE)), c(3L, 6L))
+  expect_identical(dim(cvp_hspec2spec(H, FALSE)), c(3L, 7L))
+  expect_identical(dim(cvp_hspec2spec(H[1, ])), c(1L, 6L))
+})
+
 test_that("hspec helpers reject bad arguments naming the function", {
   H <- matrix(complex(real = 1, imaginary = 0.5), 2, 9)
-  expect_error(cvp_hspec2spec(Re(H)), "hspec2spec: hS must be a complex")
+  expect_error(cvp_hspec2spec(Re(H)), "hspec2spec: hS must be a finite complex")
   expect_error(cvp_hspec2spec(H, NA), "hspec2spec: has_nyquist")
-  expect_error(cvp_hspec2spec(H[, 1, drop = FALSE]), "hspec2spec")
+  expect_error(cvp_hspec2spec(H[, 1, drop = FALSE]), "hspec2spec: hS needs")
+  expect_error(cvp_hspec2spec(H[0, , drop = FALSE]), "hspec2spec: hS needs")
+  expect_error(cvp_hspec2spec(H[, 0, drop = FALSE]), "hspec2spec: hS needs")
+  expect_error(cvp_hspec2spec(array(1i, c(2, 2, 2))), "hspec2spec: hS must be")
+  for (bad in list(NA_complex_, complex(real = Inf, imaginary = 0), complex(real = NaN, imaginary = 0))) {
+    Hb <- H; Hb[1, 2] <- bad
+    expect_error(cvp_hspec2spec(Hb), "hspec2spec: hS must be a finite")
+  }
   C <- t(H)
-  expect_error(cvp_hspec2fwcep(Re(C), 16000, 4), "hspec2fwcep: C must be a complex")
+  expect_error(cvp_hspec2fwcep(Re(C), 16000, 4), "hspec2fwcep: C must be a finite complex")
   expect_error(cvp_hspec2fwcep(C, 0, 4), "hspec2fwcep: fs must be a positive number")
+  for (fs in list(NA_real_, Inf, -Inf, NaN, c(8000, 16000)))
+    expect_error(cvp_hspec2fwcep(C, fs, 4), "hspec2fwcep: fs must be a positive number")
   expect_error(cvp_hspec2fwcep(C, 16000, 2.5), "hspec2fwcep: order must be a whole number")
   expect_error(cvp_hspec2fwcep(C, 16000, -1), "hspec2fwcep: order")
   expect_error(cvp_hspec2fwcep(C, 16000, 99), "hspec2fwcep: order")
-  expect_error(cvp_fwcep2hspec("a", 16000, 64), "fwcep2hspec: fwcep must be a numeric vector")
+  expect_error(cvp_hspec2fwcep(C[1:2, , drop = FALSE], 16000, 1), "hspec2fwcep: C needs")
+  expect_error(cvp_hspec2fwcep(C[, 0, drop = FALSE], 16000, 1), "hspec2fwcep: C needs")
+  expect_error(cvp_hspec2fwcep(C[0, , drop = FALSE], 16000, 1), "hspec2fwcep: C needs")
+  Cb <- C; Cb[3, 1] <- complex(real = Inf, imaginary = 0)
+  expect_error(cvp_hspec2fwcep(Cb, 16000, 4), "hspec2fwcep: C must be a finite")
+  expect_identical(dim(cvp_hspec2fwcep(C[, 1], 16000, 4)), c(5L, 1L))   # a vector is one spectrum
+  expect_error(cvp_fwcep2hspec("a", 16000, 64), "fwcep2hspec: fwcep must be a finite numeric vector")
+  expect_error(cvp_fwcep2hspec(numeric(0), 16000, 64), "fwcep2hspec: fwcep must be")
+  expect_error(cvp_fwcep2hspec(c(1, NA), 16000, 64), "fwcep2hspec: fwcep must be")
+  expect_error(cvp_fwcep2hspec(c(1, Inf), 16000, 64), "fwcep2hspec: fwcep must be")
+  expect_error(cvp_fwcep2hspec(matrix(1, 2, 2), 16000, 64), "fwcep2hspec: fwcep must be")
   expect_error(cvp_fwcep2hspec(1:4, -1, 64), "fwcep2hspec: fs must be a positive number")
+  for (fs in list(NA_real_, Inf, NaN)) expect_error(cvp_fwcep2hspec(1:4, fs, 64), "fwcep2hspec: fs must be a positive number")
   expect_error(cvp_fwcep2hspec(1:4, 16000, 63), "fwcep2hspec: dftlen must be an even")
+  expect_error(cvp_fwcep2hspec(1:4, 16000, 0), "fwcep2hspec: dftlen must be an even")
   expect_error(cvp_fwcep2hspec(1:4, 16000, 2.5), "fwcep2hspec: dftlen must be")
 })
 
-test_that("mcep_te output is the hspec2fwcep of the conjugated envelope", {
+test_that("mcep_te output is unchanged since before the hspec2fwcep refactor (3d6378a)", {
   f <- fx_load("mcep_te", "std")
   frames <- lapply(seq_len(nrow(f$S)), function(i) list(S = as.complex(f$S[i, ]), f0 = as.numeric(f$f0[i])))
-  r <- cvp_mcep_te(frames, f$fs, f$order)
-  expect_identical(r$mcep, t(cvp_hspec2fwcep(t(Conj(r$E)), f$fs, f$order)))
-  expect_parity(r$mcep, f$mcep, label = "mcep_te mcep")
+  golden <- readRDS(testthat::test_path("golden-mcep-te-3d6378a.rds"))$mcep
+  old <- options(covarepr.threads = 1L); on.exit(options(old), add = TRUE)
+  r1 <- cvp_mcep_te(frames, f$fs, f$order)
+  expect_identical(unname(r1$mcep), golden)
+  options(covarepr.threads = 4L)
+  r4 <- cvp_mcep_te(frames, f$fs, f$order)
+  expect_identical(r4$mcep, r1$mcep)
+  expect_parity(r4$mcep, f$mcep, label = "mcep_te mcep")
+})
+
+test_that("hspec2fwcep is identical on 1 and 4 threads", {
+  f <- fx_load("hspec", "hspec2fwcep_std")
+  C <- cbind(f$C, f$C * 0.5, Conj(f$C), f$C * 2)
+  old <- options(covarepr.threads = 1L); on.exit(options(old), add = TRUE)
+  a <- cvp_hspec2fwcep(C, f$fs, f$order)
+  options(covarepr.threads = 4L)
+  expect_identical(cvp_hspec2fwcep(C, f$fs, f$order), a)
 })

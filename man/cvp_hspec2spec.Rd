@@ -19,6 +19,12 @@ A complex matrix, one full spectrum per row.
 COVAREP's \code{hspec2spec}: appends the conjugated mirror image to half spectra, giving full (Hermitian)
 spectra.
 }
+\details{
+Based on \insertCite{Degottex2014;textual}{covarepr} (COVAREP \code{misc/hspec2spec.m}). Non-finite values are rejected with an error (MATLAB would propagate them).
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectrum and wrapped-normal utilities:
 \code{\link[=cvp_circmap]{cvp_circmap()}},

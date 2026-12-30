@@ -20,6 +20,12 @@ Numeric vector of the \code{dftlen / 2 + 1} magnitudes of the half spectrum.
 COVAREP's \code{fwcep2hspec} with the default mel warping: the inverse of \code{\link[=cvp_hspec2fwcep]{cvp_hspec2fwcep()}} up to the
 magnitude (the phase is not kept).
 }
+\details{
+Based on \insertCite{Degottex2014;textual}{covarepr} (COVAREP \code{envelope/fwcep2hspec.m}). Non-finite values are rejected with an error (MATLAB would propagate them).
+}
+\references{
+\insertAllCited{}
+}
 \seealso{
 Other spectrum and wrapped-normal utilities:
 \code{\link[=cvp_circmap]{cvp_circmap()}},
