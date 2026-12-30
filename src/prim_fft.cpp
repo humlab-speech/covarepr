@@ -25,7 +25,9 @@ std::atomic<bool> fftw_broken{false};
 // frames, so: mark FFTW unusable, then on R's main thread raise an R error (Rf_error longjmps over FFTW and the C++
 // frames above it; their destructors do not run, which is why the mutex and plans are abandoned, not reused), and in
 // an OpenMP worker thread, where R must not be called, trap. covarepr_fftw_cleanup() is not called: the planner is
-// in an unknown state.
+// in an unknown state. omp_in_parallel() is false in an inactive region (threads = 1, "if" clause false), so there the
+// hook longjmps out of the OpenMP construct on the main thread; libomp/libgomp keep no per-region state for an
+// inactive region, and FFTW is abandoned either way.
 extern "C" void cvp_fftw_fatal(const char* expr, int line, const char* file) {
   fftw_broken = true;
 #ifdef _OPENMP
@@ -65,7 +67,9 @@ CacheStats& plan_stats() { static CacheStats* s = new CacheStats; return *s; }
 // so no plan outlives FFTW at unload.
 PlanPtr get_plan(Kind kind, int n) {
   if (fftw_broken) throw std::runtime_error("fft: FFTW failed earlier in this session; restart R");
-  PlanPtr evicted;   // declared before the lock: released (and possibly destroyed) after it is unlocked
+  // Both declared before the lock, so they are released (and a Plan possibly destroyed, which takes the mutex) only
+  // after it is unlocked, also when push_front throws
+  PlanPtr evicted, plan;
   std::lock_guard<std::mutex> g(planner_mutex());
   static bool hooked = false;
   if (!hooked) { covarepr_fftw_set_fatal_hook(cvp_fftw_fatal); hooked = true; }
@@ -93,7 +97,6 @@ PlanPtr get_plan(Kind kind, int n) {
     case Kind::c2r: p = fftw_plan_dft_c2r_1d(n, ca, r.data(), flags); break;
   }
   if (!p) throw std::runtime_error("fft: FFTW could not plan a transform of length " + std::to_string(n));
-  PlanPtr plan;
   try {
     plan = std::make_shared<const Plan>(p);
   } catch (...) {
@@ -129,13 +132,15 @@ bool conj_symmetric(const arma::cx_vec& x) {
 namespace cvp {
 
 void rfft(const double* x, int n, std::complex<double>* half) {
-  if (n <= 0) return;
+  if (n < 0) throw std::invalid_argument("fft: negative length");
+  if (!n) return;
   const PlanPtr p = get_plan(Kind::r2c, n);
   fftw_execute_dft_r2c(p->p, const_cast<double*>(x), fc(half));
 }
 
 void irfft(const std::complex<double>* half, int n, double* x) {
-  if (n <= 0) return;
+  if (n < 0) throw std::invalid_argument("ifft: negative length");
+  if (!n) return;
   std::vector<cx> h(half, half + n / 2 + 1);   // c2r overwrites its input
   const PlanPtr p = get_plan(Kind::c2r, n);
   fftw_execute_dft_c2r(p->p, fc(h.data()), x);
@@ -199,17 +204,22 @@ arma::vec ifft_symmetric(const arma::cx_vec& x) {
   return r;
 }
 
+// After a fatal FFTW failure the mutex may be held by an abandoned frame: fail instead of locking it
 void fft_cache_stats(long long* size, long long* hits, long long* misses, long long* evictions) {
+  if (fftw_broken) throw std::runtime_error("fft: FFTW failed earlier in this session; restart R");
   std::lock_guard<std::mutex> g(planner_mutex());
-   *size = static_cast<long long>(plan_cache().size());
-   *hits = plan_stats().hits;
-   *misses = plan_stats().misses;
-   *evictions = plan_stats().evictions;
+  *size = static_cast<long long>(plan_cache().size());
+  *hits = plan_stats().hits;
+  *misses = plan_stats().misses;
+  *evictions = plan_stats().evictions;
 }
 
-void fft_cache_reset_stats() {
+void fft_cache_reset_stats(bool clear) {
+  if (fftw_broken) throw std::runtime_error("fft: FFTW failed earlier in this session; restart R");
+  std::list<Entry> dropped;   // declared before the lock: plans are destroyed (taking the mutex) after unlock
   std::lock_guard<std::mutex> g(planner_mutex());
   plan_stats() = CacheStats();
+  if (clear) dropped.swap(plan_cache());
 }
 
 arma::vec xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff) {

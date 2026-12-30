@@ -63,8 +63,8 @@ Rcpp::List cvp_fft_cache_stats_raw() {
 }
 
 // [[Rcpp::export]]
-void cvp_fft_cache_reset_stats_raw() {
-  cvp::fft_cache_reset_stats();
+void cvp_fft_cache_reset_stats_raw(bool clear = false) {
+  cvp::fft_cache_reset_stats(clear);
 }
 
 // Test-only: run cvp::fft on several inputs at once so OpenMP workers race to create plans of
@@ -79,7 +79,7 @@ Rcpp::List cvp_fft_batch_raw(Rcpp::List xs, Rcpp::IntegerVector ns, int threads)
   bool failed = false;
   std::string msg;
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(threads)
+#pragma omp parallel for schedule(static, 1) num_threads(threads)
 #endif
   for (int i = 0; i < m; ++i) {
     try {

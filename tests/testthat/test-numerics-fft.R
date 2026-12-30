@@ -82,7 +82,13 @@ test_that("plan cache is bounded, reuses plans and evicts old ones", {
 test_that("concurrent uncached plan creation is serialized and matches serial results", {
   sizes <- 181L + 2L * seq_len(20L)
   xs <- lapply(sizes, function(n) complex(real = seq_len(n) / 7, imaginary = seq_len(n) / 11))
-  serial <- lapply(seq_along(sizes), function(i) covarepr:::cvp_fft_raw(xs[[i]], "fft", sizes[[i]]))
+  # empty cache, so every one of the 4 threads (sizes dealt round-robin) has to plan its sizes concurrently
+  covarepr:::cvp_fft_cache_reset_stats_raw(TRUE)
+  expect_equal(covarepr:::cvp_fft_cache_stats_raw()$size, 0)
   got <- covarepr:::cvp_fft_batch_raw(xs, as.integer(sizes), 4L)
+  s <- covarepr:::cvp_fft_cache_stats_raw()
+  expect_equal(s$misses, length(sizes))
+  expect_equal(s$hits, 0)
+  serial <- lapply(seq_along(sizes), function(i) covarepr:::cvp_fft_raw(xs[[i]], "fft", sizes[[i]]))
   expect_identical(got, serial)
 })

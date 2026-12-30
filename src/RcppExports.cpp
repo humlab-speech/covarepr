@@ -602,11 +602,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // cvp_fft_cache_reset_stats_raw
-void cvp_fft_cache_reset_stats_raw();
-RcppExport SEXP _covarepr_cvp_fft_cache_reset_stats_raw() {
+void cvp_fft_cache_reset_stats_raw(bool clear);
+RcppExport SEXP _covarepr_cvp_fft_cache_reset_stats_raw(SEXP clearSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
-    cvp_fft_cache_reset_stats_raw();
+    Rcpp::traits::input_parameter< bool >::type clear(clearSEXP);
+    cvp_fft_cache_reset_stats_raw(clear);
     return R_NilValue;
 END_RCPP
 }
@@ -1568,7 +1569,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_elem_raw", (DL_FUNC) &_covarepr_cvp_elem_raw, 3},
     {"_covarepr_cvp_fft_raw", (DL_FUNC) &_covarepr_cvp_fft_raw, 3},
     {"_covarepr_cvp_fft_cache_stats_raw", (DL_FUNC) &_covarepr_cvp_fft_cache_stats_raw, 0},
-    {"_covarepr_cvp_fft_cache_reset_stats_raw", (DL_FUNC) &_covarepr_cvp_fft_cache_reset_stats_raw, 0},
+    {"_covarepr_cvp_fft_cache_reset_stats_raw", (DL_FUNC) &_covarepr_cvp_fft_cache_reset_stats_raw, 1},
     {"_covarepr_cvp_fft_batch_raw", (DL_FUNC) &_covarepr_cvp_fft_batch_raw, 3},
     {"_covarepr_cvp_cx_raw", (DL_FUNC) &_covarepr_cvp_cx_raw, 3},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},

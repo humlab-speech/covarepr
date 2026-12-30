@@ -181,8 +181,8 @@ cvp_fft_cache_stats_raw <- function() {
     .Call(`_covarepr_cvp_fft_cache_stats_raw`)
 }
 
-cvp_fft_cache_reset_stats_raw <- function() {
-    invisible(.Call(`_covarepr_cvp_fft_cache_reset_stats_raw`))
+cvp_fft_cache_reset_stats_raw <- function(clear = FALSE) {
+    invisible(.Call(`_covarepr_cvp_fft_cache_reset_stats_raw`, clear))
 }
 
 cvp_fft_batch_raw <- function(xs, ns, threads) {

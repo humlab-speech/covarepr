@@ -41,12 +41,13 @@ arma::cx_vec fft(const arma::vec& x, int n);        // truncate or zero-pad to n
 arma::cx_vec fft(const arma::cx_vec& x, int n);
 arma::cx_vec ifft(const arma::cx_vec& x);           // exactly conjugate-symmetric input: c2r, real result (MATLAB)
 arma::vec ifft_symmetric(const arma::cx_vec& x);
+// Raw helpers (n < 0 throws, n == 0 does nothing). Plans are out of place: input and output must not overlap.
 void rfft(const double* x, int n, std::complex<double>* half);   // bins 0..n/2 of fft(x), x of length n
 void irfft(const std::complex<double>* half, int n, double* x);  // ifft(., 'symmetric') from bins 0..n/2
 arma::vec xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff);  // maxlag < 0: full
 // internal diagnostics: plan cache size, cumulative hits/misses/evictions since reset
 void fft_cache_stats(long long* size, long long* hits, long long* misses, long long* evictions);
-void fft_cache_reset_stats();
+void fft_cache_reset_stats(bool clear_cache = false);   // clear_cache also drops every cached plan
 
 // prim_filter (column-wise)
 arma::mat filter(const arma::vec& b, const arma::vec& a, const arma::mat& x);
