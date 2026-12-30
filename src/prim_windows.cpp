@@ -28,10 +28,10 @@ arma::vec hamming(int n) {
   return symmetric(n, [n](int k) { return 0.54 - 0.46 * cvp::cos(twopi * (double(k) / (n - 1))); });
 }
 
-arma::vec hann(int n) {
-  if (n == 1) return arma::vec{1.0};
-  return symmetric(n, [n](int k) { return 0.5 - 0.5 * cvp::cos(twopi * (double(k) / (n - 1))); });
-}
+ arma::vec hann(int n) {
+   if (n == 1) return arma::vec{1.0};
+   return symmetric(n, [n](int k) { return 0.5 - 0.5 * cvp::cos(twopi * k / (n - 1)); });
+ }
 
 arma::vec hanning(int n) {
   return symmetric(n, [n](int k) { return 0.5 * (1 - cvp::cos(twopi * (k + 1) / (n + 1))); });

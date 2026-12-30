@@ -1,0 +1,38 @@
+{
+  "matlab": "25.2.0.2998904 (R2025b)",
+  "fields": {
+    "x": {
+      "type": "real",
+      "size": [4000, 1]
+    },
+    "fs": {
+      "type": "real",
+      "size": [1, 1]
+    },
+    "vad_final": {
+      "type": "real",
+      "size": [47, 1]
+    },
+    "vad_mfcc": {
+      "type": "real",
+      "size": [47, 1]
+    },
+    "vad_sadjadi": {
+      "type": "real",
+      "size": [47, 1]
+    },
+    "vad_new": {
+      "type": "real",
+      "size": [47, 1]
+    }
+  },
+  "meta": {
+    "case": "vad_a1_8k",
+    "group": "wrapper",
+    "tier": "core",
+    "input": "",
+    "signal": "speech",
+    "fs": 8000,
+    "len_s": 0.5
+  }
+}

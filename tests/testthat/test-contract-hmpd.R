@@ -11,14 +11,43 @@ hmpd_small_opt <- function() {
   o
 }
 
-test_that("hmpd_options exposes stable defaults that can be overridden", {
-  o <- cvp_hmpd_options()
-  expect_true(is.list(o))
-  expect_true(all(c("f0min", "f0max", "dftlen", "sin", "amp_enc_method", "pdm_log",
-                    "pdd_log", "sin_nbat", "usemex") %in% names(o)))
-  expect_true(is.list(o$sin))
-  expect_true(o$f0min > 0 && o$f0max > o$f0min)
-})
+ test_that("hmpd_options exposes stable defaults that can be overridden", {
+   o <- cvp_hmpd_options()
+   expect_true(is.list(o))
+   expect_true(all(c("f0min", "f0max", "dftlen", "sin", "amp_enc_method", "pdm_log",
+                     "pdd_log", "sin_nbat", "usemex") %in% names(o)))
+   expect_true(is.list(o$sin))
+   expect_true(o$f0min > 0 && o$f0max > o$f0min)
+   # Values of MATLAB R2025b hmpd_analysis.m's default option block (there is no separate
+   # hmpd_options.m in COVAREP; hmpd_analysis() with no arguments returns this struct).
+   expect_identical(o$f0min, 60)
+   expect_identical(o$f0max, 440)
+   expect_identical(o$f0refine, FALSE)
+   expect_identical(o$highpass, NULL)
+   expect_identical(o$sin$use_ls, TRUE)
+   expect_identical(o$sin$fharmonic, TRUE)
+   expect_identical(o$sin$fadapted, TRUE)
+   expect_identical(o$sin_nbat, 4)
+   expect_identical(o$dftlen, 1024)
+   expect_identical(o$regularstepsize, 0.005)
+   expect_identical(o$amp_enc_method, 1)
+   expect_identical(o$amp_f0norm, TRUE)
+   expect_identical(o$amp_log, FALSE)
+   expect_identical(o$amp_order, 512)
+   expect_identical(o$amp_logfn, "frq2mel")
+   expect_identical(o$amp_def, -300)
+   expect_identical(o$pd_vtf_rm, TRUE)
+   expect_identical(o$dc_phase, 0)
+   expect_identical(o$polarity_inv, FALSE)
+   expect_identical(o$pdm_nbper, 6)
+   expect_identical(o$pdm_log, FALSE)
+   expect_identical(o$pdm_log_hb, 8)
+   expect_identical(o$pdm_order, 512)
+   expect_identical(o$pdd_nbper, 2)
+   expect_identical(o$pdd_log, FALSE)
+   expect_identical(o$pdd_order, 512)
+   expect_identical(o$usemex, FALSE)
+ })
 
 test_that("fillf0, hlin2hlog and philin2philog have interpolation and RNG contracts", {
   f <- matrix(c(0, 0.01, 0.02, 0.03, 0.04, 0, 0, 120, 0, 0), ncol = 2)

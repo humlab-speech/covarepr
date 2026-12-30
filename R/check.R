@@ -28,12 +28,22 @@
             " Hz; parity with MATLAB COVAREP is not established", call. = FALSE)
   result
 }
+# fdlibm backed scalar/vector math for R code that must match MATLAB bit for bit (keeps shape)
+.fd_shape <- function(v, x) { d <- dim(x); if (!is.null(d)) dim(v) <- d; v }
+.fd_cos <- function(x) .fd_shape(as.numeric(cvp_elem_raw("cos", as.double(x), numeric(0))), x)
+.fd_sin <- function(x) .fd_shape(as.numeric(cvp_elem_raw("sin", as.double(x), numeric(0))), x)
+.fd_log <- function(x) .fd_shape(as.numeric(cvp_elem_raw("log", as.double(x), numeric(0))), x)
+.fd_exp <- function(x) .fd_shape(as.numeric(cvp_elem_raw("exp", as.double(x), numeric(0))), x)
+.fd_abs <- function(z) { z <- as.complex(z); .fd_shape(as.numeric(cvp_elem_raw("hypot", Re(z), Im(z))), z) }
+.fd_arg <- function(z) { z <- as.complex(z); .fd_shape(cvp_cx_raw("arg", Re(z), Im(z))$re, z) }
 # MATLAB's round: halves away from zero
 .mround <- function(v) sign(v) * floor(abs(v) + 0.5)
 # OpenMP threads for the C++ loops that use them: option covarepr.threads (default 2, CRAN's limit). Results do not
 # depend on it.
-.threads <- function() {
-  n <- getOption("covarepr.threads", 2L)
-  if (!is.numeric(n) || length(n) != 1 || !is.finite(n) || n < 1) stop("option covarepr.threads must be a positive whole number", call. = FALSE)
-  as.integer(n)
-}
+ .threads <- function() {
+   n <- getOption("covarepr.threads", 2L)
+   if (!is.numeric(n) || length(n) != 1 || !is.finite(n) || n < 1 || n != trunc(n) ||
+       abs(n) > .Machine$integer.max)
+     stop("option covarepr.threads must be a positive whole number", call. = FALSE)
+   as.integer(n)
+ }

@@ -113,6 +113,26 @@ test_that("fx_cases and fx_load follow the active tier roots", {
   expect_identical(fx_tier_of(f), "full")
 })
 
+test_that("every parity bound is referenced by a parity test or helper", {
+  files <- list.files(testthat::test_path(), pattern = "^(test|helper)-.*\\.R$", full.names = TRUE)
+  txt <- paste(vapply(files, function(f) paste(readLines(f, warn = FALSE), collapse = "\n"), ""), collapse = "\n")
+  b <- names(all_bounds())
+  used <- vapply(b, function(nm) {
+    if (grepl(paste0('"', nm, '"'), txt, fixed = TRUE)) return(TRUE)
+    # dynamic bound names in the conditioned-bound loops (iaif_g etc. built with paste0)
+    for (pre in c("iaif_", "gci_", "ola_")) if (startsWith(nm, pre)) {
+      suf <- sub(paste0("^", pre), "", nm)
+      if (grepl(paste0('"', suf, '"'), txt, fixed = TRUE)) return(TRUE)
+    }
+    # env_fihr_lp/env_wlp_ste_a style names built as paste0(g, "_lp"/"_a")
+    if (grepl("_lp$", nm) && grepl(paste0('"', sub("_lp$", "", nm), '"'), txt, fixed = TRUE)) return(TRUE)
+    if (grepl("_a$", nm) && grepl(paste0('"', sub("_a$", "", nm), '"'), txt, fixed = TRUE)) return(TRUE)
+    FALSE
+  }, logical(1))
+  expect_identical(setdiff(b, b[used]), character(0),
+                   info = paste("unused parity bounds:", paste(setdiff(b, b[used]), collapse = ", ")))
+})
+
 test_that("every committed fixture group is named by at least one test", {
   skip_if_cran_subset()
   root <- fx_root()

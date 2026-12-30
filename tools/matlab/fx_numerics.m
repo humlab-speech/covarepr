@@ -47,12 +47,12 @@ for i = 1:size(f, 1)
 end
 
 % ---- windows ----
-for n = [401 801 1024]
-    w = {'hanning', hanning(n); 'hamming', hamming(n); 'blackman', blackman(n)};
-    for i = 1:3
-        s = struct('n', n, 'w', w{i,2});
-        fx_save('numerics_window', sprintf('%s_%d', w{i,1}, n), s, root_all);
-        if n == 401, fx_save('numerics_window', sprintf('%s_%d', w{i,1}, n), s, root_sub); end
-    end
-end
+ for n = [401 801 1024]
+     w = {'hanning', hanning(n); 'hamming', hamming(n); 'blackman', blackman(n); 'hann', hann(n)};
+     for i = 1:size(w, 1)
+         s = struct('n', n, 'w', w{i,2});
+         fx_save('numerics_window', sprintf('%s_%d', w{i,1}, n), s, root_all);
+         if n == 401, fx_save('numerics_window', sprintf('%s_%d', w{i,1}, n), s, root_sub); end
+     end
+ end
 disp(version); disp('fx_numerics done');

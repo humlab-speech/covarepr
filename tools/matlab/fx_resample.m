@@ -30,7 +30,7 @@ for c = {'one', 0.5; 'two', [1;-1]; 'short', s.speech(1:7); 'empty', zeros(0,1)}
         fx_save('resample', ['rs_' c{1}], struct('fn', 'resample_small', 'x', c{2}, 'p', 16000, 'q', 44100, 'y', y));
     catch err
         fprintf('%s: %s\n', c{1}, err.message);
-        fx_save('resample', ['rs_' c{1}], struct('fn', 'error', 'x', c{2}, 'p', 16000, 'q', 44100));
+        fx_save('resample', ['rs_' c{1}], struct('fn', 'error', 'x', c{2}, 'p', 16000, 'q', 44100, 'message', err.message));
     end
 end
 d = dir(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures', 'audio'));

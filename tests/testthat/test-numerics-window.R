@@ -12,8 +12,8 @@ test_that("windows are bit-identical to MATLAB", {
   for (d in dirs) {
     case <- basename(d)
     x <- covarepr:::.read_case(d)
-    fn <- switch(sub("_.*$", "", case), hanning = covarepr:::cvp_hanning, hamming = covarepr:::cvp_hamming,
-                 blackman = covarepr:::cvp_blackman)
+     fn <- switch(sub("_.*$", "", case), hanning = covarepr:::cvp_hanning, hamming = covarepr:::cvp_hamming,
+                 blackman = covarepr:::cvp_blackman, hann = covarepr:::cvp_hann)
     expect_identical(as.numeric(fn(as.integer(x$n))), as.numeric(x$w), label = case)
   }
 })

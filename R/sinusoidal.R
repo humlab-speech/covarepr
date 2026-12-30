@@ -27,11 +27,11 @@ cvp_sin2shm <- function(sins, opt = list()) {
   if (ncol(sins) < 3) .fail(fn, "need at least three harmonics (DC included)")
   M <- sins[2, ] * exp(1i * sins[3, ])
   n <- length(M)
-  M[1] <- sign(Re(M[1])) * Mod(M[1])
-  M[n] <- sign(Re(M[n])) * Mod(M[n])
+  M[1] <- sign(Re(M[1])) * .fd_abs(M[1])
+  M[n] <- sign(Re(M[n])) * .fd_abs(M[n])
   h <- Conj(M)                                           # hS'
   M <- c(h, Conj(h[(n - 1):2]))
-  if (o$dc_extrap == 1) M[1] <- Mod(M[2])
+  if (o$dc_extrap == 1) M[1] <- .fd_abs(M[2])
   M
 }
 
@@ -53,7 +53,7 @@ cvp_sin2sig <- function(sins, fs, winlen, deriv = 0) {
   if (winlen < 1) .fail(fn, "winlen must be positive")
   if (!identical(as.double(deriv), 0)) .fail(fn, "deriv = 1 is not available (the .m uses an undefined variable)")
   t <- seq(-(winlen - 1) / 2, by = 1, length.out = winlen) / fs
-  A <- cos(2 * pi * (t %o% sins[1, ]) + rep(sins[3, ], each = winlen))
+  A <- .fd_cos(2 * pi * (t %o% sins[1, ]) + rep(sins[3, ], each = winlen))
   list(s = as.vector(rowSums(rep(sins[2, ], each = winlen) * A)), t = t)
 }
 
@@ -176,10 +176,10 @@ cvp_spec_fit_freq_amp <- function(S, fs, index, zp = NULL, wintype = NULL) {
   fn <- "spec_fit_freq_amp"
   S <- .cplx_vec(S, fn, "S"); fs <- .rate(fs, fn); index <- .number(index, fn, "index")
   n <- length(S)
-  if (index <= 1) return(list(freq = index, amp = log(Mod(S[1])), p = NULL))
-  if (index >= n) return(list(freq = index, amp = log(Mod(S[n])), p = NULL))
+  if (index <= 1) return(list(freq = index, amp = .fd_log(.fd_abs(S[1])), p = NULL))
+  if (index >= n) return(list(freq = index, amp = .fd_log(.fd_abs(S[n])), p = NULL))
   if (index != trunc(index)) .fail(fn, "index must be a whole number")
-  y1 <- log(Mod(S[index - 1])); y2 <- log(Mod(S[index])); y3 <- log(Mod(S[index + 1]))
+  y1 <- .fd_log(.fd_abs(S[index - 1])); y2 <- .fd_log(.fd_abs(S[index])); y3 <- .fd_log(.fd_abs(S[index + 1]))
   A <- (y3 - y2) / 2 + (y1 - y2) / 2
   B <- -(y1 - y2 - A)
   C <- y1 - A + B
@@ -196,15 +196,15 @@ cvp_spec_fit_freq_amp <- function(S, fs, index, zp = NULL, wintype = NULL) {
     ita <- c2 * zp^(-4) + c3 * zp^(-6)
     logamp <- logamp + ita * di^2
   }
-  list(freq = (index + di - 1) * (fs / n), amp = exp(logamp), p = p)
+  list(freq = (index + di - 1) * (fs / n), amp = .fd_exp(logamp), p = p)
 }
 
 .sins_phase <- function(S, fs, freqs) {
   n <- length(S)
   Fb <- fs * (0:(n / 2)) / n
-  cvp_wrap(cvp_interp1q(Fb, cvp_unwrap(Arg(S[1:(n / 2 + 1)])), as.double(freqs)))
+  cvp_wrap(cvp_interp1q(Fb, cvp_unwrap(.fd_arg(S[1:(n / 2 + 1)])), as.double(freqs)))
 }
-.sins_dc <- function(S) c(0, Mod(S[1]), Arg(S[1]), 0, as.numeric(Mod(S[1]) > Mod(S[2])))
+.sins_dc <- function(S) c(0, .fd_abs(S[1]), .fd_arg(S[1]), 0, as.numeric(.fd_abs(S[1]) > .fd_abs(S[2])))
 
 #' Sinusoidal parameters from the peaks of a spectrum
 #'
@@ -221,7 +221,7 @@ cvp_spec_getsins <- function(S, fs, zp = NULL, wintype = NULL) {
   S <- .cplx_vec(S, fn, "S"); fs <- .rate(fs, fn)
   n <- length(S)
   if (n < 4 || n %% 2 != 0) .fail(fn, "S must have an even length of at least 4")
-  idx <- cvp_v_findpeaks(Mod(S[1:(n %/% 2)]))$k
+  idx <- cvp_v_findpeaks(.fd_abs(S[1:(n %/% 2)]))$k
   sins <- matrix(0, 5, length(idx))
   for (k in seq_along(idx)) {
     r <- cvp_spec_fit_freq_amp(S, fs, idx[k], zp, wintype)
@@ -257,8 +257,8 @@ cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
   sins[1, ] <- step * seq_len(max_h)
   ii <- 1 + .mround(sins[1, ])
   if (any(ii > n)) .fail(fn, "a harmonic lies beyond the spectrum")
-  sins[2, ] <- Mod(S[ii])
-  pk <- cvp_v_findpeaks(log(Mod(S[1:(n / 2 + 1)])), quadratic = TRUE)
+  sins[2, ] <- .fd_abs(S[ii])
+  pk <- cvp_v_findpeaks(.fd_log(.fd_abs(S[1:(n / 2 + 1)])), quadratic = TRUE)
   k <- pk$k; v <- pk$v
   if (length(k) >= 1) {
     tgt <- 1 + sins[1, ]
@@ -266,7 +266,7 @@ cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
     mind <- abs(k[mi] - tgt)
     idx <- mind < step / 2
     sins[1, idx] <- k[mi[idx]] - 1
-    sins[2, idx] <- exp(v[mi[idx]])
+    sins[2, idx] <- .fd_exp(v[mi[idx]])
     sins[5, idx] <- 1
   }
   sins[1, ] <- (fs / n) * sins[1, ]
@@ -384,18 +384,18 @@ cvp_sin_analysis <- function(wav, fs, f0s, opt = list()) {
         Ho <- floor((fs / 2 - m / 2) / m)
         p1sel <- if (length(idsb) < winlen) cvp_interp1(idsb, p1[idsb], ids, "nearest", extrap = TRUE) else p1[ids]
         pm <- (p1sel - p1[idscenter]) %o% (-Ho:Ho)
-        Ew <- win * (cos(pm) + 1i * sin(pm))
+        Ew <- win * (.fd_cos(pm) + 1i * .fd_sin(pm))
         R <- Conj(t(Ew)) %*% Ew
         fr$RCN <- rcond(R)
         x <- solve(R, Conj(t(Ew)) %*% (wavsel * win))
         ak <- as.vector(x)[(Ho + 1):length(x)]
         cf0 <- f1[idscenter]
-        fr$sins <- rbind(cf0 * (0:Ho), Mod(ak), Arg(ak), 0:Ho, 0)
+        fr$sins <- rbind(cf0 * (0:Ho), .fd_abs(ak), .fd_arg(ak), 0:Ho, 0)
       } else {
         Ho <- floor((fs / 2 - f0 / 2) / f0)
         fk <- f0 * (-Ho:Ho); Nbk <- length(fk)
         pm <- winids %o% (2 * pi * fk / fs)
-        E <- cos(pm) + 1i * sin(pm)
+       E <- .fd_cos(pm) + 1i * .fd_sin(pm)
         if (o$fquasiharm) {
           E <- cbind(E, winids * E)
           Ew <- win * E
@@ -410,7 +410,7 @@ cvp_sin_analysis <- function(wav, fs, f0s, opt = list()) {
           ak <- as.vector(solve(R, Conj(t(Ew)) %*% (wavsel * win)))
           ak <- ak[(Ho + 1):length(ak)]
         }
-        fr$sins <- rbind(fk[(Ho + 1):Nbk], Mod(ak), Arg(ak), 0:Ho, 0)
+        fr$sins <- rbind(fk[(Ho + 1):Nbk], .fd_abs(ak), .fd_arg(ak), 0:Ho, 0)
       }
     } else {
       if (o$win_durf0sync) win <- .winnorm(win, o$normstr)
@@ -618,7 +618,7 @@ cvp_ahm_air_analysis2 <- function(wav, fs, f0sin, opt = list()) {
       Ho <- floor((fs / 2 - m / 2) / m)
       pm <- (p1[ids] - p1[ids[(winlen[ind] - 1) / 2 + 1]]) %o% (-Ho:Ho)
       Nbk <- ncol(pm)
-      E <- cos(pm) + 1i * sin(pm)
+      E <- .fd_cos(pm) + 1i * .fd_sin(pm)
       E <- cbind(E, winids * E)
       Ew <- win * E
       R <- Conj(t(Ew)) %*% Ew
@@ -629,7 +629,7 @@ cvp_ahm_air_analysis2 <- function(wav, fs, f0sin, opt = list()) {
       aks_new[[ind]] <- ak
       y <- 2 * Re(as.vector(E[, (Ho + 1):Nbk, drop = FALSE] %*% ak))
       SNRs[ind, adapt] <- 20 * log10(stats::sd(s) / stats::sd(s - y))
-      df <- fs / (2 * pi) * ((Im(bk) * Re(ak) - Im(ak) * Re(bk)) / Mod(ak)^2)
+      df <- fs / (2 * pi) * ((Im(bk) * Re(ak) - Im(ak) * Re(bk)) / .fd_abs(ak)^2)
       Ks <- 0:(length(ak) - 1)
       ok <- function(v) !is.na(v) & v
       iscons <- rep(TRUE, length(df)); iscons[1] <- FALSE

@@ -38,15 +38,12 @@ Computed (not tabulated) designs, error relative to the output peak:
 
 ## Linear prediction: parity gap at the FFT
 - `levinson` is bit-exact given MATLAB's autocorrelation (sum the products first, then add `r(m)`).
-- `lpc.m` computes the autocorrelation with MATLAB's FFTW 3.3.8. The port uses the same FFTW 3.3.8 (vendored)
-  and fdlibm `hypot`. On macOS arm64 the autocorrelation is bit-identical (200 frames: 2600/2600 values at
-  order 12, 9400/9400 at 46), and `lpcresidual` and `maxlpresidual` are identical on every committed and
-  full-length case. On Linux and Windows the FFT is close but not identical (see "Numerics: what is
-  bit-identical to MATLAB"). Other FFT libraries (FFTW 3.3.10, Apple Accelerate) reproduced at most 2 % of
-  200 test frames.
-- Where `r` is not identical, ill-conditioned frames amplify the difference: before the FFTW backend `lpcresidual`
-  differed from MATLAB by up to 4.8e-9 (residual normalised to peak 1) and coefficients by up to 2.6e-7 relative
-  per element (2e-8 of the largest coefficient).
+- `lpc.m` computes the autocorrelation with MATLAB's FFTW 3.3.8. The port now uses the same vendored
+  FFTW 3.3.8 (bit-identical to MATLAB on macOS arm64; see "Numerics backend"). On platforms where
+  FFTW's twiddles differ (Linux/Windows), the old FFT gap applies.
+- Ill-conditioned frames amplify that: `lpcresidual` differs from MATLAB by up to 4.8e-9 (residual
+  normalised to peak 1) and coefficients by up to 2.6e-7 relative per element (2e-8 of the largest
+  coefficient).
 - High sampling rates make this severe because the pipeline order scales as `fs/1000+2`. At 96 kHz
   the vowel frame order is 98; a 3e-16 relative difference in `r` moves the coefficients by more than
   the reference peak, and the residual by 0.41 of peak. Even at 48 kHz the vowel coefficient error
@@ -61,8 +58,7 @@ Computed (not tabulated) designs, error relative to the output peak:
   frame is ill-conditioned and only shape, NaN/Inf positions and finiteness are asserted, not
   numeric parity. `gci_sedreams`'s mean-based signal at 96 kHz also exceeds its bound (elliptic
   filter conditioning) and uses the same procedure sensitivity gate. Core 8/11.025 kHz stays the
-  tight tier; 16–96 kHz remain `CVP_PARITY=all` diagnostics. The FFT is now MATLAB's own (bit-identical on
-  macOS arm64); the gate stays for the IAIF, chain and `gci_sedreams` rate cases (`tools/reports/parity_after.md`).
+  tight tier; 16–96 kHz remain `CVP_PARITY=all` diagnostics.
 
 ## Empty input to `lpcresidual` and `maxlpresidual` returns 0, not empty
 `res = res/max(abs(res))` divides two 1-by-0 arrays as matrices, which yields a scalar zero.
@@ -281,6 +277,32 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `peakdet` and its private helpers (`smoo`, `rim`, `CRO`, `AMPOS`, `peakshape`, `detectmult`, `simp`, `OP`, `FO`, `trimmer`): all closing-peak detection, GCI, f0 and open-quotient columns agree with MATLAB at the default tolerance on 34 synthetic cases (three signals, methods 0 to 3, smoothing 0, 1, 3), including the cases where MATLAB errors (`rim`: no peak; method 4 where `selectedpeak` is undefined). `peakshape`, `OP` and `FO` are internal; the others are exported as `cvp_*`.
 - `rim` zero-fills the second column when there are more rising than falling edges, then shifts and trims as the `.m`; with no excursion at all COVAREP calls `error(...)` before its figure code: an error here too. `simp` with method 4 reuses `selectedpeak` of a previous cycle if there is one (MATLAB's variable persists), else errors.
 - Not ported: `peakdetprogram` (interactive script: file dialogs, `input`) and `beginend` (reader of the time-boundary text file), marked out. `peakdet` is called with five arguments here; the script calls it with four (a bug of the script).
+
+
+## Numerics backend and bit-exactness (2026-12-30)
+
+- Elementary functions route through vendored fdlibm 5.3 (`cvp::cos` ...) and are bit-identical
+  to MATLAB R2025b on all committed fixtures. `cvp_hann` uses the multiply-before-divide order of
+  MATLAB's `gencoswin` (`2*pi*k/(L-1)`), matching 94/401 values that previously differed by 1 ulp;
+  `hanning`, `hamming`, `blackman`, `hann` and `buffer`/`enframe` are asserted bit-identical.
+- FFTs use the vendored FFTW 3.3.8 (pocketfft is gone). On macOS arm64 the vendored trig uses
+  Apple's `__sincos_stret`, matching MATLAB's twiddles; numerics tests assert `expect_identical`.
+  On Linux/Windows the platform twiddles differ by ~1 ulp (about a quarter of values), so the
+  numerics fixtures use `|diff| <= 1e-14 * peak` there. `cvp_numerics_info()$fft` reports
+  `fftw-3.3.8`; the plan cache is 16 entries, mutex-guarded for planning and verified by cache,
+  concurrent-plan and thread-invariance tests.
+- `dct`/`idct` use an O(n^2) matrix product (MATLAB's FFT-based DCT differs by up to 2.7e-15 of
+  the peak on the committed fixtures); bounds `dct = idct = 1e-13` in `helper-bounds.R`.
+- Wrapper release gate (`test-wrapper-parity.R`): after FFTW, 14 outputs still exceed the wrapper's
+  default tolerance (1e-10 relative + 1e-12 absolute): `a1_win_44k_16` H1H2 (max 2.9e-11) and 13
+  VAD posterior rows (max 2.89e-9, on `vad_a1_8k`, `vad_a32b_win_44k_32`, `vad_a64b_win_44k_24`,
+  `vad_creak_8k`, `vad_vowel_12k`). The residual error comes from the LPC/residual and network
+  features (the `vad_mfcc` path is already at 3.7e-12); each gap is bounded at twice its measured
+  worst error in the test, and the table should be removed as those numerics are tightened.
+- `env_dap` with `minbw` cannot be compared with MATLAB: COVAREP's `minbw` path needs `leja`, which
+  is absent from COVAREP; the port's analytic property test covers it (`test-properties-envelope.R`).
+- `covarepr.threads` must be a positive whole number; results are asserted identical for 1, 2 and 4
+  threads at every OpenMP entry point (`test-threads.R`).
 
 ## MATLAB's `sum` order (2026-12-30)
 `sum`/`mean`/`std`/`var` of a double vector are reproduced bit for bit (`cvp::sum`; R's `sum(win)` in `cvp_sin_analysis`'s

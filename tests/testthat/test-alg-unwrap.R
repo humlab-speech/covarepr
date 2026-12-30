@@ -6,6 +6,14 @@ test_that("drugmanunwrapping matches MATLAB", {
     expect_parity(run(), as.vector(f$ph), label = case)
   }
 })
+test_that("exported drugmanunwrapping matches MATLAB when no random draw is needed", {
+  for (case in fx_cases("unwrap")) {
+    f <- fx_load("unwrap", case)
+    if (f$fn != "ok" || length(f$u) > 1 || (length(f$u) == 1 && is.finite(f$u))) next
+    expect_parity(cvp_drugmanunwrapping(as.vector(f$x), f$Nfft), as.vector(f$ph), label = case)
+  }
+})
+
 test_that("drugmanunwrapping reports the Nfft correction and uses R's generator without recorded draws", {
   x <- sin(1:64)
   expect_message(cvp_drugmanunwrapping(x, 65), "corrected")

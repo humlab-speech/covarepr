@@ -31,7 +31,7 @@ options(covarepr.parity_hook = function(label, actual, expected, rel, abs) {
   rows[[length(rows) + 1]] <<- s
 })
 
-files <- list.files("tests/testthat", "^test-(alg|prim)-.*\\.R$", full.names = TRUE)
+files <- list.files("tests/testthat", "^test-(alg|prim|contract|wrapper|numerics).*\\.R$", full.names = TRUE)
 failed <- 0
 for (f in files) {
   cur$file <- sub("^test-(.*)\\.R$", "\\1", basename(f))

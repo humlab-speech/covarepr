@@ -1,0 +1,62 @@
+# Argument guards, empty inputs and documented QUIRKS.md edge behaviour for the core exports.
+x <- as.numeric(sin(seq_len(400) / 7))
+test_that("lpcresidual and maxlpresidual validate parameters and handle empty input", {
+  expect_error(cvp_lpcresidual(x, 0, 80, 18), "lpcresidual: need L >= 1")
+  expect_error(cvp_lpcresidual(x, 100, 0, 18), "lpcresidual: need L >= 1, shift >= 1")
+  expect_error(cvp_lpcresidual(x, 100, 80, -1), "lpcresidual: need L >= 1")
+  expect_error(cvp_lpcresidual(x, 4, 80, 20), "lpcresidual: need L >= 1")
+  expect_error(cvp_lpcresidual(x, NA_real_, 80, 18), "lpcresidual: need L >= 1")
+  e <- cvp_lpcresidual(numeric(0), 400, 80, 18)
+  expect_identical(e$res, 0)
+  expect_identical(dim(e$LPCcoeff), c(19L, 0L))
+
+  expect_error(cvp_maxlpresidual(x, 0, 18), "maxlpresidual: fs must be a positive number")
+  expect_error(cvp_maxlpresidual(x, 16000, 1), "maxlpresidual: need fs > 0 and 2 <= order <= L\\+3")
+  expect_error(cvp_maxlpresidual(x, 16000, 1000), "maxlpresidual: need fs > 0 and 2 <= order <= L\\+3")
+  expect_error(cvp_maxlpresidual(x, 16000, NA_real_), "maxlpresidual: need fs > 0")
+  expect_identical(cvp_maxlpresidual(numeric(0), 16000, 18), 0)
+})
+
+test_that("IAIF family guards and mdq single-GCI contract", {
+  expect_error(cvp_iaif(x, 200), "iaif: need fs > 200 and orders >= 0")
+  expect_error(cvp_iaif(x, 16000, p_vt = -1), "iaif: need fs > 200 and orders >= 0")
+  expect_error(cvp_iaif(x, 16000, p_gl = -1), "iaif: need fs > 200 and orders >= 0")
+  expect_error(cvp_iaif_gci(x, 16000, 0.01), "iaif_gci: a single GCI gives no period")
+  expect_error(cvp_iaif_gci(x, 16000, c(0.01, NA_real_)), "iaif_gci: GCIs must be finite")
+  expect_error(cvp_iaif_ola(x, 16000, winLen = 100, winShift = 1), "iaif_ola: need winLen >= 1, winShift >= 2")
+  expect_error(cvp_iaif_ola(x, 16000, winLen = 1, winShift = 80), "iaif_ola: frames shorter")
+  expect_error(cvp_se_vq(x, 16000, 0), "se_vq: fs and F0mean must be positive")
+  expect_error(cvp_mdq(x, 16000, 0.05), "mdq: at least two distinct GCIs")
+  expect_error(cvp_mdq(x, 16000, c(0.05, 0.05)), "mdq: at least two distinct GCIs")
+  expect_identical(dim(cvp_mdq(x, 16000, numeric(0))), c(0L, 2L))
+})
+
+test_that("misc helpers validate their arguments and accept all-NaN extrapolation input", {
+  expect_error(cvp_delay2spec("x", 8), "^delay2spec: delay must be a single number")
+  expect_error(cvp_spec_derivative(16, 0), "^spec_derivative: fs must be a positive number")
+  expect_error(cvp_hspec2minphasehspec("x"), "^hspec2minphasehspec: X must be a numeric or complex vector")
+  expect_error(cvp_hspec2minphaseloghspec("x"), "^hspec2minphaseloghspec: X must be a numeric or complex vector")
+  expect_error(cvp_wrappednormpdf(0, "x", 1), "^wrappednormpdf: m must be a single number")
+  expect_error(cvp_wrappednormpdf(0, 0, 1, N = "x"), "^wrappednormpdf: N must be a single number")
+  expect_error(cvp_wrappednormcdf(0, 0, "x"), "^wrappednormcdf: s must be a single number")
+  expect_error(cvp_wrappednormrnd(0, 1, 1.5), "^wrappednormrnd: n must be a whole number")
+  expect_error(cvp_wrappednormrnd(0, 1, 2, pregen = NA), "^wrappednormrnd: pregen must be TRUE or FALSE")
+  expect_error(cvp_oq_egg_sig("x", 16000, method = "50"), "^oq_egg_sig: s must be a numeric vector")
+  expect_error(cvp_hmpd_phase_smooth("x", 3), "^hmpd_phase_smooth: PD must be numeric")
+  expect_error(cvp_hmpd_phase_deviation(matrix(1:6, 2), NA_real_), "^hmpd_phase_deviation: nbat must be finite")
+  expect_error(cvp_hmpd_phase_smooth(matrix(1:6, 2), NA_real_), "^hmpd_phase_smooth: nbat must be finite")
+  expect_identical(cvp_interp1_extrapbounds(c(NA_real_, NaN)), c(NA_real_, NaN))
+  d <- cvp_delay2spec(NA_real_, 8)
+  expect_length(d, 8L)
+  expect_true(all(is.na(d[c(2:4, 6:8)])) && d[1] == 1 + 0i && d[5] == 0 + 0i)
+  expect_true(all(is.na(cvp_wrappednormpdf(0, NA_real_, 1))))
+})
+
+test_that("hmpd_options-derived compression failures stay errors, not silent substitutions", {
+  AE <- matrix(1, 2, 5); PDM <- matrix(0, 2, 5); PDD <- matrix(0.1, 2, 5)
+  o <- list(amp_enc_method = 2, amp_log = FALSE, pdm_log = FALSE, pdd_log = FALSE,
+            amp_order = 4, pdm_order = 4, pdd_order = 4, pdm_log_hb = 1, dftlen = 8)
+  expect_error(cvp_hmpd_features_compress(AE, PDM, PDD, 16000, o), "linear cepstral coefficients")
+  o2 <- o; o2$amp_enc_method <- 2; o2$amp_log <- TRUE; o2$amp_logfn <- "bad"
+  expect_error(cvp_hmpd_features_compress(AE, PDM, PDD, 16000, o2), "only the mel scale")
+})

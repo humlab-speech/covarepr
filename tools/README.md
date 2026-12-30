@@ -8,9 +8,15 @@
   - Rate sweep: `tools/matlab/run.sh fx_rate` writes 0.1 s speech/vowel cases at all tabulated
     rates (chain uses 0.25 s). 8/11.025 kHz are core; 16 kHz and above are diagnostic under
     `tests/fixtures-local/parity` until their bounds are approved.
-  - Failure report, no bounds changed: `Rscript tools/parity/report.R full tools/reports/parity_rate_full.csv`
-    (see `tools/reports/parity_rate_full.md`).
+  - Failure report, no bounds changed: `Rscript tools/parity/report.R full tools/reports/parity_rate_full.csv`;
+    after the FFTW backend the full diagnostic report is `tools/reports/parity_after.csv` / `parity_after.md`
+    (all 90 over-bound rows are 16-96 kHz IAIF/chain/gci_sedreams conditioning cases, kept local-only;
+    core 8/11.025 kHz passes).
 - Check: `R CMD build . && R CMD check --as-cran covarepr_*.tar.gz`
+- CRAN fixture subset: `Rscript tools/select_cran_fixtures.R` (default one smallest case per group plus literal tests and `tools/cran_pins.txt`), `bash tools/test_cran_subset.sh` (prunes a copy and runs the suite with `CRAN_SUBSET`), and `bash tools/build_cran.sh` (5 MB tarball check; CI also asserts the size).
+- Numerics release gate: `Rscript tools/numerics/make_wrapper_fixtures.R` (rebuilds core/local wrapper goldens from `../superassp-covarepr`), `Rscript tools/numerics/wrapper_cases.R tools/reports/numerics_after.csv` (full 178-row report; core wrapper cases are also checked by `test-wrapper-parity.R`).
+- FFT/OpenMP benchmarks: install an optimized build, run `Rscript tools/bench/bench_numerics.R [out.csv]` and `Rscript tools/bench/bench_stages.R`; gate two tables manually with `Rscript tools/bench/compare.R before.csv after.csv [2]` (fails if any matched benchmark is more than 2x slower).
+- Fixture corpus checks: `test-fixture-integrity.R` validates manifests, gzip sizes, references, generator provenance and the CRAN list; `QUIRKS.md` records measured remaining gaps.
 - Help pages and NAMESPACE are generated from `R/`: `Rscript -e 'roxygen2::roxygenise()'`
 - Reference MATLAB sources: COVAREP commit `5a2be5d`, expected at `../covarep` (or `COVAREP_DIR`).
   Regenerate fixtures with `tools/matlab/run.sh <script>`; `CVP_FULL=1` writes full-length sets to
@@ -33,7 +39,7 @@ and stay out of git (`tests/fixtures-local/`); tests skip when they are absent.
   `tests/testthat/test-truth-svd.R` holds loose floors.
 - Timing: `tools/matlab/run.sh bench_svd 3000` (MATLAB, `reports/baseline_svd.csv`), then
   `R CMD INSTALL --library=<lib> . && R_LIBS=<lib> Rscript tools/bench/bench_svd.R` -> `tools/reports/bench_svd.csv`.
-- C++ coverage: `tools/coverage.sh`.
+- C++ coverage: `tools/coverage.sh` (report: `tools/reports/coverage_cpp.txt`; 94.4% line coverage over non-vendored C++). `covr` cannot read Apple gcov output; R coverage is enforced by the contract/property tests instead.
 - A new port stage adds: a truth metric in `tools/eval/metrics.R` + a row in `run_eval.R`, a stage in both
   `bench_svd` scripts, and `fx_*` groups that run under `CVP_SVD=1`.
 

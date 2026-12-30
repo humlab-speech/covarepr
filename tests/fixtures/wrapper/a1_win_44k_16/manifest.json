@@ -1,0 +1,54 @@
+{
+  "matlab": "25.2.0.2998904 (R2025b)",
+  "fields": {
+    "x": {
+      "type": "real",
+      "size": [11025, 1]
+    },
+    "fs": {
+      "type": "real",
+      "size": [1, 1]
+    },
+    "polarity": {
+      "type": "real",
+      "size": [1, 1]
+    },
+    "gci": {
+      "type": "real",
+      "size": [18, 1]
+    },
+    "iaif_gci_g": {
+      "type": "real",
+      "size": [11025, 1]
+    },
+    "NAQ": {
+      "type": "real",
+      "size": [18, 1]
+    },
+    "QOQ": {
+      "type": "real",
+      "size": [18, 1]
+    },
+    "H1H2": {
+      "type": "real",
+      "size": [18, 1]
+    },
+    "HRF": {
+      "type": "real",
+      "size": [18, 1]
+    },
+    "PSP": {
+      "type": "real",
+      "size": [18, 1]
+    }
+  },
+  "meta": {
+    "case": "a1_win_44k_16",
+    "group": "wrapper",
+    "tier": "core",
+    "input": "",
+    "signal": "speech",
+    "fs": 44100,
+    "len_s": 0.25
+  }
+}

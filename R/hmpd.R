@@ -98,11 +98,12 @@ NULL
 
 #' @rdname hmpd_phase_stats
 #' @export
-cvp_hmpd_phase_smooth <- function(PD, nbat) {
-  fn <- "hmpd_phase_smooth"
-  if (!is.numeric(PD)) .fail(fn, "PD must be numeric")
-  nbat <- .number(nbat, fn, "nbat")
-  winlen <- .mround(nbat / 2) * 2 + 1
+ cvp_hmpd_phase_smooth <- function(PD, nbat) {
+   fn <- "hmpd_phase_smooth"
+   if (!is.numeric(PD)) .fail(fn, "PD must be numeric")
+   nbat <- .number(nbat, fn, "nbat")
+   if (!is.finite(nbat)) .fail(fn, "nbat must be finite")
+   winlen <- .mround(nbat / 2) * 2 + 1
   w <- cvp_hann(winlen); w <- w / sum(w)
   m <- as.matrix(PD)
   c1 <- cvp_filtfilt(w, 1, matrix(cvp_medfilt1(cos(m), winlen), nrow(m)))
@@ -112,10 +113,12 @@ cvp_hmpd_phase_smooth <- function(PD, nbat) {
 
 #' @rdname hmpd_phase_stats
 #' @export
-cvp_hmpd_phase_mean <- function(PD, nbat) {
-  fn <- "hmpd_phase_mean"
-  if (!is.numeric(PD)) .fail(fn, "PD must be numeric")
-  winlen <- .mround(.number(nbat, fn, "nbat") / 2) * 2 + 1
+ cvp_hmpd_phase_mean <- function(PD, nbat) {
+   fn <- "hmpd_phase_mean"
+   if (!is.numeric(PD)) .fail(fn, "PD must be numeric")
+   nbat <- .number(nbat, fn, "nbat")
+   if (!is.finite(nbat)) .fail(fn, "nbat must be finite")
+   winlen <- .mround(nbat / 2) * 2 + 1
   w <- rep(1, winlen) / winlen
   m <- as.matrix(PD)
   .like(matrix(atan2(matrix(cvp_filtfilt(w, 1, sin(m)), nrow(m)), matrix(cvp_filtfilt(w, 1, cos(m)), nrow(m))), nrow(m)), PD)
@@ -123,10 +126,12 @@ cvp_hmpd_phase_mean <- function(PD, nbat) {
 
 #' @rdname hmpd_phase_stats
 #' @export
-cvp_hmpd_phase_deviation <- function(PD, nbat) {
-  fn <- "hmpd_phase_deviation"
-  if (!is.numeric(PD)) .fail(fn, "PD must be numeric")
-  winlen <- .mround(.number(nbat, fn, "nbat") / 2) * 2 + 1
+ cvp_hmpd_phase_deviation <- function(PD, nbat) {
+   fn <- "hmpd_phase_deviation"
+   if (!is.numeric(PD)) .fail(fn, "PD must be numeric")
+   nbat <- .number(nbat, fn, "nbat")
+   if (!is.finite(nbat)) .fail(fn, "nbat must be finite")
+   winlen <- .mround(nbat / 2) * 2 + 1
   w <- rep(1, winlen) / winlen
   m <- as.matrix(PD)
   z <- Mod(complex(real = matrix(cvp_filtfilt(w, 1, cos(m)), nrow(m)), imaginary = matrix(cvp_filtfilt(w, 1, sin(m)), nrow(m))))

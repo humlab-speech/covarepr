@@ -13,7 +13,8 @@ parity_bounds <- if (cvp_exact_platform()) c(
   iaif_g = 1.5e-10, iaif_dg = 1.6e-10, iaif_a = 2.2e-9, iaif_ag = 3.6e-9,   # [7.4e-11, 7.7e-11, 1.08e-9, 1.77e-9]
   gci_g = 1.9e-10, gci_gd = 1.8e-10, gci_a = 9.2e-10, gci_ag = 9.2e-10,     # [9.4e-11, 8.8e-11, 4.57e-10, 4.56e-10]
   ola_g = 2.6e-9, ola_gd = 2e-10, ola_a = 9.5e-9,                           # [1.30e-9, 9.8e-11, 4.74e-9]
-  ola_ag = 3e-8       # [2.02e-8, cresc__long]: twice that exceeds the earlier bound, which stays
+  ola_ag = 3e-8,      # [2.02e-8, cresc__long]: twice that exceeds the earlier bound, which stays
+  dct = 1e-13, idct = 1e-13   # measured max |diff|/peak 2.7e-15 (dct) and 6.7e-16 (idct)
 ) else c(
   res = 1e-8,         # LPC residual (lpcresidual, gci_sedreams, chain)
   lpc_coeff = 3e-8,   # lpcresidual's coefficients
@@ -22,7 +23,8 @@ parity_bounds <- if (cvp_exact_platform()) c(
   mbs = 2e-5,         # gci_sedreams MeanBasedSignal (macOS worst 9e-6; Linux gcc worst 1.31e-5)
   iaif_g = 4e-9, iaif_dg = 4e-9, iaif_a = 4e-9, iaif_ag = 4e-9,
   gci_g = 2e-9, gci_gd = 2e-9, gci_a = 2e-9, gci_ag = 2e-9,       # iaif_gci, chain (Windows gcc worst 1.11e-9)
-  ola_g = 3e-8, ola_gd = 3e-8, ola_a = 3e-8, ola_ag = 3e-8
+  ola_g = 3e-8, ola_gd = 3e-8, ola_a = 3e-8, ola_ag = 3e-8,
+  dct = 1e-13, idct = 1e-13   # measured max |diff|/peak 2.7e-15 (dct) and 6.7e-16 (idct)
 )
 # A constant signal through iaif_gci is ill-conditioned: 1-ulp input noise moves our own output as much.
 # On macOS arm64 syn_dc is identical to MATLAB and needs no exception.

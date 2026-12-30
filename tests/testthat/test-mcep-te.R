@@ -13,3 +13,13 @@ test_that("mcep_te keeps frame order across env_te order groups", {
   expect_equal(rp$E, r$E[p, ], tolerance = 1e-12)
   expect_error(cvp_mcep_te(list(list(f0 = 100)), fs), "frames_keepspec")
 })
+
+test_that("mcep_te matches the MATLAB hspec2spec/env_te/hspec2fwcep chain", {
+  f <- fx_load("mcep_te", "std")
+  frames <- lapply(seq_len(nrow(f$S)), function(i) list(S = as.complex(f$S[i, ]), f0 = as.numeric(f$f0[i])))
+  r <- cvp_mcep_te(frames, f$fs, f$order)
+  expect_identical(as.numeric(r$te_order), as.numeric(f$te_order))
+  expect_parity(Re(r$E), Re(f$E), label = "mcep_te E re")
+  expect_parity(Im(r$E), Im(f$E), label = "mcep_te E im")
+  expect_parity(r$mcep, f$mcep, label = "mcep_te mcep")
+})

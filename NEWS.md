@@ -4,6 +4,11 @@
   elementary functions a vendored fdlibm 5.3, and `sum`/`mean`/`std`/`var` inside the algorithms (and `sum(win)` in
   `cvp_sin_analysis()`'s `normstr`) MATLAB's summation order. From 89000 elements MATLAB's sum depends on its thread
   count; the port uses the one-thread order. `dot`, `norm` and matrix products (Accelerate BLAS) are not reproduced.
+* `cvp_hann()` now evaluates the window in MATLAB's `gencoswin` order and is bit-identical to MATLAB R2025b.
+* The FFT backend is the vendored FFTW 3.3.8 (no pocketfft); on macOS arm64 FFTs and elementary functions are
+  bit-identical to MATLAB, and the OpenMP option `covarepr.threads` is validated as a positive whole number.
+* Tests now include wrapper release-gate fixtures, CRAN-subset and fixture-integrity checks, direct EGG-helper and
+  `mcep_te` fixtures, thread-invariance checks, and the FFT plan-cache/concurrency stress tests.
 
 # covarepr 0.2.1
 

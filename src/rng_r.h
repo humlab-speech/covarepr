@@ -1,6 +1,7 @@
 // R's generator behind cvp::Rng, for the Rcpp bindings (Rcpp::export wraps calls in RNGScope).
-#pragma once
-#include "rng.h"
+ #pragma once
+ #include "cvp_fp.h"
+ #include "rng.h"
 #include <Rcpp.h>
 
 namespace cvp {
