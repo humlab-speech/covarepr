@@ -33,14 +33,101 @@ void df2t(const Coef& c, const double* x, double* y, arma::uword len, arma::vec 
     y[i] = out;
   }
 }
+
+// MATLAB R2025b (arm64) filter() from a zero state, measured against 330000 outputs of random filters
+// (tools/numerics/README.md, "filter order"). With fewer than 17 numerator taps and fewer than 17 denominator
+// coefficients after a(1) it is the plain direct form II transposed above. Otherwise every output is the
+// transposed-form sum taken from the highest tap down, b(k)*x then a(k)*y at each tap. A part with 17 or more
+// coefficients adds its terms with fused multiply-add, except its first (count mod 8) taps from the top and the
+// terms that enter the state late in the signal: a b term b(k)*x(t) is added plainly once t >= n - 16 (taps
+// k < 16) or t >= n - 8*floor(k/8) - 7, an a term a(k)*y(t) once t >= n - 17 (k <= 16) or
+// t >= n - 8*floor((k-1)/8) - 8 (0-based k and t). A part with fewer coefficients adds its terms plainly.
+// b(1)*x(i) is fused only for a long numerator and i < n - 16. Zero-padded taps do nothing.
+// A pure FIR filter (a = 1) is also worked in 512-output chunks once n >= 1024 (fir_plain).
+
+// Whether the FIR term b(k)*x(i-k) of output i is added plainly (0-based). Measured term by term against
+// MATLAB (two-sample impulse probes at chunk edges, 1210 random filters with every last-chunk length to 40):
+// output i lies in chunk [s, e) of 512 outputs (one chunk below n = 1024, the last one short); within it the
+// end rules above hold with e for n, taps at or above 8*floor((e-s)/8) instead go plain only in the last
+// (e-s) mod 8 outputs, and a chunk of 16 or fewer outputs is plain throughout. Terms from inputs before s are
+// plain when t <= s - L + 16, and from output s + 16 on also in the top taps k >= L - 7 + (i - s - 16) mod 8;
+// the top (L mod 8) taps are plain only for inputs t >= s.
+bool fir_plain(long L, long n, long i, long k) {
+  const long s = n < 1024 ? 0 : i / 512 * 512, e = n < 1024 ? n : std::min(s + 512, n);
+  if (e - s <= 16) return true;
+  const long t = i - k, v = i - s, v0 = 8 * ((e - s) / 8);
+  if (k > 0 && L - 1 - k < L % 8 && t >= s) return true;
+  if (k >= v0) {
+    if (v >= v0) return true;
+  } else if (k < 16 ? t >= e - 16 : t >= e - 8 * (k / 8) - 7) {
+    return true;
+  }
+  return s > 0 && (t <= s - L + 16 || (v >= 16 && t < s && k >= L - 7 + (v - 16) % 8));
+}
+
+void filter_fir(const double* b, long L, const double* x, double* y, long n) {
+  for (long i = 0; i < n; ++i) {
+    double acc = 0;
+    for (long k = L - 1; k >= 1; --k) {
+      const long t = i - k;
+      const double xv = t >= 0 ? x[t] : 0.0, p = b[k] * xv;
+      if (k == L - 1) acc = p;
+      else acc = fir_plain(L, n, i, k) ? p + acc : std::fma(b[k], xv, acc);
+    }
+    y[i] = fir_plain(L, n, i, 0) ? b[0] * x[i] + acc : std::fma(b[0], x[i], acc);
+  }
+}
+
+void filter_long(const Coef& c, arma::uword nb, arma::uword na, const double* x, double* y, arma::uword n) {
+  const arma::uword L = c.b.n_elem;
+  const double* b = c.b.memptr();
+  const double* a = c.a.memptr();
+  const bool blong = nb >= 17, along = na >= 18;
+  if (na == 1 && blong) return filter_fir(b, long(L), x, y, long(n));
+  const arma::uword rb = nb % 8, ra = (na - 1) % 8;
+  const long N = long(n);
+  std::vector<long> tb(L), ta(L);  // first time t at which tap k is added plainly
+  for (arma::uword k = 0; k < L; ++k) {
+    const long jb = long(k / 8), ja = k ? long((k - 1) / 8) : 0;
+    tb[k] = jb <= 1 ? N - 16 : N - 8 * jb - 7;
+    ta[k] = ja <= 1 ? N - 17 : N - 8 * ja - 8;
+  }
+  for (arma::uword i = 0; i < n; ++i) {
+    double acc = 0;
+    bool started = false;
+    for (arma::uword k = L - 1; k >= 1; --k) {
+      const long t = long(i) - long(k);
+      if (k < nb) {
+        const double xv = t >= 0 ? x[t] : 0.0, p = b[k] * xv;
+        if (!started) { acc = p; started = true; }
+        else if (!blong || nb - 1 - k < rb || t >= tb[k]) acc = p + acc;
+        else acc = std::fma(b[k], xv, acc);
+      }
+      if (k < na) {
+        const double yv = t >= 0 ? y[t] : 0.0, p = a[k] * yv;
+        if (!started) { acc = -p; started = true; }
+        else if (!along || na - 1 - k < ra || t >= ta[k]) acc = acc - p;
+        else acc = std::fma(-a[k], yv, acc);
+      }
+    }
+    const double p0 = b[0] * x[i];
+    if (!started) y[i] = p0;
+    else if (!blong || long(i) >= tb[0]) y[i] = p0 + acc;
+    else y[i] = std::fma(b[0], x[i], acc);
+  }
+}
 }
 
 arma::mat filter(const arma::vec& b, const arma::vec& a, const arma::mat& x) {
   if (is_row(x)) return filter(b, a, arma::mat(x.t())).t();
   const Coef c = normalise(b, a, "filter");
   arma::mat y(x.n_rows, x.n_cols);
+  const bool longform = b.n_elem >= 17 || a.n_elem >= 18;
   const arma::vec z(c.b.n_elem - 1, arma::fill::zeros);
-  for (arma::uword j = 0; j < x.n_cols; ++j) df2t(c, x.colptr(j), y.colptr(j), x.n_rows, z);
+  for (arma::uword j = 0; j < x.n_cols; ++j) {
+    if (longform) filter_long(c, b.n_elem, a.n_elem, x.colptr(j), y.colptr(j), x.n_rows);
+    else df2t(c, x.colptr(j), y.colptr(j), x.n_rows, z);
+  }
   return y;
 }
 
