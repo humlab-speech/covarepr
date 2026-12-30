@@ -193,3 +193,7 @@ authors (named in the table below where the header gives one); it should be conf
 ## fdlibm (vendored C sources)
 
 `src/numerics/fdlibm/`: netlib fdlibm 5.3, Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved. The notice stays in each file; patches and checksums are in `src/numerics/fdlibm/README`. Used so elementary functions match MATLAB bit for bit.
+
+## FFTW (vendored C sources)
+
+`src/numerics/fftw/`: FFTW 3.3.8, scalar double-precision subset. Copyright (c) 2003, 2007-14 Matteo Frigo and Copyright (c) 2003, 2007-14 Massachusetts Institute of Technology; authors Matteo Frigo and Steven G. Johnson. GNU GPL version 2 or later (compatible with covarepr's GPL (>= 3)); `COPYING`, `COPYRIGHT` and `AUTHORS` are kept in that directory and the notice in each file. Source checksum, the file subset and the patches (symbol prefix, stubbed abort/stdio, twiddles via `__sincos_stret` on Apple, hand-written `config.h`) are in `src/numerics/fftw/PATCHES`. Used so `fft`/`ifft` match MATLAB bit for bit.

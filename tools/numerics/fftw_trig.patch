@@ -1,0 +1,20 @@
+--- kernel/trig.c
++++ kernel/trig.c
+@@ -71,7 +71,17 @@
+      if (m > quarter_n - m) { m = quarter_n - m; octant |= 1; }
+ 
+      theta = by2pi(m, n);
++#if defined(__APPLE__) && !defined(TRIGREAL_IS_LONG_DOUBLE) && !defined(TRIGREAL_IS_QUAD)
++     /* covarepr patch (see PATCHES): MATLAB's twiddles equal Apple's __sincos_stret, which differs from separate
++	cos()/sin() calls in about 2 % of arguments. clang -O1 and above already fuse the two calls into it; calling it
++	directly keeps the result independent of the optimization level. */
++     {
++	  struct __double2 cs = __sincos_stret(theta);
++	  c = cs.__cosval; s = cs.__sinval;
++     }
++#else
+      c = COS(theta); s = SIN(theta);
++#endif
+ 
+      if (octant & 1) { t = c; c = s; s = t; }
+      if (octant & 2) { t = c; c = -s; s = t; }

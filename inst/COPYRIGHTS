@@ -21,3 +21,9 @@ src/pocketfft_hdronly.h
 src/numerics/fdlibm/
   fdlibm 5.3, Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and
   distribute is freely granted provided the notice is preserved (kept in each file). See src/numerics/fdlibm/README.
+
+src/numerics/fftw/
+  FFTW 3.3.8 (scalar double-precision subset). Copyright (c) 2003, 2007-14 Matteo Frigo;
+  Copyright (c) 2003, 2007-14 Massachusetts Institute of Technology. Authors: Matteo Frigo and Steven G. Johnson.
+  GNU General Public License, version 2 or later; COPYING, COPYRIGHT and AUTHORS are in that directory and the
+  notice is kept in each file. Changes are listed in src/numerics/fftw/PATCHES.

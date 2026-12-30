@@ -62,3 +62,14 @@ Measured against MATLAB R2025b on random inputs (20000 unless noted; probes were
 - `erfc`: fdlibm s_erf.c (vendored, `cvp::erfc`) 0 mismatches; platform libm erfc 6588/20000 mismatches.
 - `sqrt(complex)`: platform libm csqrt mismatches 10685 (re) / 8155 (im). `cvp::csqrt` (t = sqrt((|x|+hypot(x,y))/2); x>=0: (t, y/2t); x<0: (|y|/2t, y<0 ? -t : t); x == 0: t = sqrt(|y|/2)) has 0 mismatches. Non-finite input falls back to std::sqrt. Extremes (6500 inputs, temporary probe): 4271 inputs with max(|x|,|y|) > 1e300 (scaled by 2^-512 so |x|+hypot cannot overflow; branches and sign use the unscaled input): 0 mismatches. 2060 inputs below 1e-300 (scaled by 2^512 only below DBL_MIN): 7 mismatches, all with max(|x|,|y|) between DBL_MIN and 1e-300 where MATLAB's scaling rule is not reproduced; subnormal-range results are documented as not guaranteed. Pinned by tests/testthat/test-numerics-complex.R (fixture tests/fixtures/numerics/numerics_complex, tools/matlab/fx_numerics_complex.m).
 - Remaining non-exact: `imag(asin(i*y))` in prim_iir.cpp (arc_jac_sc1) uses fdlibm-form asinh: 1487/60000 mismatches vs MATLAB (platform std::asin(complex) was 40948/60000). `std::ceil(std::log2(winlen))` in alg_sinusoidal.cpp (allowlisted in test-numerics-policy.R; only the integer ceiling is used).
+
+## Task 6: vendored FFTW (src/numerics/fftw)
+
+- `vendor_fftw.sh <fftw-3.3.8 dir>`: copies the scalar subset into `src/numerics/fftw`, prepends the `cvp_fp.h`/`fftw_prefix.h`
+  includes, applies `fftw_trig.patch`. Then `gen_fftw_rename.sh` (regenerates `fftw_rename.h`, the `covarepr_` prefix) and
+  `gen_fftw_objects.sh` (regenerates the `FFTW_OBJECTS` block in `src/Makevars`). Provenance and patches: `src/numerics/fftw/PATCHES`.
+- `fftw_check.sh [roots]`: compiles the vendored sources with `R CMD config CC/CFLAGS` (override with `CC=`/`CFLAGS=`) and runs
+  `fftw_check.c` on the `numerics_fft` fixtures (committed and, if present, local). 2026-12-30: 0 of 247688 values differ
+  (clang -O2, -O0, gcc 15 -O2; ESTIMATE|UNALIGNED on misaligned arrays, aligned plans, c2r with and without PRESERVE_INPUT).
+- Twiddles: MATLAB's equal Apple's `__sincos_stret`. Separate `cos()`/`sin()` calls (clang -O0 without the patch) differ in
+  19257 values, fdlibm `cos`/`sin` in 61323, so Linux/Windows libms will likely give rounding-level differences.
