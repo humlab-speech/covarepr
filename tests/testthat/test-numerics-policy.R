@@ -17,16 +17,18 @@ test_that("src/ has no direct libm calls for fdlibm-exact functions", {
   root <- numerics_src_root()
   skip_if(is.null(root), "source package tree not available")
   files <- list.files(file.path(root, "src"), pattern = "\\.(cpp|h)$", full.names = TRUE)
-  fns <- "cos|sin|tan|atan|asin|acos|tanh|exp|log|log10|pow|hypot"
+  fns <- "cos|sin|tan|atan|atan2|asin|acos|tanh|sinh|cosh|exp|expm1|log|log1p|log10|pow|hypot"
   pats <- c(
     sprintf("std::(%s)\\b", fns),
+    sprintf("(^|[^[:alnum:]_])::(%s)[[:space:]]*\\(", fns),
     "arma::(cos|sin|exp|log|log10|pow)\\b",
     sprintf("(^|[^[:alnum:]_:.>])(%s)[[:space:]]*\\(", fns)
   )
   hits <- character()
   for (f in files) {
-    lines <- readLines(f, warn = FALSE)
-    lines <- sub("//.*$", "", lines)
+    txt <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    txt <- gsub("/\\*.*?\\*/", "", txt, perl = TRUE)   # block comments (keep nothing; line numbers shift)
+    lines <- sub("//.*$", "", strsplit(txt, "\n", fixed = TRUE)[[1]])
     for (p in pats) {
       i <- grep(p, lines, perl = FALSE)
       if (length(i)) hits <- c(hits, sprintf("%s:%d: %s", basename(f), i, trimws(lines[i])))

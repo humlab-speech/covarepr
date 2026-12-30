@@ -189,3 +189,7 @@ authors (named in the table below where the header gives one); it should be conf
 ## Behaviour reproduced from other sources
 
 `v_findpeaks`, `enframe` and `frq2mel` are ports of VOICEBOX (GPL). `fminbnd` follows Brent's method as MATLAB implements it; `smooth` follows MATLAB's moving-average and lowess behaviour; the elliptic prototype follows Orfanidis.
+
+## fdlibm (vendored C sources)
+
+`src/numerics/fdlibm/`: netlib fdlibm 5.3, Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved. The notice stays in each file; patches and checksums are in `src/numerics/fdlibm/README`. Used so elementary functions match MATLAB bit for bit.

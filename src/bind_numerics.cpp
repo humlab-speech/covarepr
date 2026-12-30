@@ -1,11 +1,11 @@
-// Numerics backend probes (internal). Stub: pocketfft + system libm until Tasks 4/7.
+// Numerics backend probes (internal). pocketfft until the FFTW swap; elementary functions are vendored fdlibm.
 // [[Rcpp::depends(RcppArmadillo)]]
 #include "cvp_arma.h"
-#include <cmath>
+#include "prim_libm.h"
 
 // [[Rcpp::export]]
 Rcpp::List cvp_numerics_info() {
-  return Rcpp::List::create(Rcpp::Named("fft") = "pocketfft", Rcpp::Named("libm") = "libm");
+  return Rcpp::List::create(Rcpp::Named("fft") = "pocketfft", Rcpp::Named("libm") = "fdlibm-5.3");
 }
 
 // [[Rcpp::export]]
@@ -15,19 +15,23 @@ arma::vec cvp_elem_raw(std::string fn, arma::vec x, arma::vec y) {
   if (two && y.n_elem != x.n_elem) throw std::invalid_argument("y length must match x");
   for (arma::uword i = 0; i < x.n_elem; ++i) {
     const double a = x[i];
-    if (fn == "cos") r[i] = std::cos(a);
-    else if (fn == "sin") r[i] = std::sin(a);
-    else if (fn == "tan") r[i] = std::tan(a);
-    else if (fn == "atan") r[i] = std::atan(a);
-    else if (fn == "asin") r[i] = std::asin(a);
-    else if (fn == "acos") r[i] = std::acos(a);
-    else if (fn == "tanh") r[i] = std::tanh(a);
-    else if (fn == "exp") r[i] = std::exp(a);
-    else if (fn == "log") r[i] = std::log(a);
-    else if (fn == "log10") r[i] = std::log10(a);
-    else if (fn == "pow") r[i] = std::pow(a, y[i]);
-    else if (fn == "hypot") r[i] = std::hypot(a, y[i]);
-    else if (fn == "atan2") r[i] = std::atan2(a, y[i]);
+    if (fn == "cos") r[i] = cvp::cos(a);
+    else if (fn == "sin") r[i] = cvp::sin(a);
+    else if (fn == "tan") r[i] = cvp::tan(a);
+    else if (fn == "atan") r[i] = cvp::atan(a);
+    else if (fn == "asin") r[i] = cvp::asin(a);
+    else if (fn == "acos") r[i] = cvp::acos(a);
+    else if (fn == "tanh") r[i] = cvp::tanh(a);
+    else if (fn == "exp") r[i] = cvp::exp(a);
+    else if (fn == "log") r[i] = cvp::log(a);
+    else if (fn == "log10") r[i] = cvp::log10(a);
+    else if (fn == "pow") r[i] = cvp::pow(a, y[i]);
+    else if (fn == "hypot") r[i] = cvp::hypot(a, y[i]);
+    else if (fn == "atan2") r[i] = cvp::atan2(a, y[i]);
+    else if (fn == "sinh") r[i] = cvp::sinh(a);
+    else if (fn == "cosh") r[i] = cvp::cosh(a);
+    else if (fn == "expm1") r[i] = cvp::expm1(a);
+    else if (fn == "log1p") r[i] = cvp::log1p(a);
     else throw std::invalid_argument("unknown fn: " + fn);
   }
   return r;

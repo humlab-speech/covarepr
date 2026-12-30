@@ -17,3 +17,7 @@ used by any exported function.
 src/pocketfft_hdronly.h
   Copyright (C) 2010-2024 Max-Planck-Society, 2019-2020 Peter Bell.
   BSD 3-clause; the full notice is in the file.
+
+src/numerics/fdlibm/
+  fdlibm 5.3, Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and
+  distribute is freely granted provided the notice is preserved (kept in each file). See src/numerics/fdlibm/README.
