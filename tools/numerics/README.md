@@ -142,3 +142,37 @@ above) with fdlibm `exp`; the real-argument specialisation in `src/prim_resample
 Miller step as (fkk+fnf)*(rz*p2)). `kaiser.m` mirrors the half window from xi = 4*(k + (1-odd)/2)^2. `upfirdn` (inside
 `resample`) adds the products from the newest input sample back. With these, `resample` is bit-identical for p/q = 2/1,
 4/3, 160/441, 1/2 and 80/147, and the VAD (which resamples to 16 and 8 kHz) matches the wrapper goldens to 1e-14.
+
+### Task 9 notes and quirks (fix round 1)
+
+- **filter, long IIR (verified).** `fx_numerics_dsp.m` adds `iir_<nb>_<na>_<n>` cases (local): a of length 18 and 26,
+  b and a both 20, b of 41 and 17 with a of 20 and 3, b of 139, 41 and 25 with a = [1 -0.9], n = 600 to 2600. All 8 are
+  bit-identical, so the single-chunk rules in `filter_long` stand for IIR filters with a long part.
+- **filter speed.** Outputs away from a chunk's last 16 have plain terms only in the top 16 taps, so `filter_fir` tests
+  only those (0 of 1.5e10 lower terms are plain, L = 17..900, n = 17..3100) and runs four outputs at once. Seconds
+  (median, macOS arm64, d06ca84 -> now): 829-tap filter of 1 s at 44.1 kHz 0.063 -> 0.056; iaif_gci 1 s 0.375 -> 0.387;
+  iaif_ola 2 s 1.64 -> 1.76; gci_sedreams 2 s 0.308 -> 0.375; resample 160/441 3 s 0.024 -> 0.024; firls(828) 0.053 -> 0.048.
+  Long IIR stays scalar: b and a of 20 on 1 s, 0.001 -> 0.008 (no pipeline caller has a long a).
+- **firls closed form (M1).** In firls.m `fullband` means two or more contiguous bands. [0, 1] need not be covered, and
+  a single band goes to G\b. The weights count as constant when `sum(wt - wt(1)) == 0` with `wt = abs(sqrt(W))`, so
+  W = [1 4 0] is "constant". The constant scale is wt^2 = W, applied once in b and once in `(wt(1)^2)*4*b`.
+  `cvp_firls` follows this. Checked against MATLAB on 8 designs:
+  - contiguous [.1 .5 .5 .9], W = [2 2] and [1 4 0]: bit-identical;
+  - one band, W = 3: before the fix it was 9 times MATLAB's result; it now takes G\b and is within 1 ulp;
+  - non-constant W with 16 or fewer unknowns: within 1 ulp, the small-n Cholesky limit noted above.
+- **filtfilt (M5).** MATLAB's filtfilt calls filter, but `cvp::filtfilt` still runs `df2t` from its zi state for every
+  length. For 17 or more taps it therefore does not follow MATLAB's fused order, and it is not bit-identical there.
+  There are no fixtures and no measurement for it. Its callers (`src/alg_*.cpp`) use short filters, where both are
+  plain df2t.
+- **besseli(0, Inf) = Inf**, as in MATLAB (`kaiser(n, Inf)` is then NaN, `kaiser(4, 800)` = [0 NaN NaN 0], both as
+  MATLAB).
+- **Core-tier guard (M7).** Committed `tests/fixtures/numerics` is 297,431 B of the 300 KB (307,200 B) cap. That leaves
+  9.8 KB, and a filter case with n >= 1024 takes about 16 KB. The core tier therefore checks inline instead
+  (`test-numerics-dsp.R`, no fixture bytes):
+  - inputs come from a Park-Miller LCG, written the same way in `fx_numerics_dsp.m`;
+  - MATLAB outputs are stored as hex: 25 outputs of a 41-tap filter at the 512 and 1024 chunk edges and the n = 1040
+    tail, and 7 outputs of resample(x, 160, 441);
+  - two firls closed-form designs are checked the same way.
+- **Residual row.** a1_win_44k_16 H1H2 is the one documented exception. Run `hp_substitution.R` with the MATLAB taps from
+  `firls(828, ...)` and iaif_gci g becomes bit-identical, with QOQ, H1H2, HRF and PSP at 0. NAQ stays at 6.9e-18, which
+  is get_vq_params' own residual and inside tolerance. The row is therefore caused only by the 415-unknown Cholesky.
