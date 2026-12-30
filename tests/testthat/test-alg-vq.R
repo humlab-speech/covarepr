@@ -35,7 +35,8 @@ test_that("get_vq_params matches MATLAB", {
       expect_parity(r[[k]][, 1], f[[k]][, 1], rel = 0, abs = 0, label = paste(f$case, k, "time"))
       if (k == "HRF" && grepl("^syn_pulse__", f$case)) {
         # Flat-spectrum pulse frames: MATLAB's FFT rounding noise leaves equal peaks (HRF = 24);
-        # Windows pocketfft can be exactly flat, yielding no peaks (HRF = 0). See QUIRKS.md.
+        # where the FFT is not MATLAB's bit for bit (Linux, Windows) a frame can be exactly flat, yielding no
+        # peaks (HRF = 0). See QUIRKS.md.
         act <- r[[k]][, 2]; exp <- f[[k]][, 2]
         flat <- abs(exp - 24) < 1e-6
         expect_parity(act[!flat], exp[!flat], label = paste(f$case, k, "non-flat"))

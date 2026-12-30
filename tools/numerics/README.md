@@ -30,7 +30,7 @@ Regenerate: `tools/matlab/run.sh fx_numerics 600` (about 40 s).
 
 ## What was proven
 
-- FFTW 3.3.8 scalar no-FMA ESTIMATE: 100 % bit-identical to MATLAB `fft`/`ifft` at 29 sizes. FFTW 3.3.10 or FMA builds 56-64 %; pocketfft about 50 %.
+- FFTW 3.3.8 scalar no-FMA ESTIMATE: 100 % bit-identical to MATLAB `fft`/`ifft` at 29 sizes. FFTW 3.3.10 or FMA builds 56-64 %; pocketfft (the backend before FFTW) about 50 %.
 - fdlibm 5.3 reproduces `cos sin tan atan tanh exp log log10 pow hypot` and complex `abs`: 0 mismatches in 2e6 random inputs each; Apple libm differs 5-15 %.
 - FFTW + fdlibm `hypot` reproduces `lpc` autocorrelation: 2600/2600 (order 12), 9400/9400 (order 46).
 - `hanning(401)`, `hamming(1024)` exact with fdlibm `cos`.

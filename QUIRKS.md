@@ -38,12 +38,15 @@ Computed (not tabulated) designs, error relative to the output peak:
 
 ## Linear prediction: parity gap at the FFT
 - `levinson` is bit-exact given MATLAB's autocorrelation (sum the products first, then add `r(m)`).
-- `lpc.m` computes the autocorrelation with MATLAB's FFTW 3.3.8. pocketfft, FFTW 3.3.10 and Apple
-  Accelerate reproduce at most 2 % of 200 test frames bit for bit; about half of the individual
-  values are identical and the rest differ by up to 5e-16 of r(0).
-- Ill-conditioned frames amplify that: `lpcresidual` differs from MATLAB by up to 4.8e-9 (residual
-  normalised to peak 1) and coefficients by up to 2.6e-7 relative per element (2e-8 of the largest
-  coefficient).
+- `lpc.m` computes the autocorrelation with MATLAB's FFTW 3.3.8. The port uses the same FFTW 3.3.8 (vendored)
+  and fdlibm `hypot`. On macOS arm64 the autocorrelation is bit-identical (200 frames: 2600/2600 values at
+  order 12, 9400/9400 at 46), and `lpcresidual` and `maxlpresidual` are identical on every committed and
+  full-length case. On Linux and Windows the FFT is close but not identical (see "Numerics: what is
+  bit-identical to MATLAB"). Other FFT libraries (FFTW 3.3.10, Apple Accelerate) reproduced at most 2 % of
+  200 test frames.
+- Where `r` is not identical, ill-conditioned frames amplify the difference: before the FFTW backend `lpcresidual`
+  differed from MATLAB by up to 4.8e-9 (residual normalised to peak 1) and coefficients by up to 2.6e-7 relative
+  per element (2e-8 of the largest coefficient).
 - High sampling rates make this severe because the pipeline order scales as `fs/1000+2`. At 96 kHz
   the vowel frame order is 98; a 3e-16 relative difference in `r` moves the coefficients by more than
   the reference peak, and the residual by 0.41 of peak. Even at 48 kHz the vowel coefficient error
@@ -58,8 +61,8 @@ Computed (not tabulated) designs, error relative to the output peak:
   frame is ill-conditioned and only shape, NaN/Inf positions and finiteness are asserted, not
   numeric parity. `gci_sedreams`'s mean-based signal at 96 kHz also exceeds its bound (elliptic
   filter conditioning) and uses the same procedure sensitivity gate. Core 8/11.025 kHz stays the
-  tight tier; 16–96 kHz remain `CVP_PARITY=all` diagnostics. Bit-exact FFTW matching is not
-  attempted; direct summation is worse than pocketfft.
+  tight tier; 16–96 kHz remain `CVP_PARITY=all` diagnostics. The FFT is now MATLAB's own (bit-identical on
+  macOS arm64); the gate stays for the IAIF, chain and `gci_sedreams` rate cases (`tools/reports/parity_after.md`).
 
 ## Empty input to `lpcresidual` and `maxlpresidual` returns 0, not empty
 `res = res/max(abs(res))` divides two 1-by-0 arrays as matrices, which yields a scalar zero.
@@ -68,12 +71,14 @@ Computed (not tabulated) designs, error relative to the output peak:
 The frame shift is 10 ms although the comment says 5 ms.
 
 ## `gci_sedreams`: parity gap in the mean-based signal
-- `MeanBasedSignal` differs from MATLAB by up to 9e-6 (44.1 kHz): the ill-conditioned high-pass
-  amplifies last-bit differences in its input. Those come from MATLAB's own cosine (windows are not
-  bit-exact with libm or Accelerate) and its blocked SIMD FIR kernel (a 512-sample block model with
-  fused multiply-add reduces differing samples from over 2000 to about 9 in 4000, not to zero).
+- `MeanBasedSignal`: the ill-conditioned high-pass amplifies last-bit differences in its input. The windows
+  (fdlibm `cos`) and MATLAB's `filter` order (fused multiply-add in long filters, 512-output FIR chunks) are now
+  reproduced. On macOS arm64 the 8 and 11.025 kHz cases are identical; the full-length worst is 4.1e-6 of the
+  peak (`a1`, 44.1 kHz, forced f0) and 9.6e-6 at 50 kHz. On Linux and Windows it differs by up to 9e-6
+  (44.1 kHz; 1.31e-5 with Linux gcc).
 - Through the pipeline (median F0, corrected polarity) GCIs are identical on all 13 full-length
-  files that MATLAB can process. In forced-parameter cases they differ for: `syn_pulse` (peaks are
+  files that MATLAB can process. On macOS arm64 every GCI of every case is identical. On Linux and Windows,
+  in forced-parameter cases they differ for: `syn_pulse` (peaks are
   rounding noise on a flat signal), 1 of 50 in the `arctic_bdl1` half-second slice (near silence)
   and 1 of 2667 in full `cresc` with f0 forced to 120. Both single cases also move under 1-ulp
   noise added to the input.
@@ -85,14 +90,18 @@ The frame shift is 10 ms although the comment says 5 ms.
   closure precedes the one before it, in MATLAB R2025b and here alike. Sort before using it as a time axis.
 
 ## Continuous parity gaps in `pitch_srh` and the IAIF functions
-`SRHVal` differs by up to 1.6e-10. `iaif`, `iaif_ola` and `iaif_gci` inherit the LPC noise (up to
-2.3e-8 in coefficients), except `syn_dc` through `iaif_gci` (flow 7e-5, coefficients 0.07), where
-1-ulp noise on the input moves our own output as much.
+On macOS arm64 `SRHVal` is within 1.1e-15 of the peak, and `iaif`, `iaif_gci` and `iaif_ola` are within
+1.8e-9, 4.6e-10 and 2.0e-8 of the peak on the full-length cases (identical on the core 8/11.025 kHz cases,
+`syn_dc` included). On Linux and Windows `SRHVal` differs by up to 1.6e-10, and `iaif`, `iaif_ola` and
+`iaif_gci` inherit the LPC noise (up to 2.3e-8 in coefficients), except `syn_dc` through `iaif_gci` (flow 7e-5,
+coefficients 0.07), where 1-ulp noise on the input moves our own output as much.
 
 ## Parity bounds
 Outputs above that cannot meet the default bound (rel 1e-10, abs 1e-12) are held to a fraction of
 the reference peak, one number per output, in `tests/testthat/helper-bounds.R`, together with the
-`syn_dc` and GCI exceptions. Pipeline polarity, F0, voicing and GCIs stay exact.
+`syn_dc` and GCI exceptions. Pipeline polarity, F0, voicing and GCIs stay exact. There are two sets: on macOS
+arm64 each bound is twice the worst error measured with `CVP_PARITY=full` (0 where identical) and the `syn_dc` and
+GCI exceptions are gone; Linux and Windows keep the earlier, larger bounds (`cvp_exact_platform()`).
 
 ## `mdq`: a single GCI is an error
 `mdq.m` reads `GCI(2)` for the first instant, so fewer than two distinct (rounded) instants raise "Index exceeds the
@@ -103,8 +112,9 @@ An all-zero band gives `log10(0) = -Inf`; MATLAB's `polyfit` then returns NaN an
 
 ## `get_vq_params`: HRF on flat-spectrum synthetic pulse frames
 On `syn_pulse`, some frames have a flat magnitude spectrum. MATLAB's FFT rounding noise leaves equal
-harmonic peaks, so the harmonic-to-peak ratio is `HRF = 24`; macOS and Linux pocketfft agree closely.
-Windows pocketfft can produce an exactly flat spectrum with no strict local maxima, leaving `HRF = 0`.
+harmonic peaks, so the harmonic-to-peak ratio is `HRF = 24`; the vendored FFTW reproduces that bit for bit on
+macOS arm64. Where the FFT is not identical (Linux, Windows), a frame can come out exactly flat with no strict local
+maxima, leaving `HRF = 0` (seen on Windows).
 The tests accept either value on those frames.
 
 ## `cpp`: the high-pass is the scalar 0.03
@@ -113,7 +123,8 @@ The signal is only scaled; reproduced. The second output column is a sample numb
 
 ## `cpp`: ill-conditioned, parity bound 1e-9 of the peak (proposed)
 The cepstrum of a log spectrum amplifies rounding: 1e-15 relative noise in the input moves MATLAB's own result by up
-to 1.1e-8 (`tools/matlab/probe_cpp.m`). Frame positions are exact; values agree within 9.4e-10 of the peak.
+to 1.1e-8 (`tools/matlab/probe_cpp.m`). Frame positions are exact; values agree within 9.4e-10 of the peak
+(1.09e-9 with Linux gcc), and within 5.3e-15 on macOS arm64.
 
 ## Real-input FFT is exactly conjugate-symmetric in MATLAB
 MATLAB's `fft` of a real signal returns bins `k` and `n-k` as exact conjugates. A complex FFT of the same data differs
@@ -277,3 +288,50 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 elements MATLAB splits the sum across its computational threads and the last bits depend on `maxNumCompThreads`; the port
 uses the one-thread order. `dot`, `norm` and matrix products go to Apple Accelerate and are not reproduced.
 Details: `tools/numerics/README.md`.
+
+## Numerics: what is bit-identical to MATLAB (2026-12-30)
+Policy: reproduce MATLAB R2025b's numerics, not approximate them. Details, probes and measurements:
+`tools/numerics/README.md`.
+- FFT: vendored FFTW 3.3.8 (`src/numerics/fftw`), scalar codelets without FMA, `FFTW_ESTIMATE`, r2c/c2r for real
+  data, `ifft` divides by n. This is the FFTW that MATLAB ships.
+- Elementary functions: vendored fdlibm 5.3 (`src/prim_libm.h`: `cos`, `exp`, `log`, `pow`, `hypot`, `asin`,
+  `atan2`, `erfc` and the rest), with complex `abs`, `angle`, `exp` and `sqrt` in MATLAB's form.
+- Order of operations: MATLAB's `sum` order (above); `filter` with fused multiply-add in long parts and 512-output
+  FIR chunks; `firls` in firls.m order with its Gram matrix solved by Cholesky; `besseli` (AMOS) in `kaiser`; and
+  the `upfirdn` order in `resample`. All other C++ is compiled without fused multiply-add (`src/cvp_fp.h`).
+
+Evidence (MATLAB R2025b, macOS arm64):
+- FFT: 0 of 247688 fixture values differ. fdlibm: 0 mismatches in 2e6 random inputs per function, where Apple's
+  libm differs in 5-15 %. `lpc` autocorrelation: 2600/2600 and 9400/9400 values.
+- Wrapper and core table (`tools/reports/numerics_after.md`): 177 of 178 rows are within the default tolerance
+  and 137 are exactly zero; 28 rows failed before.
+- Parity tests: on macOS arm64 each bound in `tests/testthat/helper-bounds*.R` is twice the measured worst error.
+  The LPC residual and coefficients, `maxlpresidual`, the VAD `lperr`, `cpp`, `hps` and SRH rows and all GCIs are
+  identical (bound 0, no exceptions).
+
+Platforms: bit-identical on macOS arm64 only.
+- MATLAB's FFTW twiddle factors equal Apple's `__sincos_stret`, which the vendored `kernel/trig.c` calls on Apple.
+  On Linux and Windows the twiddles come from separate `sin`/`cos`, about a quarter of them differ by an ulp, and
+  FFTs and everything after them are close but not identical (the FFT tests there allow 1e-14 of the peak). The parity
+  bounds there keep their earlier values.
+- `firls` solves through Apple Accelerate BLAS (loaded with `dlopen`) on Apple and with plain loops elsewhere.
+- Intel macOS is untested. Linux on aarch64 with gcc is untested too: there the no-FMA guard is a gcc `optimize`
+  pragma, which may not stop contraction.
+
+Not bit-identical, known sites:
+- `a1_win_44k_16` H1H2 (wrapper table: 2.86e-11 absolute, 8.0e-10 relative). `firls(828)` in the 44.1 kHz IAIF
+  high-pass solves a 415 x 415 Gram system, and MATLAB's Cholesky factor differs from reference `dpotrf` over
+  Accelerate from R(129,130) on. With MATLAB's taps substituted, all outputs of the case are identical.
+- `firls` with 16 or fewer, or 192 or more, unknowns (the IAIF high-pass from 22.05 kHz).
+- `dot`, `norm` and matrix products, which MATLAB sends to Accelerate. Their order is not cracked, and those call
+  sites keep Armadillo.
+- `sum` of 89000 or more elements: MATLAB's result depends on its thread count, and the port uses the one-thread
+  order.
+- `imag(asin(1i*y))` in `prim_iir.cpp` (computed elliptic designs only): 1487 of 60000 (2.5 %) differ.
+- Complex `sqrt`: 7 of 2060 subnormal-range inputs differ.
+- `filtfilt` runs df2t at every length, not MATLAB's `filter` order for 17 or more taps. Its callers use short
+  filters, where both orders are the same.
+- Full-length outputs that are close but not identical on macOS arm64. The worst errors are `MeanBasedSignal`
+  4.1e-6 of the peak (9.6e-6 at 50 kHz), `iaif_ola` 2.0e-8, `complex_cepstrum` 5.4e-8, sinusoidal and HMPD phases
+  up to 1e-9 rad, and `Rd` 2.5e-4 (Brent search). They come from the sites above, but each output has not been
+  traced to a site.

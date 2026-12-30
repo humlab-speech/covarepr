@@ -3,6 +3,8 @@
 `Rscript tools/numerics/wrapper_cases.R tools/reports/numerics_after.csv` on an isolated build of the branch
 (MATLAB R2025b arm64 goldens). A row passes (`ok_default_tol`) when every entry satisfies |d| <= 1e-10*|e| + 1e-12
 (core rows: the same bound against the output's peak, see the script header).
+Re-run at cde0b2b (after the long-FIR speed-up 8cb864b and the firls closed-form fix 7bdbf45): the CSV is identical,
+177 of 178 rows pass and 137 are exactly zero.
 
 | run | rows | FALSE | exactly zero |
 |---|---:|---:|---:|

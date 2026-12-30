@@ -139,9 +139,11 @@ fam <- do.call(rbind, lapply(fam_order, function(f) {
 knitr::kable(fam, align = c("l", rep("r", 6)), format.args = list(big.mark = ","))
 ```
 
-Identical output is rare for code that goes through an FFT or a linear solver, because MATLAB uses FFTW and
-LAPACK and covarepr uses pocketfft and Armadillo: last-bit rounding differs even when the algorithm is the same.
-The usual signature of that is an error near 1e-16. EGG analysis, which uses neither, is identical or within 1e-12
+Identical output is rare in these figures for code that goes through an FFT or a linear solver. They were recorded
+before covarepr took over MATLAB's own FFT (FFTW 3.3.8) and elementary functions (fdlibm 5.3), when covarepr used a
+different FFT library and Armadillo, so last-bit rounding differed even when the algorithm was the same. The usual
+signature of that is an error near 1e-16. On macOS arm64 FFTs, elementary functions, `sum`, `filter` and `resample`
+now match MATLAB bit for bit, and only the remaining sites listed in QUIRKS.md ("Numerics") still differ. EGG analysis, which uses neither, is identical or within 1e-12
 on `r pct(mean(as.integer(core$class[core$family == "EGG"]) <= 2))` of its comparisons.
 
 ### Largest deviations
@@ -223,7 +225,8 @@ par(op)
 *Blue circles: speech. Red triangles: synthetic vowel. The dotted line at 1 marks an error as large as the signal.*
 
 The residual, closure instants and glottal flow are the sensitive outputs. They start from an autocorrelation computed
-by FFT, which MATLAB's FFTW and covarepr's pocketfft round differently in the last bit. At the high LPC orders of
+by FFT, which MATLAB's FFTW and covarepr's earlier FFT library rounded differently in the last bit (on macOS arm64 the
+autocorrelation is now identical; on Linux and Windows it still differs in the last bit). At the high LPC orders of
 32 to 96 kHz that difference moves the coefficients by an amount comparable to the coefficients themselves
 ([QUIRKS.md](https://github.com/humlab-speech/covarepr/blob/main/QUIRKS.md)), so the residual and the flow that
 follow can differ by as much as the signal. The synthetic vowel, with three sharp resonances, is hit much harder than
@@ -274,7 +277,7 @@ speech at 16 kHz (`arctic_a0007`).
 
 The comparison is not strictly like for like. covarepr uses two OpenMP threads by default (option
 `covarepr.threads`) in the wavelet filtering of `mdq` and `peakslope`, across spectra in `env_te`, and in the mel
-cepstra of HMPD; everything else, pocketfft included, is single-threaded. MATLAB may use up to ten threads. The covarepr timings include the R-level argument checks and conversion.
+cepstra of HMPD; everything else, the FFT included, is single-threaded. MATLAB may use up to ten threads. The covarepr timings include the R-level argument checks and conversion.
 
 ```{r speed-plot, fig.width = 7.2, fig.height = 5, fig.alt = "Dot plot of the speed ratio of covarepr over MATLAB for thirteen analysis stages on two recordings, on a logarithmic axis with a vertical line at 1. Most stages are 1 to 3 times faster, detect_creaky_voice on the vowel is 17 times faster, and mdq, peakslope and hmpd_analysis_features are slightly slower."}
 st$stage <- st$`function`
