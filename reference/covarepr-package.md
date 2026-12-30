@@ -94,6 +94,11 @@ Other contributors:
 
 - Trinity College Dublin \[copyright holder\]
 
-- Max-Planck-Society (pocketfft) \[copyright holder\]
+- Matteo Frigo (FFTW) \[copyright holder\]
 
-- Peter Bell (pocketfft) \[copyright holder\]
+- Steven G. Johnson (FFTW) \[copyright holder\]
+
+- Massachusetts Institute of Technology (FFTW) \[copyright holder\]
+
+- Sun Microsystems, Inc. (fdlibm 5.3, including s_erf.c from netlib)
+  \[copyright holder\]

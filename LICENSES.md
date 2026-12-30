@@ -185,14 +185,32 @@ one); it should be confirmed with them when possible, and
 | `external/voicebox/v_findpeaks.m` | GPL (\>= 2) | Mike Brookes 2005 |
 | `external/voicebox/zerocros.m` | GPL (\>= 2) | Mike Brookes 2003 |
 
-## Vendored code
-
-`src/pocketfft_hdronly.h`: BSD 3-clause, Copyright (C) 2010-2024
-Max-Planck-Society, 2019-2020 Peter Bell. Full notice kept in the file.
-
 ## Behaviour reproduced from other sources
 
 `v_findpeaks`, `enframe` and `frq2mel` are ports of VOICEBOX (GPL).
 `fminbnd` follows Brent’s method as MATLAB implements it; `smooth`
 follows MATLAB’s moving-average and lowess behaviour; the elliptic
 prototype follows Orfanidis.
+
+## fdlibm (vendored C sources)
+
+`src/numerics/fdlibm/`: netlib fdlibm 5.3 (including `s_erf.c`, same Sun
+notice), Copyright (C) 1993 by Sun Microsystems, Inc. All rights
+reserved. Permission to use, copy, modify, and distribute this software
+is freely granted, provided that this notice is preserved. The notice
+stays in each file; patches and checksums are in
+`src/numerics/fdlibm/README`. Used so elementary functions match MATLAB
+bit for bit.
+
+## FFTW (vendored C sources)
+
+`src/numerics/fftw/`: FFTW 3.3.8, scalar double-precision subset.
+Copyright (c) 2003, 2007-14 Matteo Frigo and Copyright (c) 2003, 2007-14
+Massachusetts Institute of Technology; authors Matteo Frigo and Steven
+G. Johnson. GNU GPL version 2 or later (compatible with covarepr’s GPL
+(\>= 3)); `COPYING`, `COPYRIGHT` and `AUTHORS` are kept in that
+directory and the notice in each file. Source checksum, the file subset
+and the patches (symbol prefix, stubbed abort/stdio, twiddles via
+`__sincos_stret` on Apple, hand-written `config.h`) are in
+`src/numerics/fftw/PATCHES`. Used so `fft`/`ifft` match MATLAB bit for
+bit.

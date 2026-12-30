@@ -40,6 +40,7 @@
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_fchtgram.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_fillf0.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_formant_cgdzp.html</loc></url>
+<url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_fwcep2hspec.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_gba2hspec.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_gci_sedreams.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_gen_analysis_times.html</loc></url>
@@ -58,6 +59,8 @@
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_hmpd_phase_decompress.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_hmpd_phase_pdd_correction.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_hmpd_synthesis.html</loc></url>
+<url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_hspec2fwcep.html</loc></url>
+<url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_hspec2spec.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_iaif.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_iaif_gci.html</loc></url>
 <url><loc>https://humlab-speech.github.io/covarepr/reference/cvp_iaif_ola.html</loc></url>

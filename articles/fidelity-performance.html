@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">covarepr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,17 +87,18 @@ Above that, the outputs built on linear prediction (residual, glottal
 flow, closure instants) diverge on a synthetic vowel; see below.</li>
 <li>
 <strong>Speed.</strong> Of 26 pairs of pipeline stage and recording,
-covarepr is faster than MATLAB in 20, up to 17 times, and slower in 6
-(<code>mdq</code>, <code>peakslope</code>,
-<code>hmpd_analysis_features</code>), by up to 2 times. The advantage
-over MATLAB shrinks as the sampling rate grows.</li>
+covarepr is faster than MATLAB in 18, up to 18 times, and slower in 8
+(<code>gci_sedreams</code>, <code>iaif_gci</code>, <code>mdq</code>,
+<code>peakslope</code>, <code>hmpd_analysis_features</code>), by up to 2
+times. The advantage over MATLAB shrinks as the sampling rate
+grows.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="what-is-compared">What is compared<a class="anchor" aria-label="anchor" href="#what-is-compared"></a>
 </h2>
 <p>MATLAB’s outputs were recorded as float64 arrays
-(<code>tools/matlab/fx_*.m</code>, 2,330 cases in the repository) for
+(<code>tools/matlab/fx_*.m</code>, 2,430 cases in the repository) for
 speech, sustained vowels, EGG recordings and synthetic signals: pulse
 trains, vowels, noise, silence, DC offset, clipping and very short
 inputs. The test suite runs covarepr on the same inputs and compares
@@ -235,12 +236,17 @@ cumulative bands of the error measure.</p>
 </tr>
 </tbody>
 </table>
-<p>Identical output is rare for code that goes through an FFT or a
-linear solver, because MATLAB uses FFTW and LAPACK and covarepr uses
-pocketfft and Armadillo: last-bit rounding differs even when the
-algorithm is the same. The usual signature of that is an error near
-1e-16. EGG analysis, which uses neither, is identical or within 1e-12 on
-100% of its comparisons.</p>
+<p>Identical output is rare in these figures for code that goes through
+an FFT or a linear solver. They were recorded before covarepr took over
+MATLAB’s own FFT (FFTW 3.3.8) and elementary functions (fdlibm 5.3),
+when covarepr used a different FFT library and Armadillo, so last-bit
+rounding differed even when the algorithm was the same. The usual
+signature of that is an error near 1e-16. On macOS arm64 FFTs,
+elementary functions, <code>sum</code>, <code>filter</code> and
+<code>resample</code> now match MATLAB bit for bit, and only the
+remaining sites listed in QUIRKS.md (“Numerics”) still differ. EGG
+analysis, which uses neither, is identical or within 1e-12 on 100% of
+its comparisons.</p>
 <div class="section level3">
 <h3 id="largest-deviations">Largest deviations<a class="anchor" aria-label="anchor" href="#largest-deviations"></a>
 </h3>
@@ -1225,9 +1231,11 @@ frame has order 98.</p>
 line at 1 marks an error as large as the signal.</em></p>
 <p>The residual, closure instants and glottal flow are the sensitive
 outputs. They start from an autocorrelation computed by FFT, which
-MATLAB’s FFTW and covarepr’s pocketfft round differently in the last
-bit. At the high LPC orders of 32 to 96 kHz that difference moves the
-coefficients by an amount comparable to the coefficients themselves (<a href="https://github.com/humlab-speech/covarepr/blob/main/QUIRKS.md" class="external-link">QUIRKS.md</a>),
+MATLAB’s FFTW and covarepr’s earlier FFT library rounded differently in
+the last bit (on macOS arm64 the autocorrelation is now identical; on
+Linux and Windows it still differs in the last bit). At the high LPC
+orders of 32 to 96 kHz that difference moves the coefficients by an
+amount comparable to the coefficients themselves (<a href="https://github.com/humlab-speech/covarepr/blob/main/QUIRKS.md" class="external-link">QUIRKS.md</a>),
 so the residual and the flow that follow can differ by as much as the
 signal. The synthetic vowel, with three sharp resonances, is hit much
 harder than speech, and the trend is not monotone (the vowel at 44.1 kHz
@@ -1548,9 +1556,9 @@ sustained vowel at 44.1 kHz (<code>a1</code>) and 3 s of read speech at
 OpenMP threads by default (option <code>covarepr.threads</code>) in the
 wavelet filtering of <code>mdq</code> and <code>peakslope</code>, across
 spectra in <code>env_te</code>, and in the mel cepstra of HMPD;
-everything else, pocketfft included, is single-threaded. MATLAB may use
-up to ten threads. The covarepr timings include the R-level argument
-checks and conversion.</p>
+everything else, the FFT included, is single-threaded. MATLAB may use up
+to ten threads. The covarepr timings include the R-level argument checks
+and conversion.</p>
 <p><img src="fidelity-performance_files/figure-html/speed-plot-1.png" class="r-plt" alt="Dot plot of the speed ratio of covarepr over MATLAB for thirteen analysis stages on two recordings, on a logarithmic axis with a vertical line at 1. Most stages are 1 to 3 times faster, detect_creaky_voice on the vowel is 17 times faster, and mdq, peakslope and hmpd_analysis_features are slightly slower." width="792"></p>
 <table class="table">
 <colgroup>
@@ -1575,8 +1583,8 @@ checks and conversion.</p>
 <tr class="odd">
 <td align="left">detect_creaky_voice</td>
 <td align="right">9.1</td>
-<td align="right">0.54</td>
-<td align="right">17</td>
+<td align="right">0.5</td>
+<td align="right">18</td>
 <td align="right">0.25</td>
 <td align="right">0.16</td>
 <td align="right">1.6</td>
@@ -1587,107 +1595,107 @@ checks and conversion.</p>
 <td align="right">0.071</td>
 <td align="right">3</td>
 <td align="right">0.15</td>
-<td align="right">0.051</td>
+<td align="right">0.05</td>
 <td align="right">2.9</td>
-</tr>
-<tr class="odd">
-<td align="left">rd_msp</td>
-<td align="right">0.14</td>
-<td align="right">0.063</td>
-<td align="right">2.2</td>
-<td align="right">0.092</td>
-<td align="right">0.04</td>
-<td align="right">2.3</td>
-</tr>
-<tr class="even">
-<td align="left">get_vq_params</td>
-<td align="right">0.57</td>
-<td align="right">0.3</td>
-<td align="right">1.9</td>
-<td align="right">0.21</td>
-<td align="right">0.084</td>
-<td align="right">2.5</td>
 </tr>
 <tr class="odd">
 <td align="left">env_te</td>
 <td align="right">0.34</td>
-<td align="right">0.23</td>
-<td align="right">1.5</td>
+<td align="right">0.2</td>
+<td align="right">1.7</td>
 <td align="right">0.29</td>
 <td align="right">0.14</td>
-<td align="right">2</td>
+<td align="right">2.1</td>
 </tr>
 <tr class="even">
-<td align="left">gci_sedreams</td>
-<td align="right">0.11</td>
-<td align="right">0.088</td>
-<td align="right">1.2</td>
-<td align="right">0.032</td>
-<td align="right">0.014</td>
-<td align="right">2.4</td>
-</tr>
-<tr class="odd">
-<td align="left">sin_analysis</td>
+<td align="left">get_vq_params</td>
+<td align="right">0.57</td>
+<td align="right">0.39</td>
+<td align="right">1.5</td>
 <td align="right">0.21</td>
-<td align="right">0.13</td>
-<td align="right">1.6</td>
 <td align="right">0.12</td>
-<td align="right">0.069</td>
-<td align="right">1.8</td>
-</tr>
-<tr class="even">
-<td align="left">iaif_gci</td>
-<td align="right">0.15</td>
-<td align="right">0.15</td>
-<td align="right">1</td>
-<td align="right">0.049</td>
-<td align="right">0.027</td>
 <td align="right">1.8</td>
 </tr>
 <tr class="odd">
-<td align="left">formant_CGDZP</td>
-<td align="right">0.051</td>
-<td align="right">0.046</td>
-<td align="right">1.1</td>
-<td align="right">0.021</td>
-<td align="right">0.017</td>
-<td align="right">1.3</td>
+<td align="left">rd_msp</td>
+<td align="right">0.14</td>
+<td align="right">0.089</td>
+<td align="right">1.6</td>
+<td align="right">0.092</td>
+<td align="right">0.062</td>
+<td align="right">1.5</td>
 </tr>
 <tr class="even">
 <td align="left">pitch_srh</td>
 <td align="right">0.1</td>
-<td align="right">0.089</td>
-<td align="right">1.1</td>
-<td align="right">0.071</td>
-<td align="right">0.057</td>
+<td align="right">0.077</td>
 <td align="right">1.3</td>
+<td align="right">0.071</td>
+<td align="right">0.052</td>
+<td align="right">1.4</td>
 </tr>
 <tr class="odd">
+<td align="left">sin_analysis</td>
+<td align="right">0.21</td>
+<td align="right">0.17</td>
+<td align="right">1.2</td>
+<td align="right">0.12</td>
+<td align="right">0.095</td>
+<td align="right">1.3</td>
+</tr>
+<tr class="even">
+<td align="left">formant_CGDZP</td>
+<td align="right">0.051</td>
+<td align="right">0.049</td>
+<td align="right">1</td>
+<td align="right">0.021</td>
+<td align="right">0.019</td>
+<td align="right">1.1</td>
+</tr>
+<tr class="odd">
+<td align="left">gci_sedreams</td>
+<td align="right">0.11</td>
+<td align="right">0.13</td>
+<td align="right">0.82</td>
+<td align="right">0.032</td>
+<td align="right">0.023</td>
+<td align="right">1.4</td>
+</tr>
+<tr class="even">
 <td align="left">hmpd_analysis_features</td>
 <td align="right">0.17</td>
-<td align="right">0.2</td>
-<td align="right">0.87</td>
+<td align="right">0.19</td>
+<td align="right">0.92</td>
 <td align="right">0.12</td>
 <td align="right">0.13</td>
-<td align="right">0.9</td>
+<td align="right">0.93</td>
+</tr>
+<tr class="odd">
+<td align="left">iaif_gci</td>
+<td align="right">0.15</td>
+<td align="right">0.24</td>
+<td align="right">0.63</td>
+<td align="right">0.049</td>
+<td align="right">0.043</td>
+<td align="right">1.1</td>
 </tr>
 <tr class="even">
 <td align="left">peakslope</td>
 <td align="right">0.042</td>
 <td align="right">0.058</td>
-<td align="right">0.72</td>
+<td align="right">0.73</td>
 <td align="right">0.013</td>
 <td align="right">0.017</td>
-<td align="right">0.79</td>
+<td align="right">0.8</td>
 </tr>
 <tr class="odd">
 <td align="left">mdq</td>
 <td align="right">0.027</td>
 <td align="right">0.05</td>
-<td align="right">0.53</td>
+<td align="right">0.54</td>
 <td align="right">0.01</td>
 <td align="right">0.015</td>
-<td align="right">0.71</td>
+<td align="right">0.7</td>
 </tr>
 </tbody>
 </table>

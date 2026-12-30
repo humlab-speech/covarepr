@@ -238,6 +238,15 @@ Polarity, pitch, closure instants, inverse filtering and residuals.
 - [`cvp_delay2spec()`](https://humlab-speech.github.io/covarepr/reference/cvp_delay2spec.md)
   : Spectrum of a time delay
 
+- [`cvp_fwcep2hspec()`](https://humlab-speech.github.io/covarepr/reference/cvp_fwcep2hspec.md)
+  : Half spectrum from a frequency-warped (mel) cepstrum
+
+- [`cvp_hspec2fwcep()`](https://humlab-speech.github.io/covarepr/reference/cvp_hspec2fwcep.md)
+  : Frequency-warped (mel) cepstrum of half spectra
+
+- [`cvp_hspec2spec()`](https://humlab-speech.github.io/covarepr/reference/cvp_hspec2spec.md)
+  : Full spectra from half spectra
+
 - [`cvp_spec2hspec()`](https://humlab-speech.github.io/covarepr/reference/cvp_spec2hspec.md)
   : Half spectrum of a full spectrum
 

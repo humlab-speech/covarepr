@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">covarepr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -546,12 +546,16 @@
 <td>GPL (&gt;= 2)</td>
 <td>Mike Brookes 2003</td>
 </tr></tbody></table><div class="section level2">
-<h2 id="vendored-code">Vendored code<a class="anchor" aria-label="anchor" href="#vendored-code"></a></h2>
-<p><code>src/pocketfft_hdronly.h</code>: BSD 3-clause, Copyright (C) 2010-2024 Max-Planck-Society, 2019-2020 Peter Bell. Full notice kept in the file.</p>
-</div>
-<div class="section level2">
 <h2 id="behaviour-reproduced-from-other-sources">Behaviour reproduced from other sources<a class="anchor" aria-label="anchor" href="#behaviour-reproduced-from-other-sources"></a></h2>
 <p><code>v_findpeaks</code>, <code>enframe</code> and <code>frq2mel</code> are ports of VOICEBOX (GPL). <code>fminbnd</code> follows Brent’s method as MATLAB implements it; <code>smooth</code> follows MATLAB’s moving-average and lowess behaviour; the elliptic prototype follows Orfanidis.</p>
+</div>
+<div class="section level2">
+<h2 id="fdlibm-vendored-c-sources">fdlibm (vendored C sources)<a class="anchor" aria-label="anchor" href="#fdlibm-vendored-c-sources"></a></h2>
+<p><code>src/numerics/fdlibm/</code>: netlib fdlibm 5.3 (including <code>s_erf.c</code>, same Sun notice), Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved. The notice stays in each file; patches and checksums are in <code>src/numerics/fdlibm/README</code>. Used so elementary functions match MATLAB bit for bit.</p>
+</div>
+<div class="section level2">
+<h2 id="fftw-vendored-c-sources">FFTW (vendored C sources)<a class="anchor" aria-label="anchor" href="#fftw-vendored-c-sources"></a></h2>
+<p><code>src/numerics/fftw/</code>: FFTW 3.3.8, scalar double-precision subset. Copyright (c) 2003, 2007-14 Matteo Frigo and Copyright (c) 2003, 2007-14 Massachusetts Institute of Technology; authors Matteo Frigo and Steven G. Johnson. GNU GPL version 2 or later (compatible with covarepr’s GPL (&gt;= 3)); <code>COPYING</code>, <code>COPYRIGHT</code> and <code>AUTHORS</code> are kept in that directory and the notice in each file. Source checksum, the file subset and the patches (symbol prefix, stubbed abort/stdio, twiddles via <code>__sincos_stret</code> on Apple, hand-written <code>config.h</code>) are in <code>src/numerics/fftw/PATCHES</code>. Used so <code>fft</code>/<code>ifft</code> match MATLAB bit for bit.</p>
 </div>
 </div>
 

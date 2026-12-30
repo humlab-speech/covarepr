@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">covarepr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,35 @@
       <small>Source: <a href="https://github.com/humlab-speech/covarepr/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="covarepr-030">covarepr 0.3.0<a class="anchor" aria-label="anchor" href="#covarepr-030"></a></h2>
+<div class="section level3">
+<h3 id="numerics-now-follow-matlab-r2025b-bit-for-bit-on-apple-arm64-0-3-0">Numerics now follow MATLAB R2025b bit for bit (on Apple arm64)<a class="anchor" aria-label="anchor" href="#numerics-now-follow-matlab-r2025b-bit-for-bit-on-apple-arm64-0-3-0"></a></h3>
+<ul><li>FFTs use a vendored FFTW 3.3.8, the library MATLAB ships (scalar codelets, no fused multiply-add, <code>FFTW_ESTIMATE</code>, real transforms for real data). It replaces pocketfft. Elementary functions (<code>cos</code>, <code>exp</code>, <code>log</code>, <code>pow</code>, <code>hypot</code>, <code>asin</code>, <code>atan2</code>, <code>erfc</code> and the rest, plus complex <code>abs</code>, <code>angle</code>, <code>exp</code>, <code>sqrt</code>) use a vendored fdlibm 5.3, MATLAB’s libm.</li>
+<li>The order of operations of MATLAB’s <code>sum</code>/<code>mean</code>/<code>std</code>/<code>var</code>, <code>filter</code> (fused multiply-add in long filters, 512-output FIR chunks), <code>firls</code> (Gram matrix solved by Cholesky), <code>kaiser</code> (<code>besseli</code>) and <code>resample</code> (<code>upfirdn</code>) is reproduced. From 89000 elements MATLAB’s <code>sum</code> depends on its thread count; the port uses the one-thread order, so sums of more than 89000 elements (about 2 s of audio at 44.1 kHz) can differ in the last bits from a default multithreaded MATLAB session. <code>dot</code>, <code>norm</code> and matrix products (Apple Accelerate) are not reproduced.</li>
+<li>On macOS arm64, all 178 rows of the wrapper release gate and core table (28 failed before) are within the default tolerance (1e-10 relative + 1e-12 absolute) and 141 are exactly equal to MATLAB. The VAD posteriors that were off by up to 2.9e-9 are within 4.9e-14, and H1H2 of <code>a1_win_44k_16</code> is exact because the IAIF high-pass taps at the tabulated sampling rates are now recorded from MATLAB (<code>firls(828)</code> itself still differs through Accelerate).</li>
+<li>Bit-identity holds on macOS arm64 only. MATLAB’s FFTW twiddles equal Apple’s <code>__sincos_stret</code>; Linux and Windows compute twiddles with the vendored fdlibm <code>sin</code>/<code>cos</code> (the same on both), and on the macOS arm64 fixtures about a quarter of the FFT output values then differ from MATLAB in the last bits (the same check without the Apple branch; not run on Linux or Windows). There FFT results are close, not identical, and the earlier parity bounds apply. Linux on arm64, Intel macOS and macOS versions other than 27.3 are untested.</li>
+<li>Parity bounds on macOS arm64 are tightened to twice the measured error where that is below the earlier bound. They apply when the platform is macOS arm64 and the tests run outside CRAN, or when <code>CVP_EXACT=1</code> is set; <code>CVP_EXACT=0</code> forces the earlier bounds.</li>
+<li>
+<code>cvp_hann()</code> evaluates the window in MATLAB’s <code>gencoswin</code> order (94 of 401 values at one length differed by 1 ulp) and <code>blackman</code> now uses the same order with <code>w(0) = 0</code>; both are bit-identical to MATLAB.</li>
+<li>
+<code>covarepr.threads</code> is validated as a positive whole number. FFT plans are cached (16 entries, mutex-guarded) with tests for concurrency and thread invariance.</li>
+<li>The source tarball grows to about 4.7 MB because of the vendored FFTW and fdlibm; the installed package is about 0.9 MB larger.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-exports-0-3-0">New exports<a class="anchor" aria-label="anchor" href="#new-exports-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/cvp_hspec2spec.html">cvp_hspec2spec()</a></code>, <code><a href="../reference/cvp_hspec2fwcep.html">cvp_hspec2fwcep()</a></code> and <code><a href="../reference/cvp_fwcep2hspec.html">cvp_fwcep2hspec()</a></code>: COVAREP’s half-spectrum helpers (mel warping), tested against MATLAB R2025b. They reject non-finite input; <code><a href="../reference/cvp_mcep_te.html">cvp_mcep_te()</a></code> still propagates NaN per frame.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="remaining-differences-0-3-0">Remaining differences<a class="anchor" aria-label="anchor" href="#remaining-differences-0-3-0"></a></h3>
+<p>Sites that are not exact (Accelerate <code>dot</code>/<code>norm</code>/matrix products; <code>firls</code> for 16 or fewer or 192 or more unknowns; <code>imag(asin(1i*y))</code> in computed elliptic designs, 2.5 % of values; complex <code>sqrt</code> in the subnormal range; the matrix-product <code>dct</code>/<code>idct</code>; <code>sum</code> from 89000 elements) are listed in <code>QUIRKS.md</code>, sections “Numerics backend and bit-exactness” and “Numerics: what is bit-identical to MATLAB”.</p>
+</div>
+<div class="section level3">
+<h3 id="tests-0-3-0">Tests<a class="anchor" aria-label="anchor" href="#tests-0-3-0"></a></h3>
+<ul><li>New: wrapper release-gate fixtures, CRAN-subset and fixture-integrity checks, direct EGG-helper and <code>mcep_te</code> fixtures, thread-invariance checks, FFT plan-cache and concurrency stress tests, and <code>test-numerics-*</code> identity tests against MATLAB.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="covarepr-021">covarepr 0.2.1<a class="anchor" aria-label="anchor" href="#covarepr-021"></a></h2>
 <ul><li>Filter designs at 50 kHz, the rate of the Saarbruecken Voice Database, are tabulated: <code><a href="../reference/cvp_polarity_reskew.html">cvp_polarity_reskew()</a></code>, <code><a href="../reference/cvp_gci_sedreams.html">cvp_gci_sedreams()</a></code> and the other functions with COVAREP’s elliptic and Butterworth filters use MATLAB’s own coefficients and <code>filtfilt</code> initial states there, as at 8 to 96 kHz, and no longer warn at 50 kHz.</li>
