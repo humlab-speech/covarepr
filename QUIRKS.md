@@ -270,3 +270,10 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `peakdet` and its private helpers (`smoo`, `rim`, `CRO`, `AMPOS`, `peakshape`, `detectmult`, `simp`, `OP`, `FO`, `trimmer`): all closing-peak detection, GCI, f0 and open-quotient columns agree with MATLAB at the default tolerance on 34 synthetic cases (three signals, methods 0 to 3, smoothing 0, 1, 3), including the cases where MATLAB errors (`rim`: no peak; method 4 where `selectedpeak` is undefined). `peakshape`, `OP` and `FO` are internal; the others are exported as `cvp_*`.
 - `rim` zero-fills the second column when there are more rising than falling edges, then shifts and trims as the `.m`; with no excursion at all COVAREP calls `error(...)` before its figure code: an error here too. `simp` with method 4 reuses `selectedpeak` of a previous cycle if there is one (MATLAB's variable persists), else errors.
 - Not ported: `peakdetprogram` (interactive script: file dialogs, `input`) and `beginend` (reader of the time-boundary text file), marked out. `peakdet` is called with five arguments here; the script calls it with four (a bug of the script).
+
+## MATLAB's `sum` order (2026-12-30)
+`sum`/`mean`/`std`/`var` of a double vector are reproduced bit for bit (`cvp::sum`; R's `sum(win)` in `cvp_sin_analysis`'s
+`normstr` too): in order below 44 elements, four interleaved accumulators below 89000, 4096-element blocks above. From 89000
+elements MATLAB splits the sum across its computational threads and the last bits depend on `maxNumCompThreads`; the port
+uses the one-thread order. `dot`, `norm` and matrix products go to Apple Accelerate and are not reproduced.
+Details: `tools/numerics/README.md`.

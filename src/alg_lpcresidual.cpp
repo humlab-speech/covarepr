@@ -20,7 +20,7 @@ LpcResidual lpc_residual_from(const arma::vec& x, const arma::vec& analysis, dou
     const arma::rowvec A = lpc(arma::vec(analysis.subvec(start, start + L) % win), order).a.row(0);
     coeff.push_back(A.t());
     arma::vec inv = filter(A.t(), arma::vec{1.0}, segment);
-    inv *= std::sqrt(arma::accu(arma::square(segment)) / arma::accu(arma::square(inv)));
+    inv *= std::sqrt(cvp::sumsq(segment) / cvp::sumsq(inv));
     res.subvec(start, start + L) += inv;
   }
   // empty input: MATLAB's res/max(abs(res)) is a matrix division of two 1-by-0 arrays, giving 0

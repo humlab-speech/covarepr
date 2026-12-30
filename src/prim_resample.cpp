@@ -93,7 +93,7 @@ arma::vec resample_filter(std::int64_t p, std::int64_t q) {
   const std::int64_t pqmax = std::max(p, q), L = 2 * 10 * pqmax + 1;
   const double fc = 0.5 / pqmax;
   arma::vec h = firls(L - 1, arma::vec{0, 2 * fc, 2 * fc, 1}, arma::vec{1, 1, 0, 0}, arma::vec{1, 1}) % kaiser(L, 5);
-  return double(p) * h / arma::accu(h);
+  return double(p) * h / cvp::sum(h);
 }
 
 // MATLAB's uniform resample(x, p, q) with n = 10, beta = 5

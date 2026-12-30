@@ -14,11 +14,10 @@ double at(const arma::vec& v, double i) {
   return v(long(i) - 1);
 }
 // mean of v(a:b), a and b 1-based; empty range: NaN
-double mean_range(const arma::vec& v, double a, double b, double* sum_out = nullptr) {
-  double s = 0, n = 0;
-  for (double i = a; i <= b; ++i) { s += at(v, i); n += 1; }
-  if (sum_out) *sum_out = s;
-  return n ? s / n : arma::datum::nan;
+double mean_range(const arma::vec& v, double a, double b) {
+  std::vector<double> x;
+  for (double i = a; i <= b; ++i) x.push_back(at(v, i));
+  return x.empty() ? arma::datum::nan : cvp::sum(x.data(), x.size()) / double(x.size());
 }
 // first maximum, NaN ignored; all NaN: first
 long argmax_real(const std::vector<double>& v) {
@@ -75,7 +74,7 @@ std::vector<double> post_process(std::vector<double> fm) {
     else if (fm[k - 2] > 0 && fm[k - 1] == 0) stops.push_back(k - 1);
   }
   if (starts.size() > stops.size()) stops.push_back(n);
-  auto meanrun = [&](long a, long b) { double s = 0; for (long i = a; i <= b; ++i) s += fm[i - 1]; return s / double(b - a + 1); };
+  auto meanrun = [&](long a, long b) { return b < a ? 0.0 / double(b - a + 1) : cvp::sum(&fm[a - 1], b - a + 1) / double(b - a + 1); };
   for (size_t k = 0; k < starts.size(); ++k) {
     long a = std::max(1L, stops[k] - 6), b = std::min(n, stops[k] + 3);
     double m = meanrun(starts[k], stops[k]);
@@ -145,9 +144,7 @@ Mvf maximum_voiced_frequency(const arma::vec& wave, double Fs, const arma::vec& 
       std::vector<double> vecN;   // [Spec1_a(a:b)' Spec1_a(c:d)'], mean over the concatenation
       for (double i = MidF0 - mround(0.5 * F0); i <= MidF0 - mround(0.2 * F0); ++i) vecN.push_back(at(Spec1_a, i));
       for (double i = MidF0 + mround(0.2 * F0); i <= MidF0 + mround(0.5 * F0); ++i) vecN.push_back(at(Spec1_a, i));
-      double sN = 0;
-      for (double v : vecN) sN += v;
-      const double LevelN = vecN.empty() ? arma::datum::nan : sN / double(vecN.size());
+      const double LevelN = vecN.empty() ? arma::datum::nan : cvp::sum(vecN.data(), vecN.size()) / double(vecN.size());
       const double LevelS = mean_range(Spec1_a, MidF0 - mround(0.2 * F0), MidF0 + mround(0.2 * F0));
       C1.push_back(LevelS - LevelN);
       if (k > 1) {

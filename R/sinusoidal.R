@@ -282,7 +282,12 @@ cvp_spec_getsins_f0 <- function(S, fs, f0, max_h = NULL) {
 }
 .winnorm <- function(win, normstr) {
   if (is.null(normstr) || !nzchar(normstr)) return(win)
-  win / eval(parse(text = normstr), list(win = win))
+  win / eval(parse(text = normstr), list(win = win, sum = .msum_vec))
+}
+# sum() for normstr: MATLAB's summation order (cvp::sum) for a plain numeric vector, base::sum otherwise
+.msum_vec <- function(x, ...) {
+  if (...length() || !is.numeric(x) || !is.null(dim(x))) return(base::sum(x, ...))
+  cvp_sum_raw(as.double(x))
 }
 
 #' Sinusoidal analysis

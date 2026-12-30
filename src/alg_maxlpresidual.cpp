@@ -4,7 +4,7 @@ namespace cvp {
 namespace {
 double gini(const arma::vec& v) {
   const arma::vec x = arma::sort(arma::vec(arma::abs(v)));
-  const double total = arma::accu(x), N = x.n_elem;
+  const double total = cvp::sum(x), N = x.n_elem;
   double S = 0;
   for (arma::uword k = 0; k < x.n_elem; ++k) S += x(k) / total * ((N - (k + 1) + 0.5) / N);
   return 1 - 2 * S;
@@ -30,7 +30,7 @@ arma::vec maxlpresidual(const arma::vec& s, double fs, double order_in) {
       const arma::vec anticausal = arma::reverse(arma::vec(filter(A, one, original)));
       const arma::vec A2 = lpc(anticausal, 2).a.row(0).t();
       arma::vec final_res = arma::reverse(arma::vec(filter(A2, one, anticausal)));
-      final_res *= std::sqrt(arma::accu(arma::square(original)) / arma::accu(arma::square(final_res)));
+      final_res *= std::sqrt(cvp::sumsq(original) / cvp::sumsq(final_res));
       value[k] = gini(final_res);
       candidate[k] = final_res;
     }

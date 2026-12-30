@@ -102,12 +102,11 @@ VadSrh vad_srh(const arma::vec& res_in, double Fs, double F0min_hz, double F0max
   std::vector<double> v1, v2;
   while (stop <= N) {
     arma::vec seg = sig.subvec(start - 1, stop - 1) % win;
-    seg -= arma::mean(seg);
+    seg -= cvp::mean(seg);
     const arma::cx_vec F = fft(seg, 4096);
     arma::vec spec(2048), spec2(2048);
-    double ss = 0;
-    for (int k = 0; k < 2048; ++k) { spec(k) = cvp::cabs(F(k)); ss += spec(k) * spec(k); }
-    spec2 = spec / std::sqrt(ss);
+    for (int k = 0; k < 2048; ++k) spec(k) = cvp::cabs(F(k));
+    spec2 = spec / std::sqrt(cvp::sumsq(spec));
     auto S = [](const arma::vec& s, long i) {   // 1-based, errors like MATLAB indexing
       if (i < 1 || i > static_cast<long>(s.n_elem)) fail("harmonic index outside the spectrum");
       return s(i - 1);
@@ -154,7 +153,7 @@ arma::mat vad_mfcc(const arma::vec& wave_in, double Fs) {
   if (rows.empty()) fail("signal shorter than one 30 ms frame (MATLAB: undefined variable MFCC)");
   arma::mat M(13, rows.size());
   for (std::size_t i = 0; i < rows.size(); ++i) M.col(i) = rows[i];
-  for (arma::uword k = 0; k < 13; ++k) M.row(k) -= arma::mean(M.row(k));
+  for (arma::uword k = 0; k < 13; ++k) M.row(k) -= cvp::mean(arma::vec(M.row(k).t()));
   return M;
 }
 

@@ -22,9 +22,7 @@ arma::vec get_mbs(const arma::vec& x, double fs, double T0mean, bool& tabulated)
     const long start = m - halfL, stop = m + halfL;
     if (stop > N) break;
     if (start > 0) {
-      double sum = 0;
-      for (long i = 0; i < stop - start + 1; ++i) sum += x(start - 1 + i) * win(i);
-      mbs(m - 1) = sum / double(stop - start + 1);
+      mbs(m - 1) = cvp::mean(arma::vec(x.subvec(start - 1, stop - 1) % win));   // get_MBS.m: mean(vec.*BlackWin)
     }
   }
   std::vector<double> tv, yv;

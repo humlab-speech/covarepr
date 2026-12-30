@@ -104,7 +104,7 @@ GlottalSourceEst complex_cepstrum(const arma::vec& wave, double fs, const arma::
     if (m1 > m2) { sig = -sig; msig = m1; } else msig = m2;
     sig /= msig;
 
-    sig *= std::sqrt(arma::accu(arma::square(Seg)) / arma::accu(arma::square(sig)));
+    sig *= std::sqrt(cvp::sumsq(Seg) / cvp::sumsq(sig));
     const long first = g - long(sig.n_elem) + 1;
     if (first < 1) fail("analysis segment outside the signal");
     for (arma::uword k = 0; k < sig.n_elem; ++k) source(first - 1 + k) += sig(k);

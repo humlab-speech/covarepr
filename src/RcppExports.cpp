@@ -637,6 +637,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_sum_raw
+double cvp_sum_raw(arma::vec x);
+RcppExport SEXP _covarepr_cvp_sum_raw(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< arma::vec >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_sum_raw(x));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -1572,6 +1583,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_fft_cache_reset_stats_raw", (DL_FUNC) &_covarepr_cvp_fft_cache_reset_stats_raw, 1},
     {"_covarepr_cvp_fft_batch_raw", (DL_FUNC) &_covarepr_cvp_fft_batch_raw, 3},
     {"_covarepr_cvp_cx_raw", (DL_FUNC) &_covarepr_cvp_cx_raw, 3},
+    {"_covarepr_cvp_sum_raw", (DL_FUNC) &_covarepr_cvp_sum_raw, 1},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},

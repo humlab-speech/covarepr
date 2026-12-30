@@ -55,10 +55,9 @@ Sil sil_unv_features(const arma::vec& x, double fs) {
     long s, f;
     colon_idx(Start, Stop, s, f);
     if (f - s + 1 != static_cast<long>(win.n_elem)) fail("frame and window lengths differ");
-    double sum = 0;
-    for (long i = s; i <= f; ++i) { const double v = x(i - 1) * win(i - s); sum += v * v; }
+    const arma::vec sig = x.subvec(s - 1, f - 1) % win;
     if (ind >= Es.n_elem) fail("more energy frames than allocated");
-    Es(ind++) = sum / double(win.n_elem);
+    Es(ind++) = cvp::sumsq(sig) / double(win.n_elem);   // mean(Sig.^2)
     Start += Shift;
     Stop += Shift;
   }
@@ -76,9 +75,7 @@ arma::vec get_short_pow_inter(const arma::vec& x, double fs) {
   while (finish <= N) {
     long s, f;
     colon_idx(start, finish, s, f);
-    double sum = 0;
-    for (long i = s; i <= f; ++i) sum += x(i - 1) * x(i - 1);
-    p.push_back(sum / double(f - s + 1));
+    p.push_back(cvp::sumsq(x.subvec(s - 1, f - 1)) / double(f - s + 1));   // mean(x2(start:finish))
     start += shift;
     finish = start + len - 1;
   }
@@ -142,9 +139,8 @@ void get_creak_h2h1(const arma::vec& res, double fs, double F0mean, arma::vec& H
     const arma::cx_vec spec = fft(corrs, static_cast<int>(fs));
     const long half = static_cast<long>(std::floor(fs / 2));
     arma::vec sp(half);
-    double ss = 0;
-    for (long i = 0; i < half; ++i) { sp(i) = cvp::cabs(spec(i)); ss += sp(i) * sp(i); }
-    sp /= std::sqrt(ss);
+    for (long i = 0; i < half; ++i) sp(i) = cvp::cabs(spec(i));
+    sp /= std::sqrt(cvp::sumsq(sp));
     for (double& v : sp) v = 20 * cvp::log10(v);
     const long i1 = static_cast<long>(F0), i2 = 2 * i1;
     if (i1 < 1 || i2 > half) fail("harmonic index outside the spectrum");

@@ -114,3 +114,7 @@ Rcpp::List cvp_cx_raw(std::string fn, arma::vec re, arma::vec im) {
   }
   return Rcpp::List::create(Rcpp::Named("re") = outr, Rcpp::Named("im") = outi);
 }
+
+// MATLAB-order sum (cvp::sum) for R code that reproduces a MATLAB sum
+// [[Rcpp::export]]
+double cvp_sum_raw(arma::vec x) { return cvp::sum(x); }

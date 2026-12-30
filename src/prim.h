@@ -14,7 +14,12 @@ inline bool is_row(const arma::mat& x) { return x.n_rows == 1 && x.n_cols > 1; }
 struct Net { arma::mat IW, LW; arma::vec b1; double b2; };
 arma::rowvec net_sim(const Net& net, const arma::mat& X);  // X: features x frames
 
-// prim_stats
+// prim_stats. sum/mean reproduce MATLAB's accumulation order (one computational thread above 89000 elements);
+// sumsq is sum(x.^2). Call them qualified (cvp::sum): unqualified sum() on an Armadillo expression finds arma::sum.
+double sum(const double* x, arma::uword n);
+double sum(const arma::vec& x);
+double mean(const arma::vec& x);
+double sumsq(const arma::vec& x);
 double median(const arma::vec& x);
 double stddev(const arma::vec& x);                 // N-1
 double skewness(const arma::vec& x);

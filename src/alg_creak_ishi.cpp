@@ -90,9 +90,7 @@ Ishi ishi_creak_detection(const arma::vec& x, double fs) {
   while (finish <= N) {
     long s, f;
     colon_idx(start, finish, s, f);
-    double sum = 0;
-    for (long i = s; i <= f; ++i) sum += x_filt(i - 1) * x_filt(i - 1);
-    p.push_back(sum / double(f - s + 1));
+    p.push_back(cvp::sumsq(x_filt.subvec(s - 1, f - 1)) / double(f - s + 1));   // mean(x_filt2(start:finish))
     t.push_back((start + finish) / 2);
     start += vshift;
     finish = start + vlen - 1;

@@ -234,7 +234,7 @@ arma::vec xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff) 
   arma::vec r(2 * maxlag + 1, arma::fill::zeros);
   for (long lag = -std::min<long>(maxlag, n - 1); lag <= std::min<long>(maxlag, n - 1); ++lag)
     r(lag + maxlag) = c((lag + m) % m).real();
-  if (coeff) r /= std::sqrt(arma::dot(x, x) * arma::dot(y, y));
+  if (coeff) r /= std::sqrt(cvp::sumsq(x) * cvp::sumsq(y));  // xcorr.m: sum(abs(x).^2)
   return r;
 }
 

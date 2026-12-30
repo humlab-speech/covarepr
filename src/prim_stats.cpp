@@ -4,6 +4,44 @@
 
 namespace cvp {
 
+// MATLAB R2025b (macOS arm64) sum of a double vector, measured with tools/numerics/sum_order.m/.c:
+// n < 44 in order; n < 89000 four accumulators (element i into lane i mod 4) combined ((a0 + a1) + a2) + a3;
+// n >= 89000 blocks of 4096 summed that way, block sums added in order. The last case is MATLAB with one
+// computational thread; with more threads MATLAB splits the vector across threads and the result depends on
+// the thread count (see tools/numerics/README.md).
+namespace {
+double sum4(const double* x, arma::uword n) {
+  if (n < 44) {
+    double s = 0;
+    for (arma::uword i = 0; i < n; ++i) s += x[i];
+    return s;
+  }
+  double a0 = 0, a1 = 0, a2 = 0, a3 = 0;
+  arma::uword i = 0;
+  for (; i + 4 <= n; i += 4) { a0 += x[i]; a1 += x[i + 1]; a2 += x[i + 2]; a3 += x[i + 3]; }
+  if (i < n) a0 += x[i++];
+  if (i < n) a1 += x[i++];
+  if (i < n) a2 += x[i];
+  return ((a0 + a1) + a2) + a3;
+}
+}
+
+double sum(const double* x, arma::uword n) {
+  if (n < 89000) return sum4(x, n);
+  double s = sum4(x, 4096);
+  for (arma::uword o = 4096; o < n; o += 4096) s += sum4(x + o, std::min<arma::uword>(4096, n - o));
+  return s;
+}
+
+double sum(const arma::vec& x) { return cvp::sum(x.memptr(), x.n_elem); }
+
+double mean(const arma::vec& x) { return cvp::sum(x) / double(x.n_elem); }
+
+double sumsq(const arma::vec& x) {
+  const arma::vec sq = x % x;
+  return cvp::sum(sq);
+}
+
 double median(const arma::vec& x) {
   if (x.is_empty() || x.has_nan()) return arma::datum::nan;
   std::vector<double> v(x.begin(), x.end());
@@ -15,17 +53,17 @@ double median(const arma::vec& x) {
 double stddev(const arma::vec& x) {
   if (x.is_empty() || x.has_nan()) return arma::datum::nan;
   if (x.n_elem == 1) return 0.0;
-  const arma::vec d = x - arma::mean(x);
-  return std::sqrt(arma::dot(d, d) / (x.n_elem - 1));
+  const arma::vec d = x - cvp::mean(x);               // var.m: sum(abs(x - sum(x)/n).^2)/(n-1)
+  return std::sqrt(sumsq(d) / double(x.n_elem - 1));
 }
 
 // NaNs are ignored, as in MATLAB's skewness
 double skewness(const arma::vec& x) {
   const arma::vec v = x.elem(arma::find(x == x));
   if (v.is_empty()) return arma::datum::nan;
-  const arma::vec d = v - arma::mean(v);
-  const double m2 = arma::mean(arma::square(d));
-  const double m3 = arma::mean(d % d % d);
+  const arma::vec d = v - cvp::mean(v);
+  const double m2 = cvp::mean(arma::vec(arma::square(d)));
+  const double m3 = cvp::mean(arma::vec(d % d % d));
   return m3 / cvp::pow(m2, 1.5);
 }
 

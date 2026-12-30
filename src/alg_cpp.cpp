@@ -42,11 +42,10 @@ arma::mat cpp(const arma::vec& x_in, double fs, bool smooth, const std::string& 
   arma::mat out(N, 2);
   const arma::uword nq = qhi - qlo + 1;
   for (arma::uword n = 0; n < N; ++n) {
-    double best = arma::datum::nan, sum = 0;
+    double best = arma::datum::nan;
     arma::uword idx = 0;
     for (arma::uword q = 0; q < nq; ++q) {
       const double v = Ceps(qlo - 1 + q, n);
-      sum += v;
       if (!std::isnan(v) && (std::isnan(best) || v > best)) { best = v; idx = q; }
     }
     double cn = 0;
@@ -56,7 +55,7 @@ arma::mat cpp(const arma::vec& x_in, double fs, bool smooth, const std::string& 
       const arma::vec p = polyfit(qs, ys, 1);
       cn = p(0) * qs(idx) + p(1);
     } else if (norm != "nonorm") {
-      cn = sum / nq;
+      cn = cvp::sum(Ceps.colptr(n) + (qlo - 1), nq) / nq;   // mean(CepsLim, 1)
     }
     out(n, 0) = best - cn;
     out(n, 1) = static_cast<double>(centres[n]);

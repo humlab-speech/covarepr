@@ -36,12 +36,9 @@ double psp_get_a(const arma::vec& X) {
     X2_k1_sum += X2(N - 1);
     a = (N * X_k1_k2_sum - X_k1_sum * k2_sum) / (N * k4_sum - k2_sum * k2_sum);
     arma::vec r(N);
-    double sum = 0;
-    for (long n = 1; n <= N; ++n) { r(n - 1) = X(n - 1) - a * k2(n); sum += r(n - 1); }
-    const double b = (1.0 / N) * sum;
-    double sq = 0;
-    for (long n = 0; n < N; ++n) sq += (r(n) - b) * (r(n) - b);
-    const double NE = sq / X2_k1_sum;
+    for (long n = 1; n <= N; ++n) r(n - 1) = X(n - 1) - a * k2(n);
+    const double b = (1.0 / N) * cvp::sum(r);
+    const double NE = cvp::sumsq(arma::vec(r - b)) / X2_k1_sum;
     if (NE < NE_min) ++N; else break;
   }
   return a;

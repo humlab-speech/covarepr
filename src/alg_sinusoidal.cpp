@@ -61,7 +61,7 @@ double optimfn_rd(double Rd, double fs, double f0, const arma::cx_vec& M) {
   for (arma::uword i = 0; i < o; ++i) d(i) = P(i + 1) - P(i) - P(1);
   const arma::vec w = wrap(d);
   if (o < 3) return arma::datum::nan;            // mean of an empty range
-  return arma::mean(arma::square(w.subvec(1, o - 1)));
+  return cvp::mean(arma::vec(arma::square(w.subvec(1, o - 1))));
 }
 }
 

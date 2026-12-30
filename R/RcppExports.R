@@ -193,6 +193,10 @@ cvp_cx_raw <- function(fn, re, im) {
     .Call(`_covarepr_cvp_cx_raw`, fn, re, im)
 }
 
+cvp_sum_raw <- function(x) {
+    .Call(`_covarepr_cvp_sum_raw`, x)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }
