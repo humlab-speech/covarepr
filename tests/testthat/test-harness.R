@@ -52,7 +52,7 @@ test_that("parity_stats reports the error shape and location-free summary", {
 })
 
 test_that("old fixtures are core and metadata is read", {
-  f <- fx_load("polarity_reskew", "a1__plain")
+  f <- fx_load("polarity_reskew", "a1__max")
   expect_identical(fx_tier_of(f), "core")
   expect_identical(fx_meta(f), list())
 })

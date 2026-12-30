@@ -1,8 +1,6 @@
 ahm_air_analysis2/f0time
 ahm_air_analysis2/nofinal
 audio/a1
-audio/addf8
-audio/cresc
 audio/syn_noise
 audio/syn_pulse
 audio/syn_short
@@ -21,9 +19,7 @@ COVAREP_formant_extraction/sr10
 COVAREP_formant_extraction/sr20
 cpp/tiny__line
 cpp/tiny__std
-creak_kd/cresc__std
 creak_kd/syn_short__std
-creak/cresc__std
 creak/syn_short__std
 decom_sig/f0s
 decom_sig/std
@@ -49,6 +45,7 @@ env_interp/irreg_none_nearest_255
 env_interp/irreg_none_nearest_256
 env_swlp_ste/k0
 env_swlp_ste/short
+env_te/default
 env_te/odd513
 env_te/one
 env_wlp_ste/k0
@@ -86,14 +83,10 @@ hlin2hlog/h30_200_60
 hm_synthesis4/emptyframe
 hm_synthesis4/short
 hmpd_amplitude_decompress/m0
-hmpd_amplitude_decompress/m1_nonorm
 hmpd_amplitude_envelope_estimate/f0n0_vtf0
-hmpd_amplitude_envelope_estimate/f0n1_vtf0
 hmpd_analysis/cep
 hmpd_analysis/pdlog
 hmpd_features_compress/all
-hmpd_features_compress/pdd
-hmpd_phase_decompress/nopdm
 hmpd_phase_decompress/std
 hmpd_phase_deviation/nbat1
 hmpd_phase_deviation/nbat2
@@ -105,7 +98,6 @@ hmpd_phase_pdd_correction/thr1
 hmpd_phase_smooth/nbat1
 hmpd_phase_smooth/nbat2
 hmpd_synthesis/cep_ru0
-hmpd_synthesis/cep_ru1
 hspec2minphasehspec/n16
 hspec2minphasehspec/n8
 hspec2minphaseloghspec/n16
@@ -118,11 +110,8 @@ iaif/empty__nohp
 iaif/syn_silence__nohp
 iir/ccep_11025
 iir/ccep_22050
-iir/hmpd20_48000
-iir/hmpd20_96000
 iir/mbs_8000
 inputs/a1
-inputs/cresc
 inputs/empty
 inputs/syn_noise
 inputs/syn_pulse
@@ -170,6 +159,11 @@ net/vad_new
 net/vad_sadjadi
 NombredePics/en
 NombredePics/ep
+numerics/numerics_complex
+numerics/numerics_elem
+numerics/numerics_fft
+numerics/numerics_sum
+numerics/numerics_window
 opt/roots_allzero
 opt/roots_const
 oq_egg_sig/35
@@ -192,7 +186,6 @@ pitch_srh/tiny__hop5
 pitch_srh/tiny__low
 polarity_reskew/a1__max
 polarity_reskew/a1__neg
-polarity_reskew/a1__plain
 polystab2/lead0
 polystab2/trail0
 rd_msp/b_s1
