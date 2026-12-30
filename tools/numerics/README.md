@@ -1,0 +1,56 @@
+# Numerics probes
+
+Evidence that MATLAB R2025b (macOS arm64) computes `fft`/`ifft` with FFTW 3.3.8 and elementary functions with netlib
+fdlibm 5.3, and the tools to re-verify it. Design: `docs/superpowers/specs/2026-12-30-bit-exact-matlab-numerics-design.md`.
+Every C file includes `src/cvp_fp.h` first (no FMA). MATLAB runs only through `tools/matlab/run.sh`.
+
+## Fixtures
+
+`tools/matlab/fx_numerics.m` writes groups `numerics_fft` (rfft, cfft, cifft, ifftsym; 15 sizes 1..20000),
+`numerics_elem` (20 functions, 20000 inputs each) and `numerics_window` (hanning, hamming, blackman at 401/801/1024).
+Full set: `tests/fixtures-local/numerics` (untracked, about 11 MB). Committed subset: `tests/fixtures/numerics`
+(FFT sizes <= 441, first 500 inputs per function, windows at 401; about 290 KB).
+Regenerate: `tools/matlab/run.sh fx_numerics 600` (about 40 s).
+
+## Probes (this directory)
+
+- `fdbuild.sh`: compiles fdlibm 5.3 from netlib (`FDLIBM=<dir> OUT=<dir>`; sources and `fdlibm.h` in one directory;
+  `-D__LITTLE_ENDIAN=1234 -fno-strict-aliasing -ffp-contract=off`, symbols renamed `fd_*`, `sqrt` forwarded to hardware)
+  and builds `fdprobe`.
+- `fdprobe.c`: compares the `numerics_elem` fixtures with fdlibm and with the host libm. Run `OUT/fdprobe tests/fixtures-local/numerics`.
+- `fdwindow.c`: compares the window fixtures with the formulas in `src/prim_windows.cpp` using fdlibm `cos`
+  (link with `s_cos k_cos k_sin e_rem_pio2 k_rem_pio2 s_fabs s_floor s_scalbn s_copysign sq` objects; env `GENCOS=1` switches to
+  the `gencoswin` argument order).
+- `spike/`: original 2026-12-29 spikes (set `NUMERICS_DIR` for the `spike_*.m` dump directories; the C files take paths as arguments).
+  `fft_sizes.c` (r2c, c2c forward and backward vs MATLAB at 29 sizes), `fft_probe.c` (lpc autocorrelation across plan flags and
+  r2c/c2c variants), `fft_final.c` (FFTW 3.3.8 + fdlibm hypot reproduces `lpc` r), `fft_stage.c`, `fft_plans.c` (prints plans),
+  `cmp_elem.c` (MATLAB vs libm vs MPFR), `fdcmp.c`, `red.c` (candidate `sum` accumulation orders; none match for n >= 63).
+  FFTW build: pristine fftw-3.3.8.tar.gz, `./configure CFLAGS="-O3 -ffp-contract=off" --disable-fortran --disable-doc`
+  (no `--enable-neon`: scalar codelets); plan flag `FFTW_ESTIMATE`, r2c/c2r for real data, `ifft` divides by n.
+
+## What was proven
+
+- FFTW 3.3.8 scalar no-FMA ESTIMATE: 100 % bit-identical to MATLAB `fft`/`ifft` at 29 sizes. FFTW 3.3.10 or FMA builds 56-64 %; pocketfft about 50 %.
+- fdlibm 5.3 reproduces `cos sin tan atan tanh exp log log10 pow hypot` and complex `abs`: 0 mismatches in 2e6 random inputs each; Apple libm differs 5-15 %.
+- FFTW + fdlibm `hypot` reproduces `lpc` autocorrelation: 2600/2600 (order 12), 9400/9400 (order 46).
+- `hanning(401)`, `hamming(1024)` exact with fdlibm `cos`.
+
+## Functions the spec left open (20000 random inputs each, 2026-12-30, `fdprobe`)
+
+| function | MATLAB vs fdlibm | host libm differs |
+|---|---|---|
+| asin, acos, atan2 | exact (0 of 20000) | 8.6 %, 17.6 %, 17.9 % |
+| sinh, cosh | exact | 25.7 %, 22.4 % |
+| expm1, log1p | exact | 11.2 %, 6.6 % |
+| cbrt | not applicable: MATLAB has no `cbrt`; `nthroot(x,3)` differs from fdlibm `cbrt` in 2328 (max 1 ulp), equal to host `cbrt` mismatches | 11.6 % |
+
+Re-confirmed on the same inputs: `cos sin tan atan tanh exp log log10 pow` (vector and scalar exponent) `hypot` `abs(complex)`: 0 mismatches.
+Only `asin` is used in `src/` (`prim_iir.cpp`), so only it needs a `cvp::` forward.
+
+## blackman
+
+MATLAB R2025b `blackman` is `toolbox/signal/signal/blackman.m` (gencoswin). Its argument order is `twoPiX = 2*pi*k/(L-1)`
+(multiply first, then divide), then `0.42 - 0.5*cos(twoPiX) + 0.08*cos(2*twoPiX)`, first sample forced to 0, second half mirrored.
+`src/prim_windows.cpp` computes `twopi * (k/(n-1))` (divide first), which differs in the last bit for 118/401, 242/801, 276/1024
+samples (with fdlibm `cos`). With `twopi * k / (n - 1)` and the endpoints zeroed there are 0 mismatches at all three lengths.
+`hamming` and `hanning` keep their current formulas (the gencoswin order would break hamming: 90/401 mismatches). Fix is pending in `src/`.
