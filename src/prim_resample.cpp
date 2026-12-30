@@ -1,4 +1,5 @@
 #include "prim.h"
+#include <cfloat>
 #include <cstdint>
 #include <numeric>
 #include <vector>
@@ -6,23 +7,95 @@
 namespace cvp {
 namespace {
 const double pi = arma::datum::pi;
-double bessel_i0(double x) {
-  double term = 1, sum = 1;
-  for (int k = 1; k < 200 && term > sum * 1e-18; ++k) {
-    term *= (x / (2 * k)) * (x / (2 * k));
-    sum += term;
+// I0(z) as MATLAB besseli(0, z) computes it for real z: the AMOS branch (power series to |z| = 2,
+// Miller backward recurrence below RL, asymptotic expansion above) with fnu = 0, n = 1 and every
+// operation in the AMOS order. Bit-identical on 13667 probed z in [0, 30].
+double bessel_i0(double z) {
+  const double tol = DBL_EPSILON, arm = 1.0e3 * DBL_MIN;
+  z = std::abs(z);
+  if (z == 0) return 1;
+  if (z <= 2) {  // CSERI
+    const double cz = z > std::sqrt(arm) ? (z * 0.5) * (z * 0.5) : 0;
+    double s1 = 1;
+    if (cz >= tol) {
+      double ak1 = 1, ak = 3, s = 1, aa = 2;
+      const double atol = tol * cz;
+      do {
+        const double rs = 1.0 / s;
+        ak1 = ak1 * cz * rs;
+        s1 += ak1;
+        s += ak;
+        ak += 2;
+        aa = aa * cz * rs;
+      } while (aa > atol);
+    }
+    return s1;
   }
-  return sum;
+  const double dig = std::min(0.30102999566398119521 * (DBL_MANT_DIG - 1), 18.0), rl = 1.2 * dig + 3.0;
+  if (z < rl) {  // CMLRI
+    const int iaz = static_cast<int>(z);
+    const double at = iaz + 1.0, rz = 2.0 / z;
+    double ck = at / z, p1 = 0, p2 = 1, pt;
+    const double ack = (at + 1.0) / z, rho = ack + std::sqrt(ack * ack - 1.0), rho2 = rho * rho;
+    const double tst = (rho2 + rho2) / ((rho2 - 1.0) * (rho - 1.0)) / tol;
+    double ak = at;
+    int i = 1;
+    for (; i <= 80; ++i) {
+      pt = p2;
+      p2 = p1 - ck * p2;
+      p1 = pt;
+      ck += rz;
+      if (std::abs(p2) > tst * ak * ak) break;
+      ak += 1.0;
+    }
+    if (i > 80) return arma::datum::nan;
+    double fkk = i + 1 + iaz, sum = 0;
+    p1 = 0;
+    p2 = arm / tol;
+    for (int j = i + 1 + iaz; j > 0; --j) {
+      pt = p2;
+      p2 = p1 + (fkk * rz) * p2;
+      p1 = pt;
+      sum = sum + 2.0 * p1;
+      fkk -= 1.0;
+    }
+    const double y = p2;
+    p2 += sum;
+    const double q = 1.0 / std::abs(p2);
+    return y * ((cvp::exp(z) * q) * (p2 * q));
+  }
+  // CASYI
+  const double ez = 8 * z, atol = tol / ez;
+  double cs1 = 1, ck = 1, sqk = -1.0, ak = 0, aa = 1, bb = ez, dk = ez, sgn = 1;
+  const int jl = static_cast<int>(rl + rl) + 2;
+  int j = 1;
+  for (; j <= jl; ++j) {
+    ck = ck * sqk / dk;
+    sgn = -sgn;
+    cs1 = cs1 + ck * sgn;
+    dk += ez;
+    aa = aa * std::abs(sqk) / bb;
+    bb += ez;
+    ak += 8.0;
+    sqk -= ak;
+    if (aa <= atol) break;
+  }
+  if (j > jl) return arma::datum::nan;
+  return cs1 * (std::sqrt(0.159154943091895336 / z) * cvp::exp(z));
 }
 }
 
+// kaiser.m: the half window from xi = 4*(k + (1-odd)/2)^2, mirrored.
 arma::vec kaiser(int n, double beta) {
   if (n < 0) throw std::invalid_argument("kaiser: negative length");
-  if (n == 1) return arma::vec{1.0};
+  if (n <= 1) return arma::ones(n);
+  const double bes = std::abs(bessel_i0(beta)), xind = (n - 1.0) * (n - 1.0);
+  const int odd = n % 2, h = (n + 1) / 2;
   arma::vec w(n);
-  for (int k = 0; k < (n + 1) / 2; ++k) {
-    const double r = 2.0 * k / (n - 1) - 1;
-    w(k) = w(n - 1 - k) = bessel_i0(beta * std::sqrt(std::max(0.0, 1 - r * r))) / bessel_i0(beta);
+  for (int k = 0; k < h; ++k) {
+    double xi = k + 0.5 * (1 - odd);
+    xi = 4 * (xi * xi);
+    w(n - h + k) = w(h - 1 - k) = std::abs(bessel_i0(beta * std::sqrt(1 - xi / xind)) / bes);
   }
   return w;
 }
@@ -126,8 +199,8 @@ arma::vec resample(const arma::vec& x, std::int64_t p, std::int64_t q) {
     const std::int64_t t = (n + delay) * q;  // position in the upsampled stream
     const std::int64_t first = t - taps + 1 > 0 ? (t - taps + 1 + p - 1) / p : 0;
     const std::int64_t last = std::min<std::int64_t>(t / p, Lx - 1);
-    double sum = 0;
-    for (std::int64_t i = first; i <= last; ++i) {
+    double sum = 0;  // upfirdn adds from the newest input sample back
+    for (std::int64_t i = last; i >= first; --i) {
       const std::int64_t j = t - i * p - lead;
       if (j >= 0) sum += design(j) * x(i);
     }
