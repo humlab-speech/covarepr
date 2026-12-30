@@ -1,5 +1,4 @@
 #!/bin/sh
 # R CMD build runs this after building vignettes; it only cleans src/*.o, not the vendored subdirectories.
-find src -name "*.o" -delete 2>/dev/null
-find src -name "*.so" -delete 2>/dev/null
+find src \( -name "*.o" -o -name "*.so" \) -exec rm -f {} + 2>/dev/null
 exit 0
