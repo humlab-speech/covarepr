@@ -96,3 +96,19 @@ test_that("hspec2fwcep is identical on 1 and 4 threads", {
   options(covarepr.threads = 4L)
   expect_identical(cvp_hspec2fwcep(C, f$fs, f$order), a)
 })
+
+test_that("mcep_te propagates NaN per frame instead of aborting the batch", {
+  f <- fx_load("mcep_te", "std")
+  fr <- function(i) list(S = as.complex(f$S[i, ]), f0 = as.numeric(f$f0[i]))
+  normal <- fr(1)
+  zero <- list(S = complex(length(normal$S)), f0 = normal$f0)
+  nanbin <- normal; nanbin$S[5] <- complex(real = NaN, imaginary = 0)
+  single <- cvp_mcep_te(list(normal), f$fs, 24)$mcep
+  r <- cvp_mcep_te(list(zero, normal), f$fs, 24)
+  expect_identical(dim(r$mcep), c(2L, 25L))
+  expect_true(all(is.nan(r$mcep[1, ])))
+  expect_identical(r$mcep[2, ], single[1, ])
+  r2 <- cvp_mcep_te(list(normal, nanbin), f$fs, 24)
+  expect_true(any(is.nan(r2$mcep[2, ])))
+  expect_identical(r2$mcep[1, ], single[1, ])
+})

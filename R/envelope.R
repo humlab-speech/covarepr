@@ -379,7 +379,7 @@ cvp_mcep_te <- function(frames, fs, order = 24) {
     if (is.null(E)) E <- matrix(0i, M, ncol(Eo))
     E[idx, ] <- Eo
   }
-  list(E = E, mcep = t(cvp_hspec2fwcep(t(Conj(E)), fs, order)), te_order = te)
+  list(E = E, mcep = t(cvp_hspec2fwcep_raw(t(Conj(E)), fs, order, .threads())), te_order = te)
 }
 
 # Log amplitude as MATLAB's log: complex for negative or complex input, real when no imaginary part remains

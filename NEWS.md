@@ -1,6 +1,6 @@
 # covarepr (development)
 
-* New exports `cvp_hspec2spec()`, `cvp_hspec2fwcep()` and `cvp_fwcep2hspec()` (COVAREP's half-spectrum helpers, mel warping), tested against MATLAB R2025b.
+* New exports `cvp_hspec2spec()`, `cvp_hspec2fwcep()` and `cvp_fwcep2hspec()` (COVAREP's half-spectrum helpers, mel warping), tested against MATLAB R2025b. The exported helpers reject non-finite input; `cvp_mcep_te()` still propagates NaN per frame.
 * Numerics follow MATLAB R2025b bit for bit on macOS arm64: FFTs use a vendored FFTW 3.3.8 (replacing pocketfft),
   elementary functions a vendored fdlibm 5.3, and `sum`/`mean`/`std`/`var` inside the algorithms (and `sum(win)` in
   `cvp_sin_analysis()`'s `normstr`) MATLAB's summation order. From 89000 elements MATLAB's sum depends on its thread
