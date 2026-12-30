@@ -77,7 +77,8 @@ arma::cx_vec fft_real(const arma::vec& x, int n) {
 double corrcoef2(const arma::vec& x, const arma::vec& y) {
   if (x.n_elem != y.n_elem) throw std::invalid_argument("corrcoef: vectors must have the same length");
   if (x.n_elem < 2) return arma::datum::nan;
-  const arma::vec dx = x - arma::mean(x), dy = y - arma::mean(y);
+  const arma::vec dx = x - cvp::mean(x), dy = y - cvp::mean(y);   // cov.m: x - sum(x,1)./m
+  // The products (cov.m: xc'*xc, BLAS) and the final scaling (correl: r./d./d', then (r+r')/2) are not MATLAB's order.
   const double n1 = double(x.n_elem - 1);
   const double c11 = arma::dot(dx, dx) / n1, c22 = arma::dot(dy, dy) / n1, c12 = arma::dot(dx, dy) / n1;
   return c12 / std::sqrt(c11 * c22);

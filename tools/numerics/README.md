@@ -84,6 +84,8 @@ MATLAB R2025b (macOS arm64) `sum` of a double vector, reproduced for every teste
 - n < 44: in order, `((x1 + x2) + x3) + ...`.
 - 44 <= n < 89000: four accumulators, element i (0-based) into lane i mod 4 (the tail too), combined `((a0 + a1) + a2) + a3`.
 - n >= 89000, one computational thread: blocks of 4096 elements, each summed as above, block sums added in order.
+  A last block of fewer than 44 elements is summed in order (68/68 lengths: 90113..90172 and 8 more after 94208 and 131072,
+  8 randn vectors each; four lanes there: 38/68). The fixture's 122901 (last block 21) separates the two on its LCG data.
   The threshold is exact (88999 four-lane, 89000 blocked; 1001 consecutive lengths probed).
 - n >= 89000 with more threads: the vector is split across threads and the result depends on `maxNumCompThreads`
   (deterministic for a given count). Two threads are reproduced (m = n - n mod 2, halves at floor(t*m/2), each blocked as above,

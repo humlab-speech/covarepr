@@ -5,8 +5,8 @@ test_that("statistics and scalar helpers match MATLAB", {
     switch(f$fn,
       basic = {
         expect_parity(cvp_median(f$x), f$median)
-        expect_parity(cvp_std(f$x), f$std)
-        expect_parity(cvp_skewness(f$x), f$skewness)
+        expect_identical(cvp_std(f$x), as.numeric(f$std))            # var.m order: cvp::sum
+        expect_identical(cvp_skewness(f$x), as.numeric(f$skewness))  # nanmean order, .^3 = fdlibm pow
         expect_parity(cvp_mag2db(abs(f$x)), f$mag2db)
       },
       unwrap = expect_parity(cvp_unwrap(f$x), f$y),

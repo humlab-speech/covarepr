@@ -63,7 +63,9 @@ double skewness(const arma::vec& x) {
   if (v.is_empty()) return arma::datum::nan;
   const arma::vec d = v - cvp::mean(v);
   const double m2 = cvp::mean(arma::vec(arma::square(d)));
-  const double m3 = cvp::mean(arma::vec(d % d % d));
+  arma::vec d3(d.n_elem);
+  for (arma::uword i = 0; i < d.n_elem; ++i) d3(i) = cvp::pow(d(i), 3.0);   // MATLAB .^3 is pow, not d*d*d
+  const double m3 = cvp::mean(d3);
   return m3 / cvp::pow(m2, 1.5);
 }
 

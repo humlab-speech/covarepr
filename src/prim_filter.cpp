@@ -161,7 +161,7 @@ arma::vec smooth(const arma::vec& x, int span) {
   arma::vec y(n);
   for (long i = 0; i < n; ++i) {
     const long h = std::min({half, i, n - 1 - i});
-    y(i) = cvp::mean(arma::vec(x.subvec(i - h, i + h)));
+    y(i) = cvp::mean(arma::vec(x.subvec(i - h, i + h)));   // MATLAB smooth (Curve Fitting) uses a filter moving average: a different order
   }
   return y;
 }

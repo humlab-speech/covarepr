@@ -1,3 +1,10 @@
+# covarepr (development)
+
+* Numerics follow MATLAB R2025b bit for bit on macOS arm64: FFTs use a vendored FFTW 3.3.8 (replacing pocketfft),
+  elementary functions a vendored fdlibm 5.3, and `sum`/`mean`/`std`/`var` inside the algorithms (and `sum(win)` in
+  `cvp_sin_analysis()`'s `normstr`) MATLAB's summation order. From 89000 elements MATLAB's sum depends on its thread
+  count; the port uses the one-thread order. `dot`, `norm` and matrix products (Accelerate BLAS) are not reproduced.
+
 # covarepr 0.2.1
 
 * Filter designs at 50 kHz, the rate of the Saarbruecken Voice Database, are tabulated: `cvp_polarity_reskew()`,

@@ -74,7 +74,7 @@ std::vector<double> post_process(std::vector<double> fm) {
     else if (fm[k - 2] > 0 && fm[k - 1] == 0) stops.push_back(k - 1);
   }
   if (starts.size() > stops.size()) stops.push_back(n);
-  auto meanrun = [&](long a, long b) { return b < a ? 0.0 / double(b - a + 1) : cvp::sum(&fm[a - 1], b - a + 1) / double(b - a + 1); };
+  auto meanrun = [&](long a, long b) { return b < a ? arma::datum::nan : cvp::sum(&fm[a - 1], b - a + 1) / double(b - a + 1); };
   for (size_t k = 0; k < starts.size(); ++k) {
     long a = std::max(1L, stops[k] - 6), b = std::min(n, stops[k] + 3);
     double m = meanrun(starts[k], stops[k]);
