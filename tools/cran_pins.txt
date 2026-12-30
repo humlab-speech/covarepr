@@ -87,3 +87,12 @@ sin_analysis/keep_edge
 wrappednormcdf/N2
 wrapper/a1_win_44k_16
 wrapper/vad_a1_8k
+hspec/hspec2spec_nyq
+hspec/hspec2spec_nonyq
+hspec/hspec2spec_one
+hspec/hspec2fwcep_std
+hspec/hspec2fwcep_fs8k
+hspec/hspec2fwcep_one
+hspec/fwcep2hspec_std
+hspec/fwcep2hspec_d512
+hspec/fwcep2hspec_f44k

@@ -3,8 +3,9 @@
 `Rscript tools/numerics/wrapper_cases.R tools/reports/numerics_after.csv` on an isolated build of the branch
 (MATLAB R2025b arm64 goldens). A row passes (`ok_default_tol`) when every entry satisfies |d| <= 1e-10*|e| + 1e-12
 (core rows: the same bound against the output's peak, see the script header).
-Re-run at cde0b2b (after the long-FIR speed-up 8cb864b and the firls closed-form fix 7bdbf45): the CSV is identical,
-177 of 178 rows pass and 137 are exactly zero.
+Re-run at fd6d5f8 (MATLAB's IAIF high-pass taps recorded at the tabulated rates): 178 of 178 rows pass and 141 are
+exactly zero. The tables below, up to "Remaining FALSE row", are the run at cde0b2b (177 of 178, 137 exactly zero);
+the only row that changed is a1_win_44k_16 (H1H2, HRF, NAQ, PSP, iaif_gci_g now 0 to 1.5e-16).
 
 | run | rows | FALSE | exactly zero |
 |---|---:|---:|---:|
@@ -48,9 +49,11 @@ Details and probes: `tools/numerics/README.md`, section "Task 9".
 | a1_win_44k_16 | iaif_gci_g | 1.5e-12 | 3.7e-11 (peak) | TRUE |
 | a32b_win_44k_32, a64b_win_44k_24 | vad_sadjadi | 4.9e-14 | 1.1e-13 | TRUE |
 
-## Remaining FALSE row
+## Remaining FALSE row (at cde0b2b), closed at fd6d5f8
 
-`a1_win_44k_16` H1H2 (2.9e-11 abs on values near 0 dB, rel 8.0e-10). Its only source is the iaif high-pass at
-44.1 kHz: `firls` order 828 solves a 415 x 415 Gram system, and MATLAB's Cholesky factor of it differs from
-reference LAPACK over Accelerate from R(129,130) on (see `src/prim_linalg.cpp`). With MATLAB's own 829 high-pass
-taps substituted, `iaif_gci` g and all five VQ outputs of this case are bit-identical. Not cracked.
+`a1_win_44k_16` H1H2 was 2.9e-11 abs (rel 8.0e-10). Its only source is the iaif high-pass at 44.1 kHz: `firls` order 828
+solves a 415 x 415 Gram system, and MATLAB's Cholesky factor of it differs from reference LAPACK over Accelerate from
+R(129,130) on (see `src/prim_linalg.cpp`). With MATLAB's own 829 high-pass taps substituted, `iaif_gci` g and all five VQ
+outputs of this case are bit-identical. fd6d5f8 records MATLAB's taps at the tabulated rates (`src/iaif_hpf_tables.h`),
+so the case is exact now (H1H2 0, HRF 0, NAQ 6.9e-18, PSP 0); the `firls` Cholesky difference itself remains and applies
+to rates that are not tabulated.

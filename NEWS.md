@@ -1,15 +1,43 @@
-# covarepr (development)
+# covarepr 0.3.0
 
-* New exports `cvp_hspec2spec()`, `cvp_hspec2fwcep()` and `cvp_fwcep2hspec()` (COVAREP's half-spectrum helpers, mel warping), tested against MATLAB R2025b. The exported helpers reject non-finite input; `cvp_mcep_te()` still propagates NaN per frame.
-* Numerics follow MATLAB R2025b bit for bit on macOS arm64: FFTs use a vendored FFTW 3.3.8 (replacing pocketfft),
-  elementary functions a vendored fdlibm 5.3, and `sum`/`mean`/`std`/`var` inside the algorithms (and `sum(win)` in
-  `cvp_sin_analysis()`'s `normstr`) MATLAB's summation order. From 89000 elements MATLAB's sum depends on its thread
-  count; the port uses the one-thread order. `dot`, `norm` and matrix products (Accelerate BLAS) are not reproduced.
-* `cvp_hann()` now evaluates the window in MATLAB's `gencoswin` order and is bit-identical to MATLAB R2025b.
-* The FFT backend is the vendored FFTW 3.3.8 (no pocketfft); on macOS arm64 FFTs and elementary functions are
-  bit-identical to MATLAB, and the OpenMP option `covarepr.threads` is validated as a positive whole number.
-* Tests now include wrapper release-gate fixtures, CRAN-subset and fixture-integrity checks, direct EGG-helper and
-  `mcep_te` fixtures, thread-invariance checks, and the FFT plan-cache/concurrency stress tests.
+## Numerics now follow MATLAB R2025b bit for bit (on Apple arm64)
+
+* FFTs use a vendored FFTW 3.3.8, the library MATLAB ships (scalar codelets, no fused multiply-add, `FFTW_ESTIMATE`, real
+  transforms for real data). It replaces pocketfft. Elementary functions (`cos`, `exp`, `log`, `pow`, `hypot`, `asin`, `atan2`,
+  `erfc` and the rest, plus complex `abs`, `angle`, `exp`, `sqrt`) use a vendored fdlibm 5.3, MATLAB's libm.
+* The order of operations of MATLAB's `sum`/`mean`/`std`/`var`, `filter` (fused multiply-add in long filters, 512-output FIR
+  chunks), `firls` (Gram matrix solved by Cholesky), `kaiser` (`besseli`) and `resample` (`upfirdn`) is reproduced. From 89000
+  elements MATLAB's `sum` depends on its thread count; the port uses the one-thread order. `dot`, `norm` and matrix
+  products (Apple Accelerate) are not reproduced.
+* On macOS arm64, all 178 rows of the wrapper release gate and core table (28 failed before) are within the default
+  tolerance (1e-10 relative + 1e-12 absolute) and 141 are exactly equal to MATLAB. The VAD posteriors that were off by up to 2.9e-9 are within 4.9e-14, and H1H2 of `a1_win_44k_16` is exact because the IAIF
+  high-pass taps at the tabulated sampling rates are now recorded from MATLAB (`firls(828)` itself still differs through Accelerate).
+* Bit-identity holds on macOS arm64 only. MATLAB's FFTW twiddles equal Apple's `__sincos_stret`; Linux and Windows use fdlibm
+  `sin`/`cos` twiddles that differ by about 1 ulp in a quarter of the values (pocketfft: half). There FFT results are close,
+  not identical, and the earlier parity bounds apply. Linux on arm64, Intel macOS and macOS versions other than 27.3 are untested.
+* Parity bounds on macOS arm64 are tightened to twice the measured error where that is below the earlier bound. They apply when the
+  platform is macOS arm64 and the tests run outside CRAN, or when `CVP_EXACT=1` is set; `CVP_EXACT=0` forces the earlier bounds.
+* `cvp_hann()` evaluates the window in MATLAB's `gencoswin` order (94 of 401 values at one length differed by 1 ulp) and `blackman`
+  now uses the same order with `w(0) = 0`; both are bit-identical to MATLAB.
+* `covarepr.threads` is validated as a positive whole number. FFT plans are cached (16 entries, mutex-guarded) with tests for
+  concurrency and thread invariance.
+* The source tarball grows to about 4.6 MB because of the vendored FFTW and fdlibm; the installed package is about 0.9 MB larger.
+
+## New exports
+
+* `cvp_hspec2spec()`, `cvp_hspec2fwcep()` and `cvp_fwcep2hspec()`: COVAREP's half-spectrum helpers (mel warping), tested against
+  MATLAB R2025b. They reject non-finite input; `cvp_mcep_te()` still propagates NaN per frame.
+
+## Remaining differences
+
+Sites that are not exact (Accelerate `dot`/`norm`/matrix products; `firls` for 16 or fewer or 192 or more unknowns; `imag(asin(1i*y))`
+in computed elliptic designs, 2.5 % of values; complex `sqrt` in the subnormal range; the matrix-product `dct`/`idct`; `sum` from 89000 elements) are
+listed in `QUIRKS.md`, sections "Numerics backend and bit-exactness" and "Numerics: what is bit-identical to MATLAB".
+
+## Tests
+
+* New: wrapper release-gate fixtures, CRAN-subset and fixture-integrity checks, direct EGG-helper and `mcep_te` fixtures,
+  thread-invariance checks, FFT plan-cache and concurrency stress tests, and `test-numerics-*` identity tests against MATLAB.
 
 # covarepr 0.2.1
 

@@ -1,10 +1,10 @@
 "case","output","max_abs_err","max_rel_err","rel_basis","ok_default_tol"
-"a1_win_44k_16","iaif_gci_g",1.45806630658107e-12,3.73199604746659e-11,"peak",TRUE
-"a1_win_44k_16","NAQ",2.03516370422818e-12,3.49535311779537e-11,"element",TRUE
+"a1_win_44k_16","iaif_gci_g",0,0,"peak",TRUE
+"a1_win_44k_16","NAQ",6.93889390390723e-18,1.50587672077137e-16,"element",TRUE
 "a1_win_44k_16","QOQ",0,0,"element",TRUE
-"a1_win_44k_16","H1H2",2.86064505417016e-11,8.02540360646231e-10,"element",FALSE
-"a1_win_44k_16","HRF",7.71933628129773e-11,2.71673369417346e-12,"element",TRUE
-"a1_win_44k_16","PSP",7.36119498689902e-13,7.0925642020736e-12,"element",TRUE
+"a1_win_44k_16","H1H2",0,0,"element",TRUE
+"a1_win_44k_16","HRF",0,0,"element",TRUE
+"a1_win_44k_16","PSP",0,0,"element",TRUE
 "a1_8k","vad_final",3.33066907387547e-14,7.33698789476972e-14,"element",TRUE
 "a1_8k","vad_mfcc",1.88737914186277e-15,7.66371264556203e-15,"element",TRUE
 "a1_8k","vad_sadjadi",3.15580894749701e-14,2.20615533471371e-13,"element",TRUE
