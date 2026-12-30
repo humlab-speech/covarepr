@@ -46,3 +46,16 @@ arma::cx_vec cvp_fft_raw(arma::cx_vec x, std::string kind, int n) {
   if (kind == "ifft_sym") return arma::cx_vec(arma::real(arma::ifft(x, n)), arma::vec(n, arma::fill::zeros));
   throw std::invalid_argument("unknown kind: " + kind);
 }
+
+// [[Rcpp::export]]
+Rcpp::List cvp_cx_raw(std::string fn, arma::vec re, arma::vec im) {
+  if (re.n_elem != im.n_elem) throw std::invalid_argument("re and im length must match");
+  arma::vec outr(re.n_elem), outi(re.n_elem, arma::fill::zeros);
+  for (arma::uword i = 0; i < re.n_elem; ++i) {
+    if (fn == "arg") outr[i] = cvp::arg({re[i], im[i]});
+    else if (fn == "polar") { const std::complex<double> p = cvp::polar(re[i], im[i]); outr[i] = p.real(); outi[i] = p.imag(); }
+    else if (fn == "csqrt") { const std::complex<double> p = cvp::csqrt({re[i], im[i]}); outr[i] = p.real(); outi[i] = p.imag(); }
+    else throw std::invalid_argument("unknown fn: " + fn);
+  }
+  return Rcpp::List::create(Rcpp::Named("re") = outr, Rcpp::Named("im") = outi);
+}

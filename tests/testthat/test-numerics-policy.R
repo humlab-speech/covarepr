@@ -39,6 +39,8 @@ test_that("src/ has no direct libm calls for fdlibm-exact functions", {
   # Documented non-exact sites: file, text on the line, reason
   allow <- list(
     list("alg_sinusoidal.cpp", "std::log2(", "ceil(log2(winlen)): only the integer ceiling is used, exact at powers of two"))
+  # Not flagged by the patterns, documented here: prim_iir.cpp arc_jac_sc1 computes imag(asin(i*y)) as asinh written with
+  # cvp::log/log1p (not fdlibm's s_asinh); 1487 of 60000 probed inputs differ from MATLAB (tools/numerics/README.md).
   for (a in allow) hits <- hits[!(startsWith(hits, paste0(a[[1]], ":")) & grepl(a[[2]], hits, fixed = TRUE))]
   expect_length(unique(hits), 0L)
 })

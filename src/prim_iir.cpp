@@ -68,7 +68,8 @@ double arc_jac_sc1(double w, double m) {
   cd wn(0, w);
   for (std::size_t i = 0; i + 1 < ks.size(); ++i)
     wn = 2.0 * wn / ((1 + ks[i + 1]) * (1.0 + complement(ks[i] * wn)));
-  // wn stays purely imaginary (k real), so imag(asin(wn)) = asinh(imag(wn)), fdlibm s_asinh
+  // wn stays purely imaginary (k real), so imag(asin(wn)) = asinh(imag(wn)); written with cvp::log/log1p in the
+  // fdlibm s_asinh shape, not fdlibm itself (1487 of 60000 probed inputs differ from MATLAB's complex asin; see tools/numerics/README.md)
   const double y = wn.imag(), ay = std::fabs(y);
   const double t = y * y;
   const double ash = ay > 2 ? cvp::log(2 * ay + 1 / (std::sqrt(t + 1) + ay)) : cvp::log1p(ay + t / (1 + std::sqrt(1 + t)));

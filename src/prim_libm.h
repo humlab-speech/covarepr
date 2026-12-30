@@ -53,15 +53,21 @@ inline std::complex<double> exp(std::complex<double> z) {
 }
 // r*exp(i*theta) as MATLAB evaluates it: r*cos(theta), r*sin(theta)
 inline std::complex<double> polar(double r, double theta) { return {r * fd_cos(theta), r * fd_sin(theta)}; }
-// sqrt(complex) as MATLAB (verified bit-exact on 20000 random inputs): t = sqrt((|x|+hypot(x,y))/2), x == 0 -> sqrt(|y|/2)
+// sqrt(complex) as MATLAB: t = sqrt((|x|+hypot(x,y))/2), x == 0 -> sqrt(|y|/2). Bit-exact on random inputs of ordinary
+// magnitude and on 4271 of 4271 inputs with max(|x|,|y|) > 1e300 (scaled by 2^-512 so |x|+hypot does not overflow). Below
+// DBL_MIN the inputs are scaled by 2^512; MATLAB differs there on about 0.3% of the probed subnormal-range inputs.
+// Branches and the sign use the unscaled x and y.
 inline std::complex<double> csqrt(std::complex<double> z) {
   const double x = z.real(), y = z.imag();
   if (!std::isfinite(x) || !std::isfinite(y)) return std::sqrt(z);
+  const double m = std::fmax(std::fabs(x), std::fabs(y));
+  const int k = m > 1e300 ? -512 : (m > 0 && m < 2.2250738585072014e-308 ? 512 : 0);
+  const double xs = std::ldexp(x, k), ys = std::ldexp(y, k), back = std::ldexp(1.0, -k / 2);
   if (x == 0 && y == 0) return {0.0, y};
-  if (x == 0) { const double t = std::sqrt(std::fabs(y) / 2); return {t, (y < 0) ? -t : t}; }
-  const double t = std::sqrt((std::fabs(x) + fd_hypot(x, y)) / 2);
-  if (x >= 0) return {t, y / (2 * t)};
-  return {std::fabs(y) / (2 * t), (y < 0) ? -t : t};
+  if (x == 0) { const double t = std::sqrt(std::fabs(ys) / 2) * back; return {t, (y < 0) ? -t : t}; }
+  const double t = std::sqrt((std::fabs(xs) + fd_hypot(xs, ys)) / 2);
+  if (x >= 0) return {t * back, (ys / (2 * t)) * back};
+  return {(std::fabs(ys) / (2 * t)) * back, (y < 0) ? -t * back : t * back};
 }
 // abs(complex) as MATLAB computes it
 inline double cabs(std::complex<double> z) { return fd_hypot(z.real(), z.imag()); }

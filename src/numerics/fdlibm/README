@@ -46,6 +46,9 @@ and distribute this software is freely granted, provided that this notice is pre
 Patches to the netlib sources (algorithms untouched):
  1. Every .c has two lines prepended: #include "../../cvp_fp.h" (no-FMA pragma, must come first) and #include "fd_quiet.h"
     (warning suppression for the old-style sources).
+ 1b. s_erf.c (added with Task 5): netlib hash c98b9e7c91ca997a8d34b66caa010fa413a117fe1312bdb4df8047a54a6c3a87 (table above);
+    committed hash a440a8c7be4c50e74a6db100378834b23bd54d8e491aeac7a4eb4fbea7da00e1 = netlib file plus only the two patch-1 include
+    lines. fdlibm.h gained `#define erf fd_erf`, `#define erfc fd_erfc` and their extern declarations; no other change.
  2. e_cosh.c: the unsigned word read through a pointer cast, `lx = *( (((*(unsigned*)&one)>>29)) + (unsigned*)&x);`, is
     replaced by `lx = (unsigned)__LO(x);` (same value on little endian, avoids a strict aliasing violation).
  3. e_exp.c: `int k,xsb;` becomes `int k=0,xsb;` (k is only read on paths where it is set; silences -Wall).
