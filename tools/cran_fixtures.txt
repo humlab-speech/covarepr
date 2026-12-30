@@ -160,6 +160,7 @@ net/vad_sadjadi
 NombredePics/en
 NombredePics/ep
 numerics/numerics_complex
+numerics/numerics_dsp
 numerics/numerics_elem
 numerics/numerics_fft
 numerics/numerics_sum
