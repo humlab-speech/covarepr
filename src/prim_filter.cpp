@@ -65,16 +65,54 @@ bool fir_plain(long L, long n, long i, long k) {
   return s > 0 && (t <= s - L + 16 || (v >= 16 && t < s && k >= L - 7 + (v - 16) % 8));
 }
 
-void filter_fir(const double* b, long L, const double* x, double* y, long n) {
-  for (long i = 0; i < n; ++i) {
+// Outputs away from a chunk's last 16 (and from its tail at or past v0) add plain terms only in the top 16 taps
+// (rule C1 and the two before-s rules of fir_plain), so taps below L - 16 and b(1) are fused without the test.
+// Such outputs are worked four at a time (independent sums, same order each) to hide the fma latency.
+void filter_fir(const double* b, long L, const double* x0, double* y, long n) {
+  std::vector<double> pad(size_t(L + n), 0.0);  // L zeros before x(1): x[t] = 0 for -L <= t < 0
+  std::copy(x0, x0 + n, pad.begin() + L);
+  const double* x = pad.data() + L;
+  const auto inner = [n](long i) {
+    const long s = n < 1024 ? 0 : i / 512 * 512, e = n < 1024 ? n : std::min(s + 512, n);
+    return e - s > 16 && i - s < 8 * ((e - s) / 8) && i < e - 16;
+  };
+  const auto top = [&](long i, long K) {  // taps L-1 .. K through fir_plain
     double acc = 0;
-    for (long k = L - 1; k >= 1; --k) {
+    for (long k = L - 1; k >= K; --k) {
       const long t = i - k;
       const double xv = t >= 0 ? x[t] : 0.0, p = b[k] * xv;
       if (k == L - 1) acc = p;
       else acc = fir_plain(L, n, i, k) ? p + acc : std::fma(b[k], xv, acc);
     }
-    y[i] = fir_plain(L, n, i, 0) ? b[0] * x[i] + acc : std::fma(b[0], x[i], acc);
+    return acc;
+  };
+  const long K = L - 16;
+  long i = 0;
+  while (i < n) {
+    if (i + 3 < n && inner(i) && inner(i + 3) && (n < 1024 || i / 512 == (i + 3) / 512)) {
+      double a0 = top(i, K), a1 = top(i + 1, K), a2 = top(i + 2, K), a3 = top(i + 3, K);
+      for (long k = K - 1; k >= 1; --k) {
+        const double bk = b[k], *xp = x + i - k;
+        a0 = std::fma(bk, xp[0], a0);
+        a1 = std::fma(bk, xp[1], a1);
+        a2 = std::fma(bk, xp[2], a2);
+        a3 = std::fma(bk, xp[3], a3);
+      }
+      y[i] = std::fma(b[0], x[i], a0);
+      y[i + 1] = std::fma(b[0], x[i + 1], a1);
+      y[i + 2] = std::fma(b[0], x[i + 2], a2);
+      y[i + 3] = std::fma(b[0], x[i + 3], a3);
+      i += 4;
+    } else if (inner(i)) {
+      double acc = top(i, K);
+      for (long k = K - 1; k >= 1; --k) acc = std::fma(b[k], x[i - k], acc);
+      y[i] = std::fma(b[0], x[i], acc);
+      ++i;
+    } else {
+      const double acc = top(i, 1);
+      y[i] = fir_plain(L, n, i, 0) ? b[0] * x[i] + acc : std::fma(b[0], x[i], acc);
+      ++i;
+    }
   }
 }
 
