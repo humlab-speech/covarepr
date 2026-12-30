@@ -79,6 +79,15 @@ hmpd_phase_mean/nbat2
 hmpd_phase_pdd_correction/thr1
 hmpd_phase_smooth/nbat2
 hmpd_synthesis/cep_ru0
+hspec/fwcep2hspec_d512
+hspec/fwcep2hspec_f44k
+hspec/fwcep2hspec_std
+hspec/hspec2fwcep_fs8k
+hspec/hspec2fwcep_one
+hspec/hspec2fwcep_std
+hspec/hspec2spec_nonyq
+hspec/hspec2spec_nyq
+hspec/hspec2spec_one
 hspec2minphasehspec/n8
 hspec2minphaseloghspec/n8
 iaif/empty__nohp

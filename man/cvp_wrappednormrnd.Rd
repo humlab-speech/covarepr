@@ -25,6 +25,9 @@ second to compute; \code{pregen = TRUE} keeps an inverse table for the session.
 Other spectrum and wrapped-normal utilities:
 \code{\link[=cvp_circmap]{cvp_circmap()}},
 \code{\link[=cvp_delay2spec]{cvp_delay2spec()}},
+\code{\link[=cvp_fwcep2hspec]{cvp_fwcep2hspec()}},
+\code{\link[=cvp_hspec2fwcep]{cvp_hspec2fwcep()}},
+\code{\link[=cvp_hspec2spec]{cvp_hspec2spec()}},
 \code{\link[=cvp_replacezeros]{cvp_replacezeros()}},
 \code{\link[=cvp_spec2hspec]{cvp_spec2hspec()}},
 \code{\link[=cvp_spec_derivative]{cvp_spec_derivative()}},

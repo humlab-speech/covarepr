@@ -66,6 +66,7 @@ Other contributors:
   \item Matteo Frigo (FFTW) [copyright holder]
   \item Steven G. Johnson (FFTW) [copyright holder]
   \item Massachusetts Institute of Technology (FFTW) [copyright holder]
+  \item Sun Microsystems, Inc. (fdlibm 5.3, including s_erf.c from netlib) [copyright holder]
 }
 
 }

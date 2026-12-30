@@ -47,6 +47,9 @@ reference:
       - has_concept("spectrum and wrapped-normal utilities")
       - wrappednorm
       - minphase
+      - cvp_hspec2spec
+      - cvp_hspec2fwcep
+      - cvp_fwcep2hspec
   - title: Sinusoidal modelling
     contents:
       - has_concept("sinusoidal modelling")

@@ -21,6 +21,9 @@ FFT order (the bin at Nyquist of an even length is the sign of its real part).
 \seealso{
 Other spectrum and wrapped-normal utilities:
 \code{\link[=cvp_circmap]{cvp_circmap()}},
+\code{\link[=cvp_fwcep2hspec]{cvp_fwcep2hspec()}},
+\code{\link[=cvp_hspec2fwcep]{cvp_hspec2fwcep()}},
+\code{\link[=cvp_hspec2spec]{cvp_hspec2spec()}},
 \code{\link[=cvp_replacezeros]{cvp_replacezeros()}},
 \code{\link[=cvp_spec2hspec]{cvp_spec2hspec()}},
 \code{\link[=cvp_spec_derivative]{cvp_spec_derivative()}},
