@@ -29,7 +29,7 @@ symbols, not R API. `src/iaif_hpf_tables.h` and `src/iir_tables.h` hold filter t
 R2025b output (see `inst/COPYRIGHTS`); no MATLAB code is included.
 
 ## Size
-The source tarball is 4,719,996 bytes (4.7 MB, under the 5 MB guidance); the vendored FFTW and fdlibm and the fixture
+The source tarball is 4,718,005 bytes (4.7 MB, under the 5 MB guidance); the vendored FFTW and fdlibm and the fixture
 subset are part of it. The installed `libs` directory is about 2.4 MB. The tests run on a fixture subset (tools/cran_fixtures.txt);
 tests that need the full corpus are skipped. `R CMD check` reported no installed-size note.
 
