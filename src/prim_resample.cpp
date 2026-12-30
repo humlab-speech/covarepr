@@ -14,6 +14,7 @@ double bessel_i0(double z) {
   const double tol = DBL_EPSILON, arm = 1.0e3 * DBL_MIN;
   z = std::abs(z);
   if (z == 0) return 1;
+  if (std::isinf(z)) return z;  // besseli(0, Inf) = Inf; NaN falls through to NaN
   if (z <= 2) {  // CSERI
     const double cz = z > std::sqrt(arm) ? (z * 0.5) * (z * 0.5) : 0;
     double s1 = 1;

@@ -34,6 +34,9 @@ test_that("Kaiser windows are bit-identical to MATLAB", {
     nb <- as.numeric(strsplit(sub("^k", "", nm), "_")[[1]])
     expect_identical(as.numeric(cvp_kaiser(nb[1], nb[2])), as.numeric(d[[nm]]), label = nm)
   }
+  # besseli(0, Inf) and besseli(0, 800) are Inf, so MATLAB gives Inf/Inf = NaN inside and 1/Inf = 0 at the edges
+  expect_identical(as.numeric(cvp_kaiser(3, Inf)), c(NaN, NaN, NaN))
+  expect_identical(as.numeric(cvp_kaiser(4, 800)), c(0, NaN, NaN, 0))
 })
 
 test_that("long FIR filter and resample are bit-identical to MATLAB (inline core cases)", {
