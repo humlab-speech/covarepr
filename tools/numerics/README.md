@@ -24,7 +24,8 @@ Regenerate: `tools/matlab/run.sh fx_numerics 600` (about 40 s).
 - `spike/`: original 2026-12-29 spikes (set `NUMERICS_DIR` for the `spike_*.m` dump directories; the C files take paths as arguments).
   `fft_sizes.c` (r2c, c2c forward and backward vs MATLAB at 29 sizes), `fft_probe.c` (lpc autocorrelation across plan flags and
   r2c/c2c variants), `fft_final.c` (FFTW 3.3.8 + fdlibm hypot reproduces `lpc` r), `fft_stage.c`, `fft_plans.c` (prints plans),
-  `cmp_elem.c` (MATLAB vs libm vs MPFR), `fdcmp.c`, `red.c` (candidate `sum` accumulation orders; none match for n >= 63).
+  `cmp_elem.c` (MATLAB vs libm vs MPFR), `fdcmp.c`, `red.c` (an early probe of `sum` orders,
+  superseded by `sum_order.c`; see "Task 7b" below for the order that matches).
   FFTW build: pristine fftw-3.3.8.tar.gz, `./configure CFLAGS="-O3 -ffp-contract=off" --disable-fortran --disable-doc`
   (no `--enable-neon`: scalar codelets); plan flag `FFTW_ESTIMATE`, r2c/c2r for real data, `ifft` divides by n.
 

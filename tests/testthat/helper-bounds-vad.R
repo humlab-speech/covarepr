@@ -3,7 +3,9 @@
 # Causes: LPC error and residual (QUIRKS.md, FFT gap 1e-8) feed lperr, the SRH rows and, through the networks, the outputs;
 # cpp is ill-conditioned (see helper-bounds-vq.R).
 # macOS arm64 since 2026-12-30 (helper-bounds.R): LPC error, cpp and SRH rows are identical to MATLAB; each bound is
-# twice the worst measured with CVP_PARITY=full (12 inputs), 0 where identical. vad_harm keeps 1e-12 ([5.4e-13]).
+# twice the worst measured with CVP_PARITY=full (12 inputs), 0 where identical. vad_harm keeps 1e-12: it measures
+# 5.4e-13 (a1) on the same 12 committed cases, above the earlier annotation [1.8e-13] (made before the backend swap;
+# the change is not traced).
 parity_bounds_vad <- if (cvp_exact_platform()) c(
   vad_mfcc = 3.3e-14,  # [1.6e-14]
   vad_harm = 1e-12,    # [5.4e-13, a1]

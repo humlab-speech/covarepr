@@ -3,9 +3,10 @@
 # measured over the committed and full-length fixtures. Approved by the owner 2026-12-05.
 # Do not raise one without asking. Everything not named here keeps expect_parity's default.
 # Two sets since 2026-12-30. On macOS arm64 (cvp_exact_platform(), helper-0-platform.R) FFTs, elementary functions,
-# sum, filter, firls and resample follow MATLAB bit for bit; there each bound is twice the worst error measured with
-# CVP_PARITY=full (in brackets), 0 where every case is identical, never above the earlier bound. Linux and Windows keep
-# the earlier bounds (second set).
+# sum, filter, firls and resample follow MATLAB bit for bit; there a bound is twice the worst error measured with
+# CVP_PARITY=full (in brackets) where that is below the earlier bound, 0 where every case is identical; ola_ag and
+# dct/idct (and complex_cepstrum, vad_harm, Rd, Rd_conf, hmpd_pdd in the family files) keep the earlier value.
+# Linux, Windows, CRAN and CVP_EXACT=0 use the earlier bounds (second set; helper-0-platform.R).
 parity_bounds <- if (cvp_exact_platform()) c(
   res = 0, lpc_coeff = 0, maxlp_res = 0,   # identical on all 70, 38 and 38 comparisons
   srh = 2.3e-15,      # [1.1e-15]
@@ -14,7 +15,7 @@ parity_bounds <- if (cvp_exact_platform()) c(
   gci_g = 1.9e-10, gci_gd = 1.8e-10, gci_a = 9.2e-10, gci_ag = 9.2e-10,     # [9.4e-11, 8.8e-11, 4.57e-10, 4.56e-10]
   ola_g = 2.6e-9, ola_gd = 2e-10, ola_a = 9.5e-9,                           # [1.30e-9, 9.8e-11, 4.74e-9]
   ola_ag = 3e-8,      # [2.02e-8, cresc__long]: twice that exceeds the earlier bound, which stays
-  dct = 1e-13, idct = 1e-13   # measured max |diff|/peak 2.7e-15 (dct) and 6.7e-16 (idct)
+  dct = 1e-13, idct = 1e-13   # earlier value kept; measured max |diff|/peak 2.7e-15 (dct) and 6.7e-16 (idct)
 ) else c(
   res = 1e-8,         # LPC residual (lpcresidual, gci_sedreams, chain)
   lpc_coeff = 3e-8,   # lpcresidual's coefficients

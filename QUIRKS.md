@@ -96,8 +96,9 @@ coefficients 0.07), where 1-ulp noise on the input moves our own output as much.
 Outputs above that cannot meet the default bound (rel 1e-10, abs 1e-12) are held to a fraction of
 the reference peak, one number per output, in `tests/testthat/helper-bounds.R`, together with the
 `syn_dc` and GCI exceptions. Pipeline polarity, F0, voicing and GCIs stay exact. There are two sets: on macOS
-arm64 each bound is twice the worst error measured with `CVP_PARITY=full` (0 where identical) and the `syn_dc` and
-GCI exceptions are gone; Linux and Windows keep the earlier, larger bounds (`cvp_exact_platform()`).
+arm64 a bound is twice the worst error measured with `CVP_PARITY=full` where that is below the earlier bound (0
+where identical; six bounds and `dct`/`idct` keep the earlier value) and the `syn_dc` and GCI exceptions are gone.
+Linux, Windows, CRAN and `CVP_EXACT=0` use the earlier, larger bounds (`cvp_exact_platform()`).
 
 ## `mdq`: a single GCI is an error
 `mdq.m` reads `GCI(2)` for the first instant, so fewer than two distinct (rounded) instants raise "Index exceeds the
@@ -326,8 +327,10 @@ Evidence (MATLAB R2025b, macOS arm64):
   libm differs in 5-15 %. `lpc` autocorrelation: 2600/2600 and 9400/9400 values.
 - Wrapper and core table (`tools/reports/numerics_after.md`): 177 of 178 rows are within the default tolerance
   and 137 are exactly zero; 28 rows failed before.
-- Parity tests: on macOS arm64 each bound in `tests/testthat/helper-bounds*.R` is twice the measured worst error.
-  The LPC residual and coefficients, `maxlpresidual`, the VAD `lperr`, `cpp`, `hps` and SRH rows and all GCIs are
+- Parity tests: on macOS arm64 a bound in `tests/testthat/helper-bounds*.R` is twice the measured worst error
+  where that is below the earlier bound. Kept at the earlier value: `ola_ag`, `complex_cepstrum`, `vad_harm`
+  (5.4e-13 on the 12 committed VAD cases, worst `a1`), `Rd`, `Rd_conf`, `hmpd_pdd` and `dct`/`idct` (1e-13). The
+  LPC residual and coefficients, `maxlpresidual`, the VAD `lperr`, `cpp`, `hps` and SRH rows and all GCIs are
   identical (bound 0, no exceptions).
 
 Platforms: bit-identical on macOS arm64 only.
@@ -336,6 +339,10 @@ Platforms: bit-identical on macOS arm64 only.
   FFTs and everything after them are close but not identical (the FFT tests there allow 1e-14 of the peak). The parity
   bounds there keep their earlier values.
 - `firls` solves through Apple Accelerate BLAS (loaded with `dlopen`) on Apple and with plain loops elsewhere.
+- Measured on macOS 27.3 (arm64). Other macOS versions are untested: a different `__sincos_stret` or Accelerate
+  would break the zero bounds. `cvp_exact_platform()` (`tests/testthat/helper-0-platform.R`) therefore applies the
+  tight bounds only on macOS arm64 and not on CRAN (testthat's rule: not interactive and `NOT_CRAN` not `"true"`).
+  Env `CVP_EXACT=1` asks for them; `CVP_EXACT=0` falls back to the earlier set without editing a bound.
 - Intel macOS is untested. Linux on aarch64 with gcc is untested too: there the no-FMA guard is a gcc `optimize`
   pragma, which may not stop contraction.
 
@@ -343,7 +350,10 @@ Not bit-identical, known sites:
 - `a1_win_44k_16` H1H2 (wrapper table: 2.86e-11 absolute, 8.0e-10 relative). `firls(828)` in the 44.1 kHz IAIF
   high-pass solves a 415 x 415 Gram system, and MATLAB's Cholesky factor differs from reference `dpotrf` over
   Accelerate from R(129,130) on. With MATLAB's taps substituted, all outputs of the case are identical.
-- `firls` with 16 or fewer, or 192 or more, unknowns (the IAIF high-pass from 22.05 kHz).
+- `firls` is verified exact for 21 to 151 unknowns only. 16 or fewer and 192 or more differ (the IAIF high-pass
+  from 22.05 kHz); 17 to 20 and 152 to 191 are untested.
+- `dct`/`idct` use a matrix product, not MATLAB's FFT-based DCT: up to 2.7e-15 (`dct`) and 6.7e-16 (`idct`) of the
+  peak on the committed fixtures.
 - `dot`, `norm` and matrix products, which MATLAB sends to Accelerate. Their order is not cracked, and those call
   sites keep Armadillo.
 - `sum` of 89000 or more elements: MATLAB's result depends on its thread count, and the port uses the one-thread

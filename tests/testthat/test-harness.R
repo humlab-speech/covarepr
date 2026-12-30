@@ -41,6 +41,20 @@ test_that("GCIs are exact outside the listed cases, and listed cases cannot get 
   expect_failure(expect_gci(one[-1], e, "arctic_bdl1__med_p0_m1"))
 })
 
+test_that("the shipped exception tables match the platform's bound set", {
+  e <- c(0.001, -2)
+  g <- as.numeric(1:50)
+  if (cvp_exact_platform()) {
+    expect_identical(nrow(gci_exceptions), 0L)
+    expect_failure(expect_bound(e + c(1e-5, 0), e, "gci_g", "syn_dc__pipeline"))
+  } else {
+    expect_success(expect_bound(e + c(1e-5, 0), e, "gci_g", "syn_dc__pipeline"))
+    expect_failure(expect_bound(e + c(1e-5, 0), e, "gci_g", "syn_vowel__default"))
+    expect_success(expect_gci(replace(g, 3, 0), g, "arctic_bdl1__med_p0_m1"))
+    expect_failure(expect_gci(replace(g, 3, 0), g, "syn_vowel__med_p0_m1"))
+  }
+})
+
 test_that("parity_stats reports the error shape and location-free summary", {
   s <- parity_stats(c(1, 2, 3), c(1, 2, 3))
   expect_identical(s$n, 3L)
