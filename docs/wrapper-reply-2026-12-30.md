@@ -8,8 +8,9 @@ covarepr 0.3.0 is committed locally (it includes the recorded-taps commit fd6d5f
 ## Platform scope (read first)
 
 Bit-identity to MATLAB is reached on Apple arm64 (macOS 27.3 measured) only. MATLAB's FFTW twiddles equal Apple's
-`__sincos_stret`; Linux and Windows get separate fdlibm `sin`/`cos` twiddles that differ by an ulp in about a quarter of the
-values, so FFTs there are close but not identical (before: pocketfft, about half). Everything below that says "now passes"
+`__sincos_stret`; Linux and Windows compute the twiddles with the vendored fdlibm `sin`/`cos` (the same on both). On the
+fixtures, with the Apple branch switched off on macOS arm64, about a quarter of the FFT values then differ from MATLAB in
+the last bits (not run on Linux or Windows), so FFTs there are close but not identical (before: pocketfft, about half). Everything below that says "now passes"
 means Apple arm64. Linux and Windows are not measured against these goldens; keep your current exceptions there. Linux
 aarch64 with gcc and Intel macOS are untested.
 
@@ -35,8 +36,8 @@ Fix in 0.3.0 (commit fd6d5f8): MATLAB's own IAIF high-pass taps are recorded at 
 | a1_win_44k_16 | iaif_gci_g | | 1.5e-12 abs | 0 |
 
 So the H1H2 exception is withdrawn on Apple arm64: delete the "known miss" for it (see the table in (c)). On Linux and Windows
-the tabulated taps are platform independent, so H1H2 should be exact there too, but this was not measured on those
-platforms; keep the exception there until you have run it. The firls limit stays for sampling rates that are not tabulated
+the tabulated taps are platform independent but the FFTs and filters that follow are not bit-exact, so H1H2 there is
+unmeasured (covarepr's own tests assume it meets the default tolerance; CI has not run); keep your exception there until you have run it. The firls limit stays for sampling rates that are not tabulated
 (`firls` verified exact only for 21 to 151 unknowns).
 
 ## (b) VAD posteriors: all 16 outputs pass the default tolerance on Apple arm64
@@ -52,8 +53,8 @@ tolerance, worst 2.4e-9 absolute. After vendored FFTW and fdlibm alone the 13 `r
 | now | 36 | 0 | 4.9e-14 (`vad_sadjadi`, a32b_win_44k_32 and a64b_win_44k_24) | 2.2e-13 |
 
 So on Apple arm64 the 3e-9 ceiling and the pending skip can be deleted and the default tolerance applies to all four tracks.
-On Linux and Windows keep both: FFT is approximate there, covarepr's own QUIRKS keep the earlier list of 14 gaps (H1H2 and
-the 13 VAD rows) with bounds at twice the error measured after FFTW (up to 2.9e-9), and this was not re-measured against your goldens.
+On Linux and Windows keep both: FFT is approximate there, covarepr's own tests keep 13 VAD gaps on those platforms (and no H1H2 gap, an
+assumption not yet measured there) with bounds at twice the error measured after FFTW (up to 2.9e-9), and this was not re-measured against your goldens.
 
 ## (c) New exports, `cvp_mcep_te`, and what to delete
 

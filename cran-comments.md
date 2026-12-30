@@ -22,6 +22,12 @@ The package bundles the following (changes to the upstream sources are listed in
   (role cph).
 * The licences are summarised in `inst/COPYRIGHTS`.
 
+## System calls specific to macOS
+On macOS the package loads the system Accelerate framework at run time (`dlopen` with `RTLD_LOCAL`, in `src/prim_linalg.cpp`;
+plain loops are used if that fails) and calls `__sincos_stret` (in the bundled FFTW's `kernel/trig.c`). Both are system
+symbols, not R API. `src/iaif_hpf_tables.h` and `src/iir_tables.h` hold filter taps and coefficients recorded from MATLAB
+R2025b output (see `inst/COPYRIGHTS`); no MATLAB code is included.
+
 ## Size
 The source tarball is 4,719,996 bytes (4.7 MB, under the 5 MB guidance); the vendored FFTW and fdlibm and the fixture
 subset are part of it. The installed `libs` directory is about 2.4 MB. The tests run on a fixture subset (tools/cran_fixtures.txt);
@@ -29,7 +35,7 @@ tests that need the full corpus are skipped. `R CMD check` reported no installed
 
 ## Platform notes
 * On macOS arm64 the numerical results are bit-identical to MATLAB R2025b for most of the package (see `NEWS.md`,
-  `QUIRKS.md`). On Linux and Windows the FFT twiddles differ by about 1 ulp in a quarter of the values, so results are
-  close but not identical. The tests use the tight bounds only on macOS arm64 outside CRAN (`NOT_CRAN` not `"true"` selects
+  `QUIRKS.md`). On Linux and Windows the FFT twiddles come from the bundled fdlibm; with the Apple branch switched off about a quarter
+  of the FFT values differ from MATLAB in the last bits (not run on those platforms), so results are close but not identical. The tests use the tight bounds only on macOS arm64 outside CRAN (`NOT_CRAN` not `"true"` selects
   the earlier bounds on CRAN's machines) and keep the earlier bounds elsewhere.
 * The OpenMP option `covarepr.threads` defaults to 2 threads, as in 0.2.x.

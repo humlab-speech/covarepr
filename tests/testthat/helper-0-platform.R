@@ -11,3 +11,12 @@ cvp_exact_platform <- function() {
   if (!is.na(e)) return(identical(e, "1"))
   interactive() || isTRUE(as.logical(Sys.getenv("NOT_CRAN", "false")))
 }
+
+# Threads for the thread-invariance tests: at most 2 on CRAN (testthat's rule: not interactive and NOT_CRAN not "true",
+# and CRAN's limit is 2), else min(4, cores). Tests that compare with 1 thread skip below 2 cores.
+cvp_test_threads <- function() {
+  on_cran <- !(interactive() || isTRUE(as.logical(Sys.getenv("NOT_CRAN", "false"))))
+  cores <- parallel::detectCores()
+  if (is.na(cores)) cores <- 1L
+  as.integer(if (on_cran) min(2L, cores) else min(4L, cores))
+}

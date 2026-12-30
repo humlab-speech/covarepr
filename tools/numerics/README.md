@@ -73,7 +73,8 @@ Measured against MATLAB R2025b on random inputs (20000 unless noted; probes were
   `fftw_check.c` on the `numerics_fft` fixtures (committed and, if present, local). 2026-12-30: 0 of 247688 values differ
   (clang -O2, -O0, gcc 15 -O2; ESTIMATE|UNALIGNED on misaligned arrays, aligned plans, c2r with and without PRESERVE_INPUT).
 - Twiddles: MATLAB's equal Apple's `__sincos_stret`. Separate `cos()`/`sin()` calls (clang -O0 without the patch) differ in
-  19257 values, fdlibm `cos`/`sin` in 61323, so Linux/Windows libms will likely give rounding-level differences.
+  19257 values, fdlibm `cos`/`sin` in 61323 (63274 of 247688 counting every case, `fftw_check.sh` with `-U__APPLE__`). Since the final review wave,
+  non-Apple platforms use the fdlibm twiddles (kernel/trig.c), so Linux and Windows agree with each other and differ from MATLAB at rounding level.
 
 ## Task 7b: `sum` accumulation order (2026-12-30)
 

@@ -79,6 +79,13 @@ static void real_cexp(INT m, INT n, trigreal *out)
 	  struct __double2 cs = __sincos_stret(theta);
 	  c = cs.__cosval; s = cs.__sinval;
      }
+#elif !defined(TRIGREAL_IS_LONG_DOUBLE) && !defined(TRIGREAL_IS_QUAD)
+     /* covarepr patch (see PATCHES): elsewhere the twiddles come from the vendored fdlibm 5.3 (src/numerics/fdlibm),
+	not the system libm, so every non-Apple platform computes the same values. */
+     {
+	  extern double fd_cos(double), fd_sin(double);
+	  c = fd_cos(theta); s = fd_sin(theta);
+     }
 #else
      c = COS(theta); s = SIN(theta);
 #endif

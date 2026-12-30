@@ -288,8 +288,9 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
   `hanning`, `hamming`, `blackman`, `hann` and `buffer`/`enframe` are asserted bit-identical.
 - FFTs use the vendored FFTW 3.3.8 (pocketfft is gone). On macOS arm64 the vendored trig uses
   Apple's `__sincos_stret`, matching MATLAB's twiddles; numerics tests assert `expect_identical`.
-  On Linux/Windows the platform twiddles differ by ~1 ulp (about a quarter of values), so the
-  numerics fixtures use `|diff| <= 1e-14 * peak` there. `cvp_numerics_info()$fft` reports
+  On Linux/Windows the twiddles come from the vendored fdlibm `cos`/`sin` (the same on both; about a quarter of
+  the fixture FFT values then differ from MATLAB by an ulp or so, measured with the Apple branch disabled on macOS
+  arm64, not run on Linux or Windows), so the numerics fixtures use `|diff| <= 1e-14 * peak` there. `cvp_numerics_info()$fft` reports
   `fftw-3.3.8`; the plan cache is 16 entries, mutex-guarded for planning and verified by cache,
   concurrent-plan and thread-invariance tests.
 - `dct`/`idct` use an O(n^2) matrix product (MATLAB's FFT-based DCT differs by up to 2.7e-15 of
@@ -297,7 +298,7 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - Wrapper release gate (`test-wrapper-parity.R`, default tolerance 1e-10 relative + 1e-12 absolute). On macOS
   arm64 every output passes the default tolerance: `a1_win_44k_16` H1H2 is bit-identical after the recorded
   IAIF high-pass taps (`src/iaif_hpf_tables.h`), and the VAD posteriors are within 4.9e-14 since `resample` is
-  exact. Linux and Windows keep 13 VAD posterior rows (their FFT twiddles differ by an ulp, up to 2.89e-9), each
+  exact. Linux and Windows keep 13 VAD posterior rows (their FFT twiddles differ from MATLAB's by an ulp, up to 2.89e-9 measured with platform libm twiddles on macOS before the fdlibm twiddle change; not re-measured), each
   bounded at twice its measured error.
 - `env_dap` with `minbw` cannot be compared with MATLAB: COVAREP's `minbw` path needs `leja`, which
   is absent from COVAREP; the port's analytic property test covers it (`test-properties-envelope.R`).
@@ -325,8 +326,8 @@ Policy: reproduce MATLAB R2025b's numerics, not approximate them. Details, probe
 Evidence (MATLAB R2025b, macOS arm64):
 - FFT: 0 of 247688 fixture values differ. fdlibm: 0 mismatches in 2e6 random inputs per function, where Apple's
   libm differs in 5-15 %. `lpc` autocorrelation: 2600/2600 and 9400/9400 values.
-- Wrapper and core table (`tools/reports/numerics_after.md`): 177 of 178 rows are within the default tolerance
-  and 137 are exactly zero; 28 rows failed before.
+- Wrapper and core table (`tools/reports/numerics_after.md`): 178 of 178 rows are within the default tolerance
+  and 141 are exactly zero (after the recorded IAIF taps, fd6d5f8); 28 rows failed before.
 - Parity tests: on macOS arm64 a bound in `tests/testthat/helper-bounds*.R` is twice the measured worst error
   where that is below the earlier bound. Kept at the earlier value: `ola_ag`, `complex_cepstrum`, `vad_harm`
   (5.4e-13 on the 12 committed VAD cases, worst `a1`), `Rd`, `Rd_conf`, `hmpd_pdd` and `dct`/`idct` (1e-13). The
@@ -335,7 +336,9 @@ Evidence (MATLAB R2025b, macOS arm64):
 
 Platforms: bit-identical on macOS arm64 only.
 - MATLAB's FFTW twiddle factors equal Apple's `__sincos_stret`, which the vendored `kernel/trig.c` calls on Apple.
-  On Linux and Windows the twiddles come from separate `sin`/`cos`, about a quarter of them differ by an ulp, and
+  On Linux and Windows `trig.c` calls the vendored fdlibm `fd_cos`/`fd_sin` instead, so both agree with each other; about a
+  quarter of the fixture FFT values then differ from MATLAB's (checked on macOS with the Apple branch off, not on Linux or
+  Windows), and
   FFTs and everything after them are close but not identical (the FFT tests there allow 1e-14 of the peak). The parity
   bounds there keep their earlier values.
 - `firls` solves through Apple Accelerate BLAS (loaded with `dlopen`) on Apple and with plain loops elsewhere.
@@ -343,8 +346,8 @@ Platforms: bit-identical on macOS arm64 only.
   would break the zero bounds. `cvp_exact_platform()` (`tests/testthat/helper-0-platform.R`) therefore applies the
   tight bounds only on macOS arm64 and not on CRAN (testthat's rule: not interactive and `NOT_CRAN` not `"true"`).
   Env `CVP_EXACT=1` asks for them; `CVP_EXACT=0` falls back to the earlier set without editing a bound.
-- Intel macOS is untested. Linux on aarch64 with gcc is untested too: there the no-FMA guard is a gcc `optimize`
-  pragma, which may not stop contraction.
+- Intel macOS is untested. The no-FMA guard on gcc is an `optimize` pragma: checked with gcc 15 on aarch64 (Darwin), where
+  it stops contraction even against `-ffp-contract=fast`; not run on Linux aarch64 hardware, x86_64 gcc or Rtools.
 
 Not bit-identical, known sites:
 - `firls` is verified exact for 21 to 151 unknowns only. 16 or fewer and 192 or more differ; 17 to 20 and 152

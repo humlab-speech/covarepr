@@ -24,3 +24,9 @@ src/numerics/fftw/
   Copyright (c) 2003, 2007-14 Massachusetts Institute of Technology. Authors: Matteo Frigo and Steven G. Johnson.
   GNU General Public License, version 2 or later; COPYING, COPYRIGHT and AUTHORS are in that directory and the
   notice is kept in each file. Changes are listed in src/numerics/fftw/PATCHES.
+
+src/iaif_hpf_tables.h, src/iir_tables.h
+  Numeric tables (filter taps, filter coefficients and initial states) recorded from output of MATLAB R2025b: the
+  IAIF high-pass taps by running MATLAB's firls (tools/matlab/fx_iaif_hpf.m, tools/gen_iaif_hpf_table.R) and the
+  elliptic and Butterworth designs of COVAREP's filters (tools/matlab/fx_iir.m, tools/gen_iir_tables.R). They are computed
+  values of deterministic design routines; no MATLAB source code is included.

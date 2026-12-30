@@ -53,6 +53,11 @@ Patches to the netlib sources (algorithms untouched):
  2. e_cosh.c: the unsigned word read through a pointer cast, `lx = *( (((*(unsigned*)&one)>>29)) + (unsigned*)&x);`, is
     replaced by `lx = (unsigned)__LO(x);` (same value on little endian, avoids a strict aliasing violation).
  3. e_exp.c: `int k,xsb;` becomes `int k=0,xsb;` (k is only read on paths where it is set; silences -Wall).
+ 4. e_sinh.c: the same strict-aliasing fix as e_cosh.c (`lx = (unsigned)__LO(x);`).
+ 5. e_pow.c: `i0` and `i1` (set from `*(int*)&one`, a strict-aliasing violation, and never read) are deleted; `sccsid` gets
+    `__attribute__((unused))`. e_asin.c: `double t=0.0,...` (t is read only on a path where it is set; silences -Wall). Results
+    unchanged: all 31 files built with gcc 15 and clang gave identical outputs before the edits (final review), and
+    test-numerics-elem and tools/numerics/fdbuild.sh are re-run after them.
 
 Files not from netlib:
  - fdlibm.h: replaces netlib fdlibm.h. fd_ prefix renames of every external symbol (a header of #defines, so the sources are

@@ -52,11 +52,12 @@ test_that("backend is FFTW 3.3.8", {
 })
 
 test_that("fft identical across thread counts", {
+  skip_if(cvp_test_threads() < 2L, "needs 2 or more cores")
   f <- fx_load("env_te", "default")
   S <- f$S
   old <- options(covarepr.threads = 1); on.exit(options(old))
   r1 <- cvp_env_te(S, 20)
-  options(covarepr.threads = 4)
+  options(covarepr.threads = cvp_test_threads())
   r4 <- cvp_env_te(S, 20)
   expect_identical(r4, r1)
 })
@@ -80,12 +81,13 @@ test_that("plan cache is bounded, reuses plans and evicts old ones", {
 })
 
 test_that("concurrent uncached plan creation is serialized and matches serial results", {
+  skip_if(cvp_test_threads() < 2L, "needs 2 or more cores")
   sizes <- 181L + 2L * seq_len(20L)
   xs <- lapply(sizes, function(n) complex(real = seq_len(n) / 7, imaginary = seq_len(n) / 11))
   # empty cache, so every one of the 4 threads (sizes dealt round-robin) has to plan its sizes concurrently
   covarepr:::cvp_fft_cache_reset_stats_raw(TRUE)
   expect_equal(covarepr:::cvp_fft_cache_stats_raw()$size, 0)
-  got <- covarepr:::cvp_fft_batch_raw(xs, as.integer(sizes), 4L)
+  got <- covarepr:::cvp_fft_batch_raw(xs, as.integer(sizes), cvp_test_threads())
   s <- covarepr:::cvp_fft_cache_stats_raw()
   expect_equal(s$misses, length(sizes))
   expect_equal(s$hits, 0)

@@ -7,13 +7,14 @@
   `erfc` and the rest, plus complex `abs`, `angle`, `exp`, `sqrt`) use a vendored fdlibm 5.3, MATLAB's libm.
 * The order of operations of MATLAB's `sum`/`mean`/`std`/`var`, `filter` (fused multiply-add in long filters, 512-output FIR
   chunks), `firls` (Gram matrix solved by Cholesky), `kaiser` (`besseli`) and `resample` (`upfirdn`) is reproduced. From 89000
-  elements MATLAB's `sum` depends on its thread count; the port uses the one-thread order. `dot`, `norm` and matrix
+  elements MATLAB's `sum` depends on its thread count; the port uses the one-thread order, so sums of more than 89000 elements (about 2 s of audio at 44.1 kHz) can differ in the last bits from a default multithreaded MATLAB session. `dot`, `norm` and matrix
   products (Apple Accelerate) are not reproduced.
 * On macOS arm64, all 178 rows of the wrapper release gate and core table (28 failed before) are within the default
   tolerance (1e-10 relative + 1e-12 absolute) and 141 are exactly equal to MATLAB. The VAD posteriors that were off by up to 2.9e-9 are within 4.9e-14, and H1H2 of `a1_win_44k_16` is exact because the IAIF
   high-pass taps at the tabulated sampling rates are now recorded from MATLAB (`firls(828)` itself still differs through Accelerate).
-* Bit-identity holds on macOS arm64 only. MATLAB's FFTW twiddles equal Apple's `__sincos_stret`; Linux and Windows use fdlibm
-  `sin`/`cos` twiddles that differ by about 1 ulp in a quarter of the values (pocketfft: half). There FFT results are close,
+* Bit-identity holds on macOS arm64 only. MATLAB's FFTW twiddles equal Apple's `__sincos_stret`; Linux and Windows compute twiddles with
+  the vendored fdlibm `sin`/`cos` (the same on both), and on the macOS arm64 fixtures about a quarter of the FFT output values then
+  differ from MATLAB in the last bits (the same check without the Apple branch; not run on Linux or Windows). There FFT results are close,
   not identical, and the earlier parity bounds apply. Linux on arm64, Intel macOS and macOS versions other than 27.3 are untested.
 * Parity bounds on macOS arm64 are tightened to twice the measured error where that is below the earlier bound. They apply when the
   platform is macOS arm64 and the tests run outside CRAN, or when `CVP_EXACT=1` is set; `CVP_EXACT=0` forces the earlier bounds.

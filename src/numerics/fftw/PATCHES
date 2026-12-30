@@ -42,7 +42,9 @@ Changes (algorithms untouched except item 4, which pins what the reference build
      instead of cos(theta), sin(theta). clang at -O1 and above already fuses the two calls into it, which is
      what the reference build and MATLAB use; separate cos()/sin() differ from __sincos_stret in about 2 % of the
      twiddle arguments, and then 19257 of 239664 local fixture values differ. The patch makes the result independent of the
-     optimization level. Other platforms keep cos()/sin() from the system libm (see "Portability" below).
+     optimization level. On every other platform (double precision) the twiddles are fd_cos(theta), fd_sin(theta) from
+     the vendored fdlibm (src/numerics/fdlibm), not the system libm, so Linux and Windows compute the same twiddles
+     (see "Portability" below). The long double and quad variants keep COS/SIN.
   5. New files: config.h (hand-written, replaces configure; see its header for the defines that must stay undefined,
      notably HAVE_FMA, which changes the ESTIMATE cost model), fftw_prefix.h, fftw_quiet.h (empty: it no longer carries
      diagnostic pragmas because CRAN forbids them, so expect compiler warnings from vendored code, e.g. -Wunused-value in
@@ -52,12 +54,13 @@ Changes (algorithms untouched except item 4, which pins what the reference build
 Measured (tools/numerics/fftw_check.sh, 2026-12-30, macOS arm64): 0 differing values out of 247688 against MATLAB
 (rfft, cfft, cifft, ifftsym at 15 sizes 1..20000; committed and local fixtures), with R's flags (clang -O2), with -O0,
 and with gcc 15 -O2; for plans made with FFTW_ESTIMATE | FFTW_UNALIGNED and executed on misaligned new arrays, for
-aligned plans, and for c2r with and without FFTW_PRESERVE_INPUT. An -ffp-contract=fast build (which clang lets override
-the pragma) differs in 160769 values, so the check does detect FMA.
+aligned plans, and for c2r with and without FFTW_PRESERVE_INPUT. A build with the pragma header left out and
+-ffp-contract=fast differs in 160769 values, so the check does detect FMA. (Whether the pragma also beats a command-line
+-ffp-contract=fast was checked later: with Apple clang 21 and with gcc 15 on aarch64 it does, with no fused multiply-add emitted.)
 
 Portability
-  Twiddle factors come from the platform's cos/sin (item 4). MATLAB's values equal Apple's __sincos_stret, which is not
-  correctly rounded (about 4 % of twiddle arguments differ from MPFR) and differs from fdlibm in about 3 %; with fdlibm
-  twiddles 61323 of 239664 fixture values differ. Other libms (glibc, Windows) are therefore expected to give
-  rounding-level differences from the MATLAB fixtures on Linux and Windows. Everything else in FFTW is plain IEEE
-  double arithmetic and platform-independent without FMA.
+  Off Apple, twiddle factors come from the vendored fdlibm (item 4), so they do not depend on the system libm. MATLAB's
+  values equal Apple's __sincos_stret, which is not correctly rounded (about 4 % of twiddle arguments differ from MPFR)
+  and differs from fdlibm in about 3 %; with fdlibm twiddles 63274 of 247688 fixture values differ from MATLAB (measured with fftw_check.sh and
+  -U__APPLE__ on macOS arm64; not run on Linux or Windows). Everything else in FFTW is plain
+  IEEE double arithmetic and platform-independent without FMA.

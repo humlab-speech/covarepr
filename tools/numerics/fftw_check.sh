@@ -14,6 +14,11 @@ for f in $(cd "$DST" && find . -name '*.c' | sort); do
   i=$((i + 1))
   $CC $CFLAGS -I"$DST" -c "$DST/$f" -o "$TMP/$i.o" 2>> "$TMP/warn.log"
 done
+# off Apple the twiddles call fdlibm (kernel/trig.c), so build it too
+for f in src/numerics/fdlibm/*.c; do
+  i=$((i + 1))
+  $CC $CFLAGS -I"$DST" -c "$f" -o "$TMP/$i.o" 2>> "$TMP/warn.log"
+done
 echo "compiled $i files with: $CC $CFLAGS; warnings: $(grep -c 'warning:' "$TMP/warn.log" || true)"
 grep 'warning:' "$TMP/warn.log" | sed 's/.*\[-W/-W/' | sort | uniq -c || true
 $CC $CFLAGS -I"$DST" tools/numerics/fftw_check.c "$TMP"/*.o -o "$TMP/fftw_check"
