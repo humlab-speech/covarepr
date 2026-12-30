@@ -2,10 +2,13 @@
 # tolerance (|actual - expected| <= 1e-10 * |expected| + 1e-12 per element).
 # Core cases: a1_win_44k_16 (iaif_gci + get_vq_params) and vad_a1_8k. CVP_PARITY=full adds the
 # other eight VAD goldens from tests/fixtures-local/wrapper.
-# Measured remaining gaps after the FFTW backend (QUIRKS.md, "Wrapper release gate"): these 14
-# outputs still exceed the default tolerance; the bound is twice the measured worst error, to catch a
-# regression without hiding a new failure. Remove an entry when its error returns to default.
-wrapper_gaps <- list(
+# Remaining gaps above the default tolerance; each bound is twice the measured worst error, to catch a regression
+# without hiding a new failure. On macOS arm64 (cvp_exact_platform()) only a1_win_44k_16 H1H2 remains (2.86e-11:
+# firls(828) Cholesky, QUIRKS.md "Numerics"); the VAD posteriors are within 4.9e-14 since resample is exact.
+# Linux and Windows keep the earlier 14 entries (measured after the FFTW backend, before Task 9).
+wrapper_gaps <- if (cvp_exact_platform()) list(
+  list(case = "a1_win_44k_16", output = "H1H2", abs = 5.73e-11)
+) else list(
   list(case = "a1_win_44k_16", output = "H1H2", abs = 5.81e-11),
   list(case = "vad_a1_8k", output = "vad_final", abs = 5.80e-09),
   list(case = "vad_a1_8k", output = "vad_sadjadi", abs = 4.55e-09),

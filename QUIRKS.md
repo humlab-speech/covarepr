@@ -293,12 +293,11 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
   concurrent-plan and thread-invariance tests.
 - `dct`/`idct` use an O(n^2) matrix product (MATLAB's FFT-based DCT differs by up to 2.7e-15 of
   the peak on the committed fixtures); bounds `dct = idct = 1e-13` in `helper-bounds.R`.
-- Wrapper release gate (`test-wrapper-parity.R`): after FFTW, 14 outputs still exceed the wrapper's
-  default tolerance (1e-10 relative + 1e-12 absolute): `a1_win_44k_16` H1H2 (max 2.9e-11) and 13
-  VAD posterior rows (max 2.89e-9, on `vad_a1_8k`, `vad_a32b_win_44k_32`, `vad_a64b_win_44k_24`,
-  `vad_creak_8k`, `vad_vowel_12k`). The residual error comes from the LPC/residual and network
-  features (the `vad_mfcc` path is already at 3.7e-12); each gap is bounded at twice its measured
-  worst error in the test, and the table should be removed as those numerics are tightened.
+- Wrapper release gate (`test-wrapper-parity.R`, default tolerance 1e-10 relative + 1e-12 absolute). On macOS
+  arm64 one output exceeds it: `a1_win_44k_16` H1H2 (2.86e-11, the `firls(828)` Cholesky; see "Numerics: what is
+  bit-identical to MATLAB"), bounded at 5.73e-11. The 13 VAD posterior rows that failed after FFTW (up to 2.89e-9)
+  are within 4.9e-14 since `resample` became exact. Linux and Windows keep the earlier list of 14 gaps (H1H2 and
+  those 13 VAD rows), each bounded at twice its error measured after FFTW.
 - `env_dap` with `minbw` cannot be compared with MATLAB: COVAREP's `minbw` path needs `leja`, which
   is absent from COVAREP; the port's analytic property test covers it (`test-properties-envelope.R`).
 - `covarepr.threads` must be a positive whole number; results are asserted identical for 1, 2 and 4
