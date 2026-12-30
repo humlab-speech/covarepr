@@ -555,6 +555,42 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_numerics_info
+Rcpp::List cvp_numerics_info();
+RcppExport SEXP _covarepr_cvp_numerics_info() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cvp_numerics_info());
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_elem_raw
+arma::vec cvp_elem_raw(std::string fn, arma::vec x, arma::vec y);
+RcppExport SEXP _covarepr_cvp_elem_raw(SEXP fnSEXP, SEXP xSEXP, SEXP ySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type fn(fnSEXP);
+    Rcpp::traits::input_parameter< arma::vec >::type x(xSEXP);
+    Rcpp::traits::input_parameter< arma::vec >::type y(ySEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_elem_raw(fn, x, y));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_fft_raw
+arma::cx_vec cvp_fft_raw(arma::cx_vec x, std::string kind, int n);
+RcppExport SEXP _covarepr_cvp_fft_raw(SEXP xSEXP, SEXP kindSEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< arma::cx_vec >::type x(xSEXP);
+    Rcpp::traits::input_parameter< std::string >::type kind(kindSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fft_raw(x, kind, n));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_net_sim_arrays
 arma::rowvec cvp_net_sim_arrays(const arma::mat& IW, const arma::mat& LW, const arma::vec& b1, double b2, const arma::mat& X);
 RcppExport SEXP _covarepr_cvp_net_sim_arrays(SEXP IWSEXP, SEXP LWSEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP XSEXP) {
@@ -1483,6 +1519,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_hspec2minphasehspec_raw", (DL_FUNC) &_covarepr_cvp_hspec2minphasehspec_raw, 1},
     {"_covarepr_cvp_spec2minphasespec_raw", (DL_FUNC) &_covarepr_cvp_spec2minphasespec_raw, 1},
     {"_covarepr_cvp_interp1ordered_raw", (DL_FUNC) &_covarepr_cvp_interp1ordered_raw, 4},
+    {"_covarepr_cvp_numerics_info", (DL_FUNC) &_covarepr_cvp_numerics_info, 0},
+    {"_covarepr_cvp_elem_raw", (DL_FUNC) &_covarepr_cvp_elem_raw, 3},
+    {"_covarepr_cvp_fft_raw", (DL_FUNC) &_covarepr_cvp_fft_raw, 3},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},
     {"_covarepr_cvp_std", (DL_FUNC) &_covarepr_cvp_std, 1},

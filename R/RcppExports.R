@@ -165,6 +165,18 @@ cvp_interp1ordered_raw <- function(x, y, xi, yid) {
     .Call(`_covarepr_cvp_interp1ordered_raw`, x, y, xi, yid)
 }
 
+cvp_numerics_info <- function() {
+    .Call(`_covarepr_cvp_numerics_info`)
+}
+
+cvp_elem_raw <- function(fn, x, y) {
+    .Call(`_covarepr_cvp_elem_raw`, fn, x, y)
+}
+
+cvp_fft_raw <- function(x, kind, n) {
+    .Call(`_covarepr_cvp_fft_raw`, x, kind, n)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }
