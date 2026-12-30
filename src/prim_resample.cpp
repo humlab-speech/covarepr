@@ -28,7 +28,10 @@ arma::vec kaiser(int n, double beta) {
 }
 
 // Least-squares linear-phase FIR with even symmetry. F in units of the Nyquist frequency,
-// in pairs; A the desired gain at each edge; W one weight per band.
+// in pairs; A the desired gain at each edge; W one weight per band. Follows firls.m operation by
+// operation (its local sinc, the band loop adding two terms to b, then (wt^2)*4*b for contiguous full
+// bands or the Gram matrix G and G\b through solve_spd). Bit-identical to MATLAB for the resample
+// designs and the iaif high-pass up to 151 unknowns (fs <= 16 kHz); see prim_linalg.cpp beyond.
 arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& W) {
   if (N < 1 || F.n_elem % 2 || F.n_elem != A.n_elem || W.n_elem != F.n_elem / 2)
     throw std::invalid_argument("firls: need band edge pairs with matching gains and weights");
@@ -37,44 +40,55 @@ arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& 
   const int L = odd ? (N + 1) / 2 : N / 2 + 1;
   arma::vec k(L);
   for (int i = 0; i < L; ++i) k(i) = i + (odd ? 0.5 : 0.0);
+  arma::vec wt2(W.n_elem);  // wt = abs(sqrt(complex(W))), used as wt^2
+  for (arma::uword i = 0; i < W.n_elem; ++i) {
+    const double w = std::sqrt(std::abs(W(i)));
+    wt2(i) = w * w;
+  }
 
-  bool full = F(0) == 0 && F(F.n_elem - 1) == 1 && arma::all(W == W(0));
+  bool full = F(0) == 0 && F(F.n_elem - 1) == 1;
   for (arma::uword i = 2; i < F.n_elem; i += 2) full = full && F(i) == F(i - 1);
+  bool constant = true;
+  for (arma::uword i = 0; i < W.n_elem; ++i) constant = constant && std::sqrt(std::abs(W(i))) == std::sqrt(std::abs(W(0)));
+  const bool need_matrix = !full || !constant;
 
+  auto msinc = [](double x) { return x == 0 ? 1.0 : cvp::sin(pi * x) / (pi * x); };  // firls.m's sinc
   arma::vec b(L, arma::fill::zeros);
   arma::mat Q(L, L, arma::fill::zeros);
-  // integral of cos(2 pi m f) over [f1, f2]
-  auto cosint = [](double m, double f1, double f2) {
-    return m == 0 ? f2 - f1 : (cvp::sin(2 * pi * m * f2) - cvp::sin(2 * pi * m * f1)) / (2 * pi * m);
-  };
+  double b0 = 0;
   for (arma::uword band = 0; band < W.n_elem; ++band) {
     const double f1 = F(2 * band) / 2, f2 = F(2 * band + 1) / 2;
     if (f2 < f1) throw std::invalid_argument("firls: band edges must not decrease");
+    const double w2 = wt2(band);
     if (f2 == f1) continue;
-    const double slope = (A(2 * band + 1) - A(2 * band)) / (f2 - f1), offset = A(2 * band) - slope * f1;
-    const double w = full ? 1.0 : W(band);
-    for (int i = 0; i < L; ++i) {
-      if (k(i) == 0) {
-        b(i) += w * (slope / 2 * (f2 * f2 - f1 * f1) + offset * (f2 - f1));
-      } else {
-        const double o = 2 * pi * k(i);
-        b(i) += w * (((slope * f2 + offset) * cvp::sin(o * f2) - (slope * f1 + offset) * cvp::sin(o * f1)) / o +
-                     slope * (cvp::cos(o * f2) - cvp::cos(o * f1)) / (o * o));
-      }
-      if (!full)
-        for (int j = 0; j < L; ++j)
-          Q(i, j) += w * 0.5 * (cosint(k(i) - k(j), f1, f2) + cosint(k(i) + k(j), f1, f2));
+    const double m_s = (A(2 * band + 1) - A(2 * band)) / (f2 - f1), b1 = A(2 * band) - m_s * f1;
+    if (!odd) b0 = b0 + (b1 * (f2 - f1) + m_s / 2 * (f2 * f2 - f1 * f1)) * w2;
+    const double c = m_s / (4 * pi * pi), g2 = f2 * (m_s * f2 + b1), g1 = f1 * (m_s * f1 + b1);
+    for (int i = odd ? 0 : 1; i < L; ++i) {
+      const double kk = k(i);
+      b(i) = b(i) + c * (cvp::cos(2 * pi * kk * f2) - cvp::cos(2 * pi * kk * f1)) / (kk * kk) * w2;
+      b(i) = b(i) + (g2 * msinc(2 * kk * f2) - g1 * msinc(2 * kk * f1)) * w2;
     }
+    if (need_matrix)  // G = G + (.5*F2*(sinc(2*I1*F2)+sinc(2*I2*F2)) - .5*F1*(sinc(2*I1*F1)+sinc(2*I2*F1))) * wt^2
+      for (int j = 0; j < L; ++j)
+        for (int i = 0; i < L; ++i) {
+          const double i1 = k(i) + k(j), i2 = k(i) - k(j);
+          const double g = (0.5 * f2 * (msinc(2 * i1 * f2) + msinc(2 * i2 * f2)) -
+                            0.5 * f1 * (msinc(2 * i1 * f1) + msinc(2 * i2 * f1))) * w2;
+          Q(i, j) = Q(i, j) + g;
+        }
   }
+  if (!odd) b(0) = b0;
   arma::vec c;
-  if (full) {  // the cosines are orthogonal over the whole band
-    c = b * 4.0;
-    if (!odd) c(0) = b(0) * 2.0;
-  } else if (!arma::solve(c, Q, b, arma::solve_opts::allow_ugly + arma::solve_opts::no_approx)) {
+  if (!need_matrix) {  // the cosines are orthogonal over the whole band
+    c = wt2(0) * 4 * b;
+    if (!odd) c(0) = c(0) / 2;
+  } else if (!solve_spd(Q, b, c) &&  // MATLAB's G\b: Cholesky, else LU
+             !arma::solve(c, Q, b, arma::solve_opts::allow_ugly + arma::solve_opts::no_approx)) {
     throw std::runtime_error("firls: singular system");
   }
   if (odd) return 0.5 * arma::join_cols(arma::vec(arma::reverse(c)), c);
-  const arma::vec side = 0.5 * c.tail(L - 1);
+  const arma::vec side = c.tail(L - 1) / 2;
   return arma::join_cols(arma::vec(arma::reverse(side)), arma::vec{c(0)}, side);
 }
 

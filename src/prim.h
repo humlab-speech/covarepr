@@ -99,6 +99,8 @@ Ord buttord(const arma::vec& Wp, const arma::vec& Ws, double Rp, double Rs);
 // prim_resample
 arma::vec kaiser(int n, double beta);
 arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& W);
+// prim_linalg: MATLAB's A\b for symmetric positive definite A (LAPACK dpotrf/dpotrs order); false if not PD
+bool solve_spd(const arma::mat& A, const arma::vec& b, arma::vec& x);
 arma::vec resample_filter(std::int64_t p, std::int64_t q);
 arma::vec resample(const arma::vec& x, std::int64_t p, std::int64_t q);      // MATLAB defaults n = 10, beta = 5
 

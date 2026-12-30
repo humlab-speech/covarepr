@@ -51,6 +51,7 @@ OBJECTS = RcppExports.o \
   prim_iir.o \
   prim_interp.o \
   prim_linspace.o \
+  prim_linalg.o \
   prim_lpc.o \
   prim_math.o \
   prim_net.o \
