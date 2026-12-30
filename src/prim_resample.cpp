@@ -120,10 +120,13 @@ arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& 
     wt2(i) = w * w;
   }
 
-  bool full = F(0) == 0 && F(F.n_elem - 1) == 1;
-  for (arma::uword i = 2; i < F.n_elem; i += 2) full = full && F(i) == F(i - 1);
-  bool constant = true;
-  for (arma::uword i = 0; i < W.n_elem; ++i) constant = constant && std::sqrt(std::abs(W(i))) == std::sqrt(std::abs(W(0)));
+  // firls.m: "fullband" is two or more contiguous bands (one band, or any gap, takes G\b; [0, 1] need not be
+  // covered), and the weights count as constant when sum(wt - wt(1)) == 0
+  bool full = F.n_elem > 2;
+  for (arma::uword i = 2; i < F.n_elem; i += 2) full = full && F(i) - F(i - 1) == 0;
+  double wsum = 0;
+  for (arma::uword i = 0; i < W.n_elem; ++i) wsum += std::sqrt(std::abs(W(i))) - std::sqrt(std::abs(W(0)));
+  const bool constant = wsum == 0;
   const bool need_matrix = !full || !constant;
 
   auto msinc = [](double x) { return x == 0 ? 1.0 : cvp::sin(pi * x) / (pi * x); };  // firls.m's sinc

@@ -54,6 +54,14 @@ test_that("long FIR filter and resample are bit-identical to MATLAB (inline core
     "bfd1e57c8d578266", "bfd461cfc67c8f22")))
 })
 
+test_that("firls picks firls.m's closed form exactly as MATLAB does", {
+  # contiguous bands not spanning [0, 1] use 4*W*b; W = [1 4 0] counts as constant (sum(wt - wt(1)) == 0)
+  expect_identical(as.numeric(cvp_firls(20, c(.1, .5, .5, .9), c(1, 1, 0, 0), c(1, 1)))[1:3],
+                   hex_double(c("3c71fa2624f7d7db", "3f990669a095e53a", "bf97f2d293f68b93")))
+  expect_identical(as.numeric(cvp_firls(24, c(0, .3, .3, .6, .6, 1), c(1, 1, .5, .5, 0, 0), c(1, 4, 0)))[1:3],
+                   hex_double(c("bf7864b57b67217c", "3fb4157992e90230", "bc90da83c2a85a5c")))
+})
+
 test_that("long FIR and IIR filters are bit-identical to MATLAB", {
   for (f in dsp_cases("filter")) expect_identical(as.numeric(cvp_filter(f$b, 1, f$x)), as.numeric(f$y))
   for (f in dsp_cases("iir")) expect_identical(as.numeric(cvp_filter(f$b, f$a, f$x)), as.numeric(f$y))
