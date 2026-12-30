@@ -3,7 +3,7 @@ Evidence: tools/numerics/README.md. Use through src/prim_libm.h (cvp::cos etc.),
 
 Source: https://netlib.org/fdlibm (version 5.3). Fetch (run in a new empty directory):
 
-  for f in e_acos e_asin e_atan2 e_cosh e_exp e_hypot e_log e_log10 e_pow e_rem_pio2 e_sinh k_cos k_rem_pio2 k_sin k_tan s_atan s_copysign s_cos s_expm1 s_fabs s_finite s_floor s_isnan s_log1p s_scalbn s_sin s_tan s_tanh; do
+  for f in e_acos e_asin e_atan2 e_cosh e_exp e_hypot e_log e_log10 e_pow e_rem_pio2 e_sinh k_cos k_rem_pio2 k_sin k_tan s_atan s_copysign s_cos s_erf s_expm1 s_fabs s_finite s_floor s_isnan s_log1p s_scalbn s_sin s_tan s_tanh; do
     curl -fsSL -o $f.c https://netlib.org/fdlibm/$f.c
   done
   shasum -a 256 *.c     # compare with the table below
@@ -28,6 +28,7 @@ a2b1bd1b367026a35f36da53425cd618386c3bf69d23ac224a40791aa9855ac9  e_log.c
 8583c253aed6318dee2a48135e3f3b1328d838a390372a69414ac41eb5ce5ce1  s_atan.c
 459c18858c944a4e7062d38ab4dfb596edbe76706d24029c2dac766dcd2be3fd  s_copysign.c
 bdcbea3c83b2d4aa521b9a5341f3e58b8cb9c8d326fcc4abb715f3704cf17799  s_cos.c
+c98b9e7c91ca997a8d34b66caa010fa413a117fe1312bdb4df8047a54a6c3a87  s_erf.c
 7b1daee13811866caee47e2f9b9b2deccdde3debd646d14db54b11a7938c9dc7  s_expm1.c
 c6389f3e0472ec0157d648b3e4e80b405038acfaf3e85b961363ea483e3259f1  s_fabs.c
 3eba2a85e40c0461999a2a4914eed31832326691d6f48e4047235e472830382b  s_finite.c

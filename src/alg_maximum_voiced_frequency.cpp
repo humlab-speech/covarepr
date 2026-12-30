@@ -34,7 +34,7 @@ long argmax_cplx(const std::vector<std::complex<double>>& v) {
   long best = -1;
   for (long i = 0; i < long(v.size()); ++i) {
     if (std::isnan(v[i].real()) || std::isnan(v[i].imag())) continue;
-    if (best < 0 || cvp::cabs(v[i]) > cvp::cabs(v[best]) || (cvp::cabs(v[i]) == cvp::cabs(v[best]) && std::arg(v[i]) > std::arg(v[best]))) best = i;
+    if (best < 0 || cvp::cabs(v[i]) > cvp::cabs(v[best]) || (cvp::cabs(v[i]) == cvp::cabs(v[best]) && cvp::arg(v[i]) > cvp::arg(v[best]))) best = i;
   }
   return best < 0 ? 0 : best;
 }
@@ -111,7 +111,7 @@ Mvf maximum_voiced_frequency(const arma::vec& wave, double Fs, const arma::vec& 
     seg %= hanning(int(seg.n_elem));
     const arma::cx_vec S = fft(seg, int(nfft));
     arma::vec ang(H);
-    for (long k = 0; k < H; ++k) ang(k) = std::arg(S(k));
+    for (long k = 0; k < H; ++k) ang(k) = cvp::arg(S(k));
     angle_unwrapped = unwrap(ang);
     if (mag_db) { mag_db->set_size(H); for (long k = 0; k < H; ++k) (*mag_db)(k) = 20 * cvp::log10(cvp::cabs(S(k))); }
   };

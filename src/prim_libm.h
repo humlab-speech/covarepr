@@ -1,6 +1,7 @@
 // Elementary functions bit-identical to MATLAB (netlib fdlibm 5.3), not the platform libm.
 // Policy: src/ calls these, never std::cos / ::sin / arma::exp etc. (tests/testthat/test-numerics-policy.R).
 #pragma once
+#include <cmath>
 #include <complex>
 
 extern "C" {
@@ -21,6 +22,7 @@ double fd_log1p(double);
 double fd_log10(double);
 double fd_pow(double, double);
 double fd_hypot(double, double);
+double fd_erfc(double);
 }
 
 namespace cvp {
@@ -41,10 +43,25 @@ inline double log1p(double x) { return fd_log1p(x); }
 inline double log10(double x) { return fd_log10(x); }
 inline double pow(double x, double y) { return fd_pow(x, y); }
 inline double hypot(double x, double y) { return fd_hypot(x, y); }
+inline double erfc(double x) { return fd_erfc(x); }
+// angle(z) = atan2(imag, real)
+inline double arg(std::complex<double> z) { return fd_atan2(z.imag(), z.real()); }
 // exp(complex) as MATLAB computes it: exp(re) * (cos(im) + i sin(im))
 inline std::complex<double> exp(std::complex<double> z) {
   const double m = fd_exp(z.real());
   return {m * fd_cos(z.imag()), m * fd_sin(z.imag())};
+}
+// r*exp(i*theta) as MATLAB evaluates it: r*cos(theta), r*sin(theta)
+inline std::complex<double> polar(double r, double theta) { return {r * fd_cos(theta), r * fd_sin(theta)}; }
+// sqrt(complex) as MATLAB (verified bit-exact on 20000 random inputs): t = sqrt((|x|+hypot(x,y))/2), x == 0 -> sqrt(|y|/2)
+inline std::complex<double> csqrt(std::complex<double> z) {
+  const double x = z.real(), y = z.imag();
+  if (!std::isfinite(x) || !std::isfinite(y)) return std::sqrt(z);
+  if (x == 0 && y == 0) return {0.0, y};
+  if (x == 0) { const double t = std::sqrt(std::fabs(y) / 2); return {t, (y < 0) ? -t : t}; }
+  const double t = std::sqrt((std::fabs(x) + fd_hypot(x, y)) / 2);
+  if (x >= 0) return {t, y / (2 * t)};
+  return {std::fabs(y) / (2 * t), (y < 0) ? -t : t};
 }
 // abs(complex) as MATLAB computes it
 inline double cabs(std::complex<double> z) { return fd_hypot(z.real(), z.imag()); }

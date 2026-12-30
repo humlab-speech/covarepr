@@ -54,3 +54,11 @@ MATLAB R2025b `blackman` is `toolbox/signal/signal/blackman.m` (gencoswin). Its 
 `src/prim_windows.cpp` computes `twopi * (k/(n-1))` (divide first), which differs in the last bit for 118/401, 242/801, 276/1024
 samples (with fdlibm `cos`). With `twopi * k / (n - 1)` and the endpoints zeroed there are 0 mismatches at all three lengths.
 `hamming` and `hanning` keep their current formulas (the gencoswin order would break hamming: 90/401 mismatches). Fix is pending in `src/`.
+
+## Task 5 additions: complex helpers and remaining non-exact sites
+
+Measured against MATLAB R2025b on random inputs (20000 unless noted; probes were temporary scripts under tools/matlab):
+- `angle(z)` = `atan2(imag, real)` with fd_atan2: 0 mismatches (`cvp::arg`). `exp(complex)` = exp(re)*cos(im), exp(re)*sin(im): 0 mismatches (`cvp::exp`). `exp(1i*t)`/polar = (cos t, sin t): 0 mismatches (`cvp::polar`).
+- `erfc`: fdlibm s_erf.c (vendored, `cvp::erfc`) 0 mismatches; platform libm erfc 6588/20000 mismatches.
+- `sqrt(complex)`: platform libm csqrt mismatches 10685 (re) / 8155 (im). `cvp::csqrt` (t = sqrt((|x|+hypot(x,y))/2); x>=0: (t, y/2t); x<0: (|y|/2t, y<0 ? -t : t); x == 0: t = sqrt(|y|/2)) has 0 mismatches. Non-finite input falls back to std::sqrt.
+- Remaining non-exact: `imag(asin(i*y))` in prim_iir.cpp (arc_jac_sc1) uses fdlibm-form asinh: 1487/60000 mismatches vs MATLAB (platform std::asin(complex) was 40948/60000). `std::ceil(std::log2(winlen))` in alg_sinusoidal.cpp (allowlisted in test-numerics-policy.R; only the integer ceiling is used).

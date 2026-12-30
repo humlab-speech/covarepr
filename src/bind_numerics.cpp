@@ -31,6 +31,7 @@ arma::vec cvp_elem_raw(std::string fn, arma::vec x, arma::vec y) {
     else if (fn == "sinh") r[i] = cvp::sinh(a);
     else if (fn == "cosh") r[i] = cvp::cosh(a);
     else if (fn == "expm1") r[i] = cvp::expm1(a);
+    else if (fn == "erfc") r[i] = cvp::erfc(a);
     else if (fn == "log1p") r[i] = cvp::log1p(a);
     else throw std::invalid_argument("unknown fn: " + fn);
   }

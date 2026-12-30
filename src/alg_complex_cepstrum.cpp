@@ -33,7 +33,7 @@ arma::vec complex_cepstrum_of(const arma::vec& x) {
   arma::vec ang(n), mag(n);
   for (int k = 0; k < n; ++k) {
     const std::complex<double> v = k < int(half.n_elem) ? half(k) : std::conj(half(n - k));
-    ang(k) = std::arg(v);
+    ang(k) = cvp::arg(v);
     mag(k) = cvp::cabs(v);
   }
   arma::vec y = unwrap(ang);

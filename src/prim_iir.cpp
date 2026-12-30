@@ -57,7 +57,7 @@ double ellipdeg(int n, double m1) {
 
 // u with sc(u, 1 - m) = w, by descending Landen transformations
 double arc_jac_sc1(double w, double m) {
-  auto complement = [](cd k) { return std::sqrt((1.0 - k) * (1.0 + k)); };
+  auto complement = [](cd k) { return cvp::csqrt((1.0 - k) * (1.0 + k)); };
   std::vector<double> ks{std::sqrt(m)};
   while (ks.back() != 0 && ks.size() < 12) {
     const double kp = std::sqrt((1 - ks.back()) * (1 + ks.back()));
@@ -85,7 +85,7 @@ Zpk butter_prototype(int n) {
   Zpk f{{}, {}, 1.0};
   for (int k = 1; k <= n; ++k) {
     if (2 * k - 1 == n) f.p.push_back(-1.0);
-    else f.p.push_back(std::polar(1.0, pi * (2 * k + n - 1) / (2.0 * n)));
+    else f.p.push_back(cvp::polar(1.0, pi * (2 * k + n - 1) / (2.0 * n)));
   }
   return f;
 }
@@ -133,7 +133,7 @@ Zpk transform(const Zpk& f, const arma::vec& u, bool high) {
     const double bw = u(1) - u(0), wo2 = u(0) * u(1);
     auto split = [&](const std::vector<cd>& in, std::vector<cd>& out) {
       for (const cd& r : in) {
-        const cd h = r * bw / 2.0, d = std::sqrt(h * h - wo2);
+        const cd h = r * bw / 2.0, d = cvp::csqrt(h * h - wo2);
         out.push_back(h + d);
         out.push_back(h - d);
       }
@@ -228,7 +228,7 @@ Ba butter(int n, const arma::vec& Wn, bool high, bool tabulated) {
   const double w = Wn.n_elem == 2 ? 2 * cvp::atan(std::sqrt(u(0) * u(1)) / 4) : high ? pi : 0.0;
   cd num = 0, den = 0;
   for (arma::uword i = 0; i < out.a.n_elem; ++i) {
-    const cd e = std::polar(1.0, -w * double(i));
+    const cd e = cvp::polar(1.0, -w * double(i));
     num += out.b(i) * e;
     den += out.a(i) * e;
   }

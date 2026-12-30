@@ -58,7 +58,7 @@ FormantTrack formant_cgdzp(const arma::vec& wave, double fs, double frameSize_ms
       for (arma::uword i = 0; i < e.n_elem; ++i) e(i) = zeroPhase(i) * cvp::exp(cvp::log(1 / R) * double(i));
       const arma::cx_vec ft = fft(e, fsLR);
       arma::vec ang(viewRange);
-      for (long i = 0; i < viewRange; ++i) ang(i) = std::arg(ft(i));
+      for (long i = 0; i < viewRange; ++i) ang(i) = cvp::arg(ft(i));
       arma::vec cgd(viewRange - 1);
       for (long i = 0; i + 1 < viewRange; ++i) cgd(i) = -(ang(i + 1) - ang(i));
       peakIndex = peak_pick(cgd);

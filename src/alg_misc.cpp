@@ -13,7 +13,7 @@ double normcdf1(double x, double m, double s) {
   if (std::isnan(x) || std::isnan(m) || !(s >= 0)) return arma::datum::nan;
   if (s == 0) return x >= m ? 1.0 : 0.0;   // step function
   const double z = (x - m) / s;
-  return 0.5 * std::erfc(-z / std::sqrt(2.0));
+  return 0.5 * cvp::erfc(-z / std::sqrt(2.0));
 }
 double normpdf1(double x, double m, double s) {
   if (!(s > 0)) return arma::datum::nan;
@@ -70,7 +70,7 @@ WrappedNorm wrappednormestim(const arma::mat& a, int dim) {
       sum += cd(cvp::cos(v), cvp::sin(v));
     }
     const cd z = sum / double(len);
-    out.m(j) = std::arg(z);
+    out.m(j) = cvp::arg(z);
     out.s(j) = std::sqrt(-2 * cvp::log(cvp::cabs(z)));
   }
   return out;

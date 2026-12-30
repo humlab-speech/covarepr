@@ -13,6 +13,8 @@
 #define tanh fd_tanh
 #define expm1 fd_expm1
 #define log1p fd_log1p
+#define erf fd_erf
+#define erfc fd_erfc
 #define fabs fd_fabs
 #define floor fd_floor
 #define scalbn fd_scalbn
@@ -66,6 +68,8 @@ extern double fd_pow(double, double);
 extern double fd_hypot(double, double);
 extern double fd_expm1(double);
 extern double fd_log1p(double);
+extern double fd_erf(double);
+extern double fd_erfc(double);
 extern double fd_fabs(double);
 extern double fd_floor(double);
 extern double fd_copysign(double, double);

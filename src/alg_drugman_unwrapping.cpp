@@ -90,7 +90,7 @@ Unwrapped drugman_unwrapping(const arma::vec& x, long Nfft, Rng& rng) {
     const int n = int(Nfft);
     const arma::cx_vec half = fft_real(x, n);   // lower half, exactly conjugate-symmetric spectrum
     arma::vec ang(n);
-    for (int k = 0; k < n; ++k) ang(k) = std::arg(k < int(half.n_elem) ? half(k) : std::conj(half(n - k)));
+    for (int k = 0; k < n; ++k) ang(k) = cvp::arg(k < int(half.n_elem) ? half(k) : std::conj(half(n - k)));
     ph = unwrap(ang);
     N_OUC = -long(std::round(ph(n / 2) / 3.14159265358979323846));
     Nfft = 2 * Nfft;

@@ -19,7 +19,7 @@ test_that("src/ has no direct libm calls for fdlibm-exact functions", {
   files <- list.files(file.path(root, "src"), pattern = "\\.(cpp|h)$", full.names = TRUE)
   # the shim itself defines cvp::cos etc.; pocketfft is vendored and goes away with the FFTW swap
   files <- files[!basename(files) %in% c("prim_libm.h", "pocketfft_hdronly.h")]
-  fns <- "cos|sin|tan|atan|atan2|asin|acos|tanh|sinh|cosh|exp|expm1|log|log1p|log10|pow|hypot"
+  fns <- "cos|sin|tan|atan|atan2|asin|acos|tanh|sinh|cosh|exp|expm1|log|log1p|log10|pow|hypot|arg|polar|log2|erf|erfc|acosh|asinh|atanh|cbrt"
   pats <- c(
     sprintf("std::(%s)\\b", fns),
     sprintf("(^|[^[:alnum:]_])::(%s)[[:space:]]*\\(", fns),
@@ -36,5 +36,9 @@ test_that("src/ has no direct libm calls for fdlibm-exact functions", {
       if (length(i)) hits <- c(hits, sprintf("%s:%d: %s", basename(f), i, trimws(lines[i])))
     }
   }
+  # Documented non-exact sites: file, text on the line, reason
+  allow <- list(
+    list("alg_sinusoidal.cpp", "std::log2(", "ceil(log2(winlen)): only the integer ceiling is used, exact at powers of two"))
+  for (a in allow) hits <- hits[!(startsWith(hits, paste0(a[[1]], ":")) & grepl(a[[2]], hits, fixed = TRUE))]
   expect_length(unique(hits), 0L)
 })

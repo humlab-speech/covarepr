@@ -80,6 +80,7 @@ OBJECTS = RcppExports.o \
   numerics/fdlibm/s_atan.o \
   numerics/fdlibm/s_copysign.o \
   numerics/fdlibm/s_cos.o \
+  numerics/fdlibm/s_erf.o \
   numerics/fdlibm/s_expm1.o \
   numerics/fdlibm/s_fabs.o \
   numerics/fdlibm/s_finite.o \

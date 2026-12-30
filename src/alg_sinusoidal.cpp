@@ -56,7 +56,7 @@ double optimfn_rd(double Rd, double fs, double f0, const arma::cx_vec& M) {
   const arma::cx_vec R = full / spec2minphasespec(full).M;
   const arma::uword o = std::min<arma::uword>(R.n_elem - 1, 8);
   arma::vec P(o + 1);
-  for (arma::uword i = 0; i <= o; ++i) P(i) = std::arg(R(i));
+  for (arma::uword i = 0; i <= o; ++i) P(i) = cvp::arg(R(i));
   arma::vec d(o);
   for (arma::uword i = 0; i < o; ++i) d(i) = P(i + 1) - P(i) - P(1);
   const arma::vec w = wrap(d);
