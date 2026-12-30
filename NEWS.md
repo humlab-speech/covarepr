@@ -21,7 +21,7 @@
   now uses the same order with `w(0) = 0`; both are bit-identical to MATLAB.
 * `covarepr.threads` is validated as a positive whole number. FFT plans are cached (16 entries, mutex-guarded) with tests for
   concurrency and thread invariance.
-* The source tarball grows to about 4.6 MB because of the vendored FFTW and fdlibm; the installed package is about 0.9 MB larger.
+* The source tarball grows to about 4.7 MB because of the vendored FFTW and fdlibm; the installed package is about 0.9 MB larger.
 
 ## New exports
 

@@ -23,7 +23,7 @@ The package bundles the following (changes to the upstream sources are listed in
 * The licences are summarised in `inst/COPYRIGHTS`.
 
 ## Size
-The source tarball is 4,606,854 bytes (4.6 MB, under the 5 MB guidance); the vendored FFTW and fdlibm and the fixture
+The source tarball is 4,719,996 bytes (4.7 MB, under the 5 MB guidance); the vendored FFTW and fdlibm and the fixture
 subset are part of it. The installed `libs` directory is about 2.4 MB. The tests run on a fixture subset (tools/cran_fixtures.txt);
 tests that need the full corpus are skipped. `R CMD check` reported no installed-size note.
 
