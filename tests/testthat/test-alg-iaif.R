@@ -8,3 +8,11 @@ test_that("iaif matches MATLAB", {
     expect_parity(as.vector(r$hpfilter_out), as.vector(f$hpfilter_out))
   })
 })
+
+test_that("IAIF high-pass taps match MATLAB at tabulated rates", {
+  for (case in fx_cases("iaif_hpf")) {
+    f <- fx_load("iaif_hpf", case)
+    r <- cvp_iaif(rep(0.1, 8), f$fs, 1, 1, 0.99, 1)
+    expect_identical(as.vector(r$hpfilter_out), as.vector(f$h), label = case)
+  }
+})

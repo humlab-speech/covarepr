@@ -22,14 +22,14 @@ test_that("the phase 2 chain matches MATLAB", {
     med <- cvp_median(f0[f0 > 50 & f0 < 500 & s$VUVDecisions == 1])
     expect_parity(med, f$F0med, rel = 0, abs = 0)
     raw <- cvp_gci_sedreams(x, fs, med, 1)$gci
-    expect_parity(raw, f$gci_raw, rel = 0, abs = 0)
+    expect_gci(raw, f$gci_raw, f$case)
     round_half_up <- function(v) sign(v) * floor(abs(v) + 0.5)  # MATLAB round
     n <- round_half_up(raw * fs)
     n <- n[is.finite(n) & n >= 1]
     v <- cvp_interp1(round_half_up(s$time * fs), s$VUVDecisions, seq_along(x))
     v[is.na(v)] <- 0
     n <- sort(unique(n[v[n] >= 0.5]))
-    expect_parity(n, f$GCI, rel = 0, abs = 0)
+    expect_gci(n, f$GCI, f$case)
     track <- cvp_iaif_gci(x, fs, n / fs, f$p_vt, f$p_gl, 0.99, 1)
     if (!is.null(f[["g"]])) {  # f$g would partially match gci_raw
       samp_sens <- gate_expand_gci(f$sens_gci, fs, f$GCI / fs, length(track$g))

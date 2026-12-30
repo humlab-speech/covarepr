@@ -3,13 +3,11 @@
 # Core cases: a1_win_44k_16 (iaif_gci + get_vq_params) and vad_a1_8k. CVP_PARITY=full adds the
 # other eight VAD goldens from tests/fixtures-local/wrapper.
 # Remaining gaps above the default tolerance; each bound is twice the measured worst error, to catch a regression
-# without hiding a new failure. On macOS arm64 (cvp_exact_platform()) only a1_win_44k_16 H1H2 remains (2.86e-11:
-# firls(828) Cholesky, QUIRKS.md "Numerics"); the VAD posteriors are within 4.9e-14 since resample is exact.
-# Linux and Windows keep the earlier 14 entries (measured after the FFTW backend, before Task 9).
-wrapper_gaps <- if (cvp_exact_platform()) list(
-  list(case = "a1_win_44k_16", output = "H1H2", abs = 5.73e-11)
-) else list(
-  list(case = "a1_win_44k_16", output = "H1H2", abs = 5.81e-11),
+# without hiding a new failure. On macOS arm64 (cvp_exact_platform()) there are no wrapper gaps: the
+# IAIF high-pass taps are recorded from MATLAB (src/iaif_hpf_tables.h), so H1H2 is identical, and the
+# VAD posteriors are within 4.9e-14 since resample is exact. Linux and Windows keep the 13 VAD posterior
+# rows (their FFT twiddles differ by an ulp); each bound is twice its measured error.
+wrapper_gaps <- if (cvp_exact_platform()) list() else list(
   list(case = "vad_a1_8k", output = "vad_final", abs = 5.80e-09),
   list(case = "vad_a1_8k", output = "vad_sadjadi", abs = 4.55e-09),
   list(case = "vad_a1_8k", output = "vad_new", abs = 2.13e-09),

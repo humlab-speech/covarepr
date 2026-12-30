@@ -9,14 +9,16 @@
     rates (chain uses 0.25 s). 8/11.025 kHz are core; 16 kHz and above are diagnostic under
     `tests/fixtures-local/parity` until their bounds are approved.
   - Failure report, no bounds changed: `Rscript tools/parity/report.R full tools/reports/parity_rate_full.csv`;
-    after the FFTW backend the full diagnostic report is `tools/reports/parity_after.csv` / `parity_after.md`
-    (all 90 over-bound rows are 16-96 kHz IAIF/chain/gci_sedreams conditioning cases, kept local-only;
-    core 8/11.025 kHz passes).
+    after the FFTW backend and the recorded IAIF high-pass taps the full diagnostic report is
+    `tools/reports/parity_after.csv` / `parity_after.md` (544 rows, 0 over bound, 1 raw-GCI sample
+    exception at 96 kHz with the final GCI list identical; 16-96 kHz fixtures stay local-only because the
+    5.37 MB corpus exceeds the remaining fixture budget).
 - Check: `R CMD build . && R CMD check --as-cran covarepr_*.tar.gz`
 - CRAN fixture subset: `Rscript tools/select_cran_fixtures.R` (default one smallest case per group plus literal tests and `tools/cran_pins.txt`), `bash tools/test_cran_subset.sh` (prunes a copy and runs the suite with `CRAN_SUBSET`), and `bash tools/build_cran.sh` (5 MB tarball check; CI also asserts the size).
 - Numerics release gate: `Rscript tools/numerics/make_wrapper_fixtures.R` (rebuilds core/local wrapper goldens from `../superassp-covarepr`), `Rscript tools/numerics/wrapper_cases.R tools/reports/numerics_after.csv` (full 178-row report; core wrapper cases are also checked by `test-wrapper-parity.R`).
 - FFT/OpenMP benchmarks: install an optimized build, run `Rscript tools/bench/bench_numerics.R [out.csv]` and `Rscript tools/bench/bench_stages.R`; gate two tables manually with `Rscript tools/bench/compare.R before.csv after.csv [2]` (fails if any matched benchmark is more than 2x slower).
 - Fixture corpus checks: `test-fixture-integrity.R` validates manifests, gzip sizes, references, generator provenance and the CRAN list; `QUIRKS.md` records measured remaining gaps.
+- IAIF high-pass taps at the tabulated rates are MATLAB fixtures: `tools/matlab/run.sh fx_iaif_hpf`, then `Rscript tools/gen_iaif_hpf_table.R` to regenerate `src/iaif_hpf_tables.h`.
 - Help pages and NAMESPACE are generated from `R/`: `Rscript -e 'roxygen2::roxygenise()'`
 - Reference MATLAB sources: COVAREP commit `5a2be5d`, expected at `../covarep` (or `COVAREP_DIR`).
   Regenerate fixtures with `tools/matlab/run.sh <script>`; `CVP_FULL=1` writes full-length sets to

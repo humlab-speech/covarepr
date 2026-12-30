@@ -105,7 +105,8 @@ arma::vec kaiser(int n, double beta) {
 // in pairs; A the desired gain at each edge; W one weight per band. Follows firls.m operation by
 // operation (its local sinc, the band loop adding two terms to b, then (wt^2)*4*b for contiguous full
 // bands or the Gram matrix G and G\b through solve_spd). Bit-identical to MATLAB for the resample
-// designs and the iaif high-pass up to 151 unknowns (fs <= 16 kHz); see prim_linalg.cpp beyond.
+// designs up to 151 unknowns; the IAIF high-pass uses recorded MATLAB taps at tabulated rates
+// (src/iaif_hpf_tables.h), and other large solves remain limited by prim_linalg.cpp.
 arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& W) {
   if (N < 1 || F.n_elem % 2 || F.n_elem != A.n_elem || W.n_elem != F.n_elem / 2)
     throw std::invalid_argument("firls: need band edge pairs with matching gains and weights");

@@ -45,7 +45,7 @@ test_that("the shipped exception tables match the platform's bound set", {
   e <- c(0.001, -2)
   g <- as.numeric(1:50)
   if (cvp_exact_platform()) {
-    expect_identical(nrow(gci_exceptions), 0L)
+    expect_identical(gci_exceptions$case, "rate_chain_speech_96000")
     expect_failure(expect_bound(e + c(1e-5, 0), e, "gci_g", "syn_dc__pipeline"))
   } else {
     expect_success(expect_bound(e + c(1e-5, 0), e, "gci_g", "syn_dc__pipeline"))

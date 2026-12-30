@@ -46,10 +46,10 @@ Computed (not tabulated) designs, error relative to the output peak:
   coefficient).
 - High sampling rates make this severe because the pipeline order scales as `fs/1000+2`. At 96 kHz
   the vowel frame order is 98; a 3e-16 relative difference in `r` moves the coefficients by more than
-  the reference peak, and the residual by 0.41 of peak. Even at 48 kHz the vowel coefficient error
-  is 0.13 of peak. At 16 kHz the direct LPC outputs pass the existing bounds, but `iaif_gci` can
-  still fail on short boundary frames (45/67 samples with order 20). `lpcresidual`,
-  `maxlpresidual`, `iaif`, `iaif_gci`, `iaif_ola`, `gci_sedreams` and `chain` inherit this limit.
+  the reference peak. After the IAIF high-pass taps were recorded from MATLAB (see below), the
+  committed rate matrix has 0 rows over its fixed bounds; the condition gate below remains for
+  ill-conditioned frames and arbitrary sampling rates. `lpcresidual`, `maxlpresidual`, `iaif`,
+  `iaif_gci`, `iaif_ola`, `gci_sedreams` and `chain` inherit the conditioning limit.
 - **Condition gate (owner decision 2026-12-14).** Fixed bounds stay unchanged for well-conditioned
   frames. Diagnostic rate fixtures carry per-frame autocorrelation sensitivity `sens` (the largest
   relative coefficient change from a 1-ulp change in any `r(j)`, computed by
@@ -295,10 +295,10 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - `dct`/`idct` use an O(n^2) matrix product (MATLAB's FFT-based DCT differs by up to 2.7e-15 of
   the peak on the committed fixtures); bounds `dct = idct = 1e-13` in `helper-bounds.R`.
 - Wrapper release gate (`test-wrapper-parity.R`, default tolerance 1e-10 relative + 1e-12 absolute). On macOS
-  arm64 one output exceeds it: `a1_win_44k_16` H1H2 (2.86e-11, the `firls(828)` Cholesky; see "Numerics: what is
-  bit-identical to MATLAB"), bounded at 5.73e-11. The 13 VAD posterior rows that failed after FFTW (up to 2.89e-9)
-  are within 4.9e-14 since `resample` became exact. Linux and Windows keep the earlier list of 14 gaps (H1H2 and
-  those 13 VAD rows), each bounded at twice its error measured after FFTW.
+  arm64 every output passes the default tolerance: `a1_win_44k_16` H1H2 is bit-identical after the recorded
+  IAIF high-pass taps (`src/iaif_hpf_tables.h`), and the VAD posteriors are within 4.9e-14 since `resample` is
+  exact. Linux and Windows keep 13 VAD posterior rows (their FFT twiddles differ by an ulp, up to 2.89e-9), each
+  bounded at twice its measured error.
 - `env_dap` with `minbw` cannot be compared with MATLAB: COVAREP's `minbw` path needs `leja`, which
   is absent from COVAREP; the port's analytic property test covers it (`test-properties-envelope.R`).
 - `covarepr.threads` must be a positive whole number; results are asserted identical for 1, 2 and 4
@@ -347,11 +347,10 @@ Platforms: bit-identical on macOS arm64 only.
   pragma, which may not stop contraction.
 
 Not bit-identical, known sites:
-- `a1_win_44k_16` H1H2 (wrapper table: 2.86e-11 absolute, 8.0e-10 relative). `firls(828)` in the 44.1 kHz IAIF
-  high-pass solves a 415 x 415 Gram system, and MATLAB's Cholesky factor differs from reference `dpotrf` over
-  Accelerate from R(129,130) on. With MATLAB's taps substituted, all outputs of the case are identical.
-- `firls` is verified exact for 21 to 151 unknowns only. 16 or fewer and 192 or more differ (the IAIF high-pass
-  from 22.05 kHz); 17 to 20 and 152 to 191 are untested.
+- `firls` is verified exact for 21 to 151 unknowns only. 16 or fewer and 192 or more differ; 17 to 20 and 152
+  to 191 are untested. The IAIF high-pass at the tabulated rates uses recorded MATLAB taps
+  (`tests/fixtures/iaif_hpf`, `tools/gen_iaif_hpf_table.R`, `src/iaif_hpf_tables.h`), so the 44.1 kHz wrapper
+  case and the committed rate matrix are no longer affected.
 - `dct`/`idct` use a matrix product, not MATLAB's FFT-based DCT: up to 2.7e-15 (`dct`) and 6.7e-16 (`idct`) of the
   peak on the committed fixtures.
 - `dot`, `norm` and matrix products, which MATLAB sends to Accelerate. Their order is not cracked, and those call

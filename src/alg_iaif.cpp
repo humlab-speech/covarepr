@@ -1,7 +1,19 @@
 #include "alg_core.h"
+#include "iaif_hpf_tables.h"
 #include <algorithm>
 
 namespace cvp {
+namespace {
+// The high-pass FIR is a firls design that depends only on fs. At the tabulated rates the
+// MATLAB taps are recorded (src/iaif_hpf_tables.h); elsewhere compute them.
+arma::vec iaif_hpf_filter(double fs, long order) {
+  const long key = std::lround(fs);
+  if (double(key) == fs)
+    for (const auto& e : iaif_hpf_table)
+      if (e.fs == key && e.n == static_cast<int>(order + 1)) return arma::vec(e.h, e.n);
+  return firls(order, arma::vec{0, 40, 70, fs / 2} / (fs / 2), arma::vec{0, 0, 1, 1}, arma::vec{1, 1});
+}
+}
 
 Iaif iaif(const arma::vec& input, double fs, int p_vt, int p_gl, double d, int hpfilt,
           const arma::vec& hpfilter_in) {
@@ -13,9 +25,7 @@ Iaif iaif(const arma::vec& input, double fs, int p_vt, int p_gl, double d, int h
   if (hpfilt > 0) {
     long order = std::lround(300.0 / 16000 * fs);
     if (order % 2) ++order;
-    out.hpfilter = !hpfilter_in.is_empty()
-        ? hpfilter_in
-        : firls(order, arma::vec{0, 40, 70, fs / 2} / (fs / 2), arma::vec{0, 0, 1, 1}, arma::vec{1, 1});
+    out.hpfilter = !hpfilter_in.is_empty() ? hpfilter_in : iaif_hpf_filter(fs, order);
     const arma::uword half = std::lround(out.hpfilter.n_elem / 2.0);
     if (!half) throw std::invalid_argument("iaif: empty high-pass filter");
     for (int i = 0; i < hpfilt; ++i) {
