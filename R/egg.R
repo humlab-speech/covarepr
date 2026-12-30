@@ -6,9 +6,7 @@
   if (auto) y <- x
   m <- max(length(x), length(y))
   x <- c(x, numeric(m - length(x))); y <- c(y, numeric(m - length(y)))
-  nf <- 2^ceiling(log2(2 * m - 1))
-  r <- Re(stats::fft(stats::fft(c(x, numeric(nf - m))) * Conj(stats::fft(c(y, numeric(nf - m)))), inverse = TRUE)) / nf
-  r <- c(r[(nf - m + 2):nf], r[1:m])
+  r <- cvp_xcorr(x, y, -1L, FALSE)   # FFT of length 2^nextpow2(2m - 1) through prim_fft (FFTW)
   if (coeff) r <- r / (if (auto) r[m] else sqrt(sum(x^2) * sum(y^2)))
   r
 }

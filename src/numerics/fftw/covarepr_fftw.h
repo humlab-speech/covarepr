@@ -21,6 +21,14 @@
  * - Unnormalized: a backward transform is n times the inverse; MATLAB's ifft divides each element by n.
  * - Fatal internal failures (out of memory inside the planner) call the hook set with covarepr_fftw_set_fatal_hook;
  *   the hook must not return. Without a hook the process traps (no abort/exit/stdio in the vendored objects).
+ *
+ * covarepr's policy (src/prim_fft.cpp, the only caller): one global plan cache keyed by (kind, n), 16 entries, one
+ * std::mutex around every fftw_plan_* / fftw_destroy_plan; plans are shared_ptr-owned so eviction cannot destroy a
+ * plan another thread is executing (the last owner destroys it, taking the mutex). The fatal hook, installed on first
+ * use, marks FFTW unusable (later FFT calls throw without touching FFTW, the mutex or any plan, which are abandoned),
+ * then raises an R error with Rf_error on R's main thread (a longjmp: no C++ exception may cross FFTW's C frames) or,
+ * inside an OpenMP parallel region where R must not be called, traps. fftw_cleanup is not called after a failure:
+ * the planner state is unknown. A NULL plan (no failure, just no plan) becomes a std::runtime_error.
  */
 #ifndef COVAREPR_FFTW_H
 #define COVAREPR_FFTW_H

@@ -127,7 +127,7 @@ cvp_env_extrap_sins_dcny <- function(sins, fs, method = 1, mf0 = NULL) {
       nfft <- 2048L
       if (length(seg) > nfft) .fail(fn, "Seg must be at most 2048 samples")
       x <- c(seg, numeric(nfft - length(seg)))
-      z <- Re(stats::fft(abs(stats::fft(x)), inverse = TRUE)) / nfft
+      z <- Re(cvp_ifft(as.complex(Mod(cvp_fft(x, nfft)))))   # real(ifft(abs(fft(Seg', Nfft))))
       z <- c(z[(nfft / 2 + 1):nfft], z[1:(nfft / 2)])
       m <- .mround(length(z) / 2); h <- .mround(length(seg) / 2)
       if (h < 1 || m - h < 1) .fail(fn, "Seg is too short")
@@ -395,7 +395,7 @@ cvp_mcep_te <- function(frames, fs, order = 24) {
 }
 .cc_envelope <- function(cc, dftlen) {
   x <- c(cc, numeric(dftlen - length(cc)))
-  stats::fft(x)[1:(dftlen %/% 2 + 1)]
+  (if (is.complex(x)) cvp_cfft(x, dftlen) else cvp_fft(x, dftlen))[1:(dftlen %/% 2 + 1)]
 }
 .dce_args <- function(fs, order, extrap_dcny, scale, Bw, lr, dftlen, lr0, fn) {
   if (!is.null(scale)) .fail(fn, "scale is not ported (COVAREP's SFA branch fails there; the frequency-scale functions are not part of the port)")

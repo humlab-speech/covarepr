@@ -1,5 +1,4 @@
 #include "alg_vad.h"
-#include "pocketfft_hdronly.h"
 #include <cmath>
 #include <string>
 #include <vector>
@@ -30,8 +29,8 @@ arma::vec mel_grid(double fs, long dftlen, arma::vec& freqlin) {
 }
 }
 
-// One spectrum per column. The mel grid and the FFT plan are shared; the transform is the complex one
-// ifft_symmetric uses (same plan, same scaling), so each column matches the single-spectrum result exactly.
+// One spectrum per column, sharing the mel grid; each column is irfft (c2r, MATLAB's ifft(..., 'symmetric')), so it
+// matches the single-spectrum result exactly.
 arma::mat hspec2fwcep(const arma::cx_mat& C, double fs, long order, int threads) {
   const long n = C.n_rows;
   if (n < 3) fail("spectrum too short");
@@ -40,7 +39,6 @@ arma::mat hspec2fwcep(const arma::cx_mat& C, double fs, long order, int threads)
   if (order + 1 > dftlen) fail("order exceeds the cepstrum length");
   arma::vec freqlin;
   const arma::vec freqmel = mel_grid(fs, dftlen, freqlin);
-  const pocketfft::detail::pocketfft_c<double> plan(dftlen);
   arma::mat out(order + 1, C.n_cols);
   bool failed = false;
   std::string error;
@@ -55,12 +53,12 @@ arma::mat hspec2fwcep(const arma::cx_mat& C, double fs, long order, int threads)
       arma::vec env = interp1q(freqmel, mag, freqlin);
       if (std::isnan(env(n - 1))) env(n - 1) = env(n - 2);
       // ifft(wrap, 'symmetric') of the real, even log spectrum
-      std::vector<pocketfft::detail::cmplx<double>> h(dftlen);
-      for (long k = 0; k < n; ++k) h[k] = {cvp::log(std::abs(env(k))), 0.0};
-      for (long k = 1; k < n - 1; ++k) h[dftlen - k] = h[k];
-      plan.exec(h.data(), 1.0 / double(dftlen), false);
-      out(0, j) = h[0].r;
-      for (long k = 1; k <= order; ++k) out(k, j) = 2 * h[k].r;
+      std::vector<std::complex<double>> h(n);
+      for (long k = 0; k < n; ++k) h[k] = cvp::log(std::abs(env(k)));
+      std::vector<double> c(dftlen);
+      irfft(h.data(), int(dftlen), c.data());
+      out(0, j) = c[0];
+      for (long k = 1; k <= order; ++k) out(k, j) = 2 * c[k];
     } catch (const std::exception& e) {
 #ifdef _OPENMP
 #pragma omp critical

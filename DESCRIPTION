@@ -12,8 +12,6 @@ Authors@R: c(
     person("Foundation for Research and Technology-Hellas", role = "cph"),
     person("Ircam-CNRS", role = "cph"),
     person("Trinity College Dublin", role = "cph"),
-    person("Max-Planck-Society", role = "cph", comment = "pocketfft"),
-    person("Peter", "Bell", role = "cph", comment = "pocketfft"),
     person("Matteo", "Frigo", role = "cph", comment = "FFTW"),
     person("Steven G.", "Johnson", role = "cph", comment = "FFTW"),
     person("Massachusetts Institute of Technology", role = "cph", comment = "FFTW"))

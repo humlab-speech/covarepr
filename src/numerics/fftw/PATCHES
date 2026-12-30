@@ -9,7 +9,7 @@ Source
   and tools/numerics/gen_fftw_objects.sh. Verify: tools/numerics/fftw_check.sh (0 differing values on all fixtures).
 
 Subset (same directory layout as upstream; sources include "kernel/ifftw.h" etc., so src/Makevars adds
-PKG_CFLAGS = -Inumerics/fftw)
+PKG_CPPFLAGS = -Inumerics/fftw, which C and C++ both use)
   kernel/  api/  dft/  dft/scalar/  dft/scalar/codelets/  rdft/  rdft/scalar/  rdft/scalar/r2cf/  rdft/scalar/r2cb/
   rdft/scalar/r2r/  reodft/
   These are exactly the files the reference build compiles (./configure --disable-fortran, scalar double; the

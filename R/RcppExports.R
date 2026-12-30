@@ -177,6 +177,22 @@ cvp_fft_raw <- function(x, kind, n) {
     .Call(`_covarepr_cvp_fft_raw`, x, kind, n)
 }
 
+cvp_fft_cache_stats_raw <- function() {
+    .Call(`_covarepr_cvp_fft_cache_stats_raw`)
+}
+
+cvp_fft_cache_reset_stats_raw <- function() {
+    invisible(.Call(`_covarepr_cvp_fft_cache_reset_stats_raw`))
+}
+
+cvp_fft_batch_raw <- function(xs, ns, threads) {
+    .Call(`_covarepr_cvp_fft_batch_raw`, xs, ns, threads)
+}
+
+cvp_cx_raw <- function(fn, re, im) {
+    .Call(`_covarepr_cvp_cx_raw`, fn, re, im)
+}
+
 cvp_net_sim_arrays <- function(IW, LW, b1, b2, X) {
     .Call(`_covarepr_cvp_net_sim_arrays`, IW, LW, b1, b2, X)
 }

@@ -63,8 +63,9 @@ Other contributors:
   \item Foundation for Research and Technology-Hellas [copyright holder]
   \item Ircam-CNRS [copyright holder]
   \item Trinity College Dublin [copyright holder]
-  \item Max-Planck-Society (pocketfft) [copyright holder]
-  \item Peter Bell (pocketfft) [copyright holder]
+  \item Matteo Frigo (FFTW) [copyright holder]
+  \item Steven G. Johnson (FFTW) [copyright holder]
+  \item Massachusetts Institute of Technology (FFTW) [copyright holder]
 }
 
 }

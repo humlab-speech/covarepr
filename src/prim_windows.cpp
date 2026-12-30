@@ -63,7 +63,7 @@ Frames enframe(const arma::vec& x, const arma::vec& win, int inc) {
 
 namespace {
 // Orthonormal DCT-II basis, one basis function per row.
-// ponytail: O(n^2) matrix product; switch to pocketfft's dct if profiling shows it
+// ponytail: O(n^2) matrix product; switch to an FFT-based DCT if profiling shows it
 arma::mat dct_basis(arma::uword n) {
   arma::mat C(n, n);
   for (arma::uword k = 0; k < n; ++k) {

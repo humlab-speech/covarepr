@@ -36,12 +36,17 @@ Frames enframe(const arma::vec& x, const arma::vec& win, int inc);
 arma::mat dct(const arma::mat& x);                  // columns, orthonormal DCT-II
 arma::mat idct(const arma::mat& y, int n);
 
-// prim_fft
+// prim_fft (FFTW 3.3.8, MATLAB's choices: r2c for real input, c2r for symmetric inverses; thread-safe)
 arma::cx_vec fft(const arma::vec& x, int n);        // truncate or zero-pad to n
 arma::cx_vec fft(const arma::cx_vec& x, int n);
-arma::cx_vec ifft(const arma::cx_vec& x);
+arma::cx_vec ifft(const arma::cx_vec& x);           // exactly conjugate-symmetric input: c2r, real result (MATLAB)
 arma::vec ifft_symmetric(const arma::cx_vec& x);
+void rfft(const double* x, int n, std::complex<double>* half);   // bins 0..n/2 of fft(x), x of length n
+void irfft(const std::complex<double>* half, int n, double* x);  // ifft(., 'symmetric') from bins 0..n/2
 arma::vec xcorr(const arma::vec& x, const arma::vec& y, int maxlag, bool coeff);  // maxlag < 0: full
+// internal diagnostics: plan cache size, cumulative hits/misses/evictions since reset
+void fft_cache_stats(long long* size, long long* hits, long long* misses, long long* evictions);
+void fft_cache_reset_stats();
 
 // prim_filter (column-wise)
 arma::mat filter(const arma::vec& b, const arma::vec& a, const arma::mat& x);

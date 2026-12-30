@@ -13,5 +13,5 @@ mkdir "$w/lib" "$w/prof"
 (cd "$w/pkg" && LLVM_PROFILE_FILE="$w/prof/%p.profraw" R_LIBS="$w/lib" Rscript -e 'library(testthat); library(covarepr); test_dir("tests/testthat", package = "covarepr", load_package = "installed", reporter = "summary")')
 "$T/llvm-profdata" merge -sparse "$w"/prof/*.profraw -o "$w/m.profdata"
 "$T/llvm-cov" report "$w/lib/covarepr/libs/covarepr.so" -instr-profile="$w/m.profdata" \
-  -ignore-filename-regex='pocketfft|RcppExports|RcppArmadillo|/Rcpp/|/Library/|/opt/'
+  -ignore-filename-regex='src/numerics/|RcppExports|RcppArmadillo|/Rcpp/|/Library/|/opt/'
 echo "scratch copy: $w"

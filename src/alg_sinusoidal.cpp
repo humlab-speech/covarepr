@@ -9,7 +9,7 @@ double mainlobebw(const arma::vec& win, double fs) {
   const long winlen = static_cast<long>(win.n_elem);
   if (winlen < 2) throw std::invalid_argument("mainlobebw: the window needs at least two samples");
   const long dftlen = 1L << (static_cast<long>(std::ceil(std::log2(static_cast<double>(winlen)))) + 2);
-  arma::cx_vec W = arma::fft(arma::cx_vec(arma::join_cols(win, arma::zeros(dftlen - winlen)), arma::zeros(dftlen)));
+  arma::cx_vec W = fft(win, int(dftlen));   // real input: r2c, as MATLAB
   W %= delay2spec((winlen - 1) / 2.0, dftlen);
   long B1 = -1;   // first 1-based bin with a negative real part, minus 2 (MATLAB: empty -> fminbnd fails)
   for (long k = 0; k < dftlen; ++k)

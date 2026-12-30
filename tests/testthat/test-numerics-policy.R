@@ -17,8 +17,8 @@ test_that("src/ has no direct libm calls for fdlibm-exact functions", {
   root <- numerics_src_root()
   skip_if(is.null(root), "source package tree not available")
   files <- list.files(file.path(root, "src"), pattern = "\\.(cpp|h)$", full.names = TRUE)
-  # the shim itself defines cvp::cos etc.; pocketfft is vendored and goes away with the FFTW swap
-  files <- files[!basename(files) %in% c("prim_libm.h", "pocketfft_hdronly.h")]
+  # the shim itself defines cvp::cos etc.
+  files <- files[basename(files) != "prim_libm.h"]
   fns <- "cos|sin|tan|atan|atan2|asin|acos|tanh|sinh|cosh|exp|expm1|log|log1p|log10|pow|hypot|arg|polar|log2|erf|erfc|acosh|asinh|atanh|cbrt"
   pats <- c(
     sprintf("std::(%s)\\b", fns),

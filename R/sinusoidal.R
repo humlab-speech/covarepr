@@ -409,7 +409,7 @@ cvp_sin_analysis <- function(wav, fs, f0s, opt = list()) {
       }
     } else {
       if (o$win_durf0sync) win <- .winnorm(win, o$normstr)
-      S <- as.vector(stats::fft(c(wavsel * win, numeric(max(dftlen - winlen, 0)))[1:dftlen])) * W
+      S <- cvp_fft(wavsel * win, dftlen) * W   # fft(wavsel .* win, dftlen): r2c
       if (o$fharmonic) {
         fr$sins <- cvp_spec_getsins_f0(S, fs, f0)
         if (!o$fquasiharm) fr$sins[1, ] <- stats::median(diff(fr$sins[1, ])) * (0:(ncol(fr$sins) - 1))

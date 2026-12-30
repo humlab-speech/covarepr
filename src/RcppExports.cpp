@@ -591,6 +591,38 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cvp_fft_cache_stats_raw
+Rcpp::List cvp_fft_cache_stats_raw();
+RcppExport SEXP _covarepr_cvp_fft_cache_stats_raw() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(cvp_fft_cache_stats_raw());
+    return rcpp_result_gen;
+END_RCPP
+}
+// cvp_fft_cache_reset_stats_raw
+void cvp_fft_cache_reset_stats_raw();
+RcppExport SEXP _covarepr_cvp_fft_cache_reset_stats_raw() {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    cvp_fft_cache_reset_stats_raw();
+    return R_NilValue;
+END_RCPP
+}
+// cvp_fft_batch_raw
+Rcpp::List cvp_fft_batch_raw(Rcpp::List xs, Rcpp::IntegerVector ns, int threads);
+RcppExport SEXP _covarepr_cvp_fft_batch_raw(SEXP xsSEXP, SEXP nsSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type xs(xsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type ns(nsSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cvp_fft_batch_raw(xs, ns, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cvp_cx_raw
 Rcpp::List cvp_cx_raw(std::string fn, arma::vec re, arma::vec im);
 RcppExport SEXP _covarepr_cvp_cx_raw(SEXP fnSEXP, SEXP reSEXP, SEXP imSEXP) {
@@ -1535,6 +1567,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_covarepr_cvp_numerics_info", (DL_FUNC) &_covarepr_cvp_numerics_info, 0},
     {"_covarepr_cvp_elem_raw", (DL_FUNC) &_covarepr_cvp_elem_raw, 3},
     {"_covarepr_cvp_fft_raw", (DL_FUNC) &_covarepr_cvp_fft_raw, 3},
+    {"_covarepr_cvp_fft_cache_stats_raw", (DL_FUNC) &_covarepr_cvp_fft_cache_stats_raw, 0},
+    {"_covarepr_cvp_fft_cache_reset_stats_raw", (DL_FUNC) &_covarepr_cvp_fft_cache_reset_stats_raw, 0},
+    {"_covarepr_cvp_fft_batch_raw", (DL_FUNC) &_covarepr_cvp_fft_batch_raw, 3},
     {"_covarepr_cvp_cx_raw", (DL_FUNC) &_covarepr_cvp_cx_raw, 3},
     {"_covarepr_cvp_net_sim_arrays", (DL_FUNC) &_covarepr_cvp_net_sim_arrays, 5},
     {"_covarepr_cvp_median", (DL_FUNC) &_covarepr_cvp_median, 1},

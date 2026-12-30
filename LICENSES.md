@@ -182,10 +182,6 @@ authors (named in the table below where the header gives one); it should be conf
 | `external/voicebox/v_findpeaks.m` | GPL (>= 2) | Mike Brookes 2005 |
 | `external/voicebox/zerocros.m` | GPL (>= 2) | Mike Brookes 2003 |
 
-## Vendored code
-
-`src/pocketfft_hdronly.h`: BSD 3-clause, Copyright (C) 2010-2024 Max-Planck-Society, 2019-2020 Peter Bell. Full notice kept in the file.
-
 ## Behaviour reproduced from other sources
 
 `v_findpeaks`, `enframe` and `frq2mel` are ports of VOICEBOX (GPL). `fminbnd` follows Brent's method as MATLAB implements it; `smooth` follows MATLAB's moving-average and lowess behaviour; the elliptic prototype follows Orfanidis.
