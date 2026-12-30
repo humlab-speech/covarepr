@@ -4,7 +4,7 @@
 # so it is bit-identical on macOS arm64 only; elsewhere the check is |diff| <= 1e-12 * max|expected|.
 dsp_group <- file.path("numerics", "numerics_dsp")
 dsp_local <- function() file.path(dirname(fx_root()), "fixtures-local", dsp_group)
-dsp_exact <- Sys.info()[["sysname"]] == "Darwin" && R.version$arch == "aarch64"
+dsp_exact <- cvp_exact_platform()
 dsp_cases <- function(prefix) {
   skip_if(fx_tier() == "core" || !dir.exists(dsp_local()), "needs CVP_PARITY=full and tests/fixtures-local")
   d <- list.files(dsp_local(), pattern = paste0("^", prefix, "_"), full.names = TRUE)

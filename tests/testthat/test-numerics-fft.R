@@ -5,7 +5,7 @@
 # quarter of the values differ by an ulp, so there the check is |diff| <= 1e-14 * max|expected| (see
 # src/numerics/fftw/PATCHES, "Portability").
 fft_group <- file.path("numerics", "numerics_fft")
-fft_exact <- Sys.info()[["sysname"]] == "Darwin" && R.version$arch == "aarch64"
+fft_exact <- cvp_exact_platform()
 
 fft_check <- function(got, want, label) {
   if (fft_exact) {

@@ -9,6 +9,7 @@ if (!want_tier %in% c("core", "full", "all")) stop("tier must be core, full or a
 if (!requireNamespace("pkgload", quietly = TRUE)) stop("pkgload is required")
 pkgload::load_all(".", quiet = TRUE)
 source("tests/testthat/helper-metrics.R")
+source("tests/testthat/helper-0-platform.R")   # cvp_exact_platform(), used by the bounds
 source("tests/testthat/helper-bounds.R")
 
 tier_of <- function(d) {

@@ -10,3 +10,5 @@ parity_bounds_vq <- c(
   # synthetic inputs) is compared absolutely, bound 1e-9, measured worst 7.4e-10 (syn_dc); see test-alg-creak.R.
   creak_h2h1 = 3e-10
 )
+# macOS arm64 since 2026-12-30 (helper-bounds.R): twice the worst measured with CVP_PARITY=full, in brackets.
+if (cvp_exact_platform()) parity_bounds_vq <- c(cpp = 1.1e-14, creak_h2h1 = 1.9e-15)   # [5.3e-15, syn_noise; 9.1e-16, syn_dc]

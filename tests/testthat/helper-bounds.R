@@ -2,7 +2,19 @@
 # max|actual - expected| <= bound * max|expected|, each bound just above the largest error
 # measured over the committed and full-length fixtures. Approved by the owner 2026-12-05.
 # Do not raise one without asking. Everything not named here keeps expect_parity's default.
-parity_bounds <- c(
+# Two sets since 2026-12-30. On macOS arm64 (cvp_exact_platform(), helper-0-platform.R) FFTs, elementary functions,
+# sum, filter, firls and resample follow MATLAB bit for bit; there each bound is twice the worst error measured with
+# CVP_PARITY=full (in brackets), 0 where every case is identical, never above the earlier bound. Linux and Windows keep
+# the earlier bounds (second set).
+parity_bounds <- if (cvp_exact_platform()) c(
+  res = 0, lpc_coeff = 0, maxlp_res = 0,   # identical on all 70, 38 and 38 comparisons
+  srh = 2.3e-15,      # [1.1e-15]
+  mbs = 8.3e-6,       # [4.1e-6, a1__med_p1_m0]
+  iaif_g = 1.5e-10, iaif_dg = 1.6e-10, iaif_a = 2.2e-9, iaif_ag = 3.6e-9,   # [7.4e-11, 7.7e-11, 1.08e-9, 1.77e-9]
+  gci_g = 1.9e-10, gci_gd = 1.8e-10, gci_a = 9.2e-10, gci_ag = 9.2e-10,     # [9.4e-11, 8.8e-11, 4.57e-10, 4.56e-10]
+  ola_g = 2.6e-9, ola_gd = 2e-10, ola_a = 9.5e-9,                           # [1.30e-9, 9.8e-11, 4.74e-9]
+  ola_ag = 3e-8       # [2.02e-8, cresc__long]: twice that exceeds the earlier bound, which stays
+) else c(
   res = 1e-8,         # LPC residual (lpcresidual, gci_sedreams, chain)
   lpc_coeff = 3e-8,   # lpcresidual's coefficients
   maxlp_res = 7e-10,
@@ -12,8 +24,12 @@ parity_bounds <- c(
   gci_g = 2e-9, gci_gd = 2e-9, gci_a = 2e-9, gci_ag = 2e-9,       # iaif_gci, chain (Windows gcc worst 1.11e-9)
   ola_g = 3e-8, ola_gd = 3e-8, ola_a = 3e-8, ola_ag = 3e-8
 )
-# A constant signal through iaif_gci is ill-conditioned: 1-ulp input noise moves our own output as much
-parity_exceptions <- list(
+# A constant signal through iaif_gci is ill-conditioned: 1-ulp input noise moves our own output as much.
+# On macOS arm64 syn_dc is identical to MATLAB and needs no exception.
+parity_exceptions <- if (cvp_exact_platform()) list(
+  # 50 kHz SVD excerpts: [mbs 9.6e-6, h1029_a_50k__med_p1_m0; gci_ag 2.0e-9, h1029_phrase_50k__pipeline]
+  list(case = "_50k__", bounds = c(mbs = 2e-5, gci_ag = 4.1e-9))
+) else list(
   list(case = "^syn_dc__", bounds = c(gci_g = 3e-4, gci_gd = 1e-3, gci_a = 1e-3, gci_ag = 5e-4)),
   # Approved by owner 2026-12-07 (computed 50 kHz designs; mbs worst 5.7e-5, gci_ag 8.7e-9). Tightened by
   # owner 2026-12-23 after 50 kHz was tabulated in 0.2.1: mbs worst 2.2e-5 (macOS arm64); gci_ag unchanged.
@@ -22,14 +38,17 @@ parity_exceptions <- list(
 # GCIs that differ in forced-parameter cases: case, number of GCIs in MATLAB's answer, most that may differ.
 # Forced syn_pulse GCIs are rounding noise on a flat signal (QUIRKS.md); Linux gcc differs on 57/59, so the
 # two short cases assert length while the longer ones retain the existing count bound.
-gci_exceptions <- data.frame(
+# On macOS arm64 every GCI of every case is identical, so the table is empty there.
+gci_exceptions <- if (cvp_exact_platform()) {
+  data.frame(case = character(0), n = numeric(0), differ = numeric(0))
+} else data.frame(
   case = c("arctic_bdl1__med_p0_m1", "syn_pulse__f120_p0_m0", "syn_pulse__f120_p0_m0",
            "syn_pulse__med_p0_m0", "syn_pulse__med_p0_m0", "cresc__f120_p0_m0"),
   n = c(50, 59, 119, 59, 119, 2667),
   differ = c(1, 59, 79, 59, 79, 1)
 )
 # Notes: Linux and Windows x86_64 gcc produce slightly larger libm/FFT rounding differences than macOS
-# arm64; bounds above include those measurements, with the failing cases annotated inline.
+# arm64; the second set includes those measurements, with the failing cases annotated inline.
 # Families add their own objects in helper-bounds-<family>.R, named parity_bounds_<family> (named numeric
 # vector) and parity_exceptions_<family> (list like parity_exceptions); no shared file to edit.
 all_bounds <- function() {
