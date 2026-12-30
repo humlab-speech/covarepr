@@ -127,7 +127,7 @@ Each stage ends with a full test run and a recorded before/after table. Stage 2 
 
 ## Builder-check answers (calls marked "my call" are the author's, open to correction)
 
-- `-ffp-contract=off` (my call): package-wide via `PKG_CXXFLAGS`/`PKG_CFLAGS` in Makevars (gcc and clang both accept it). Verify per stage that it changes no existing parity result for the worse. No configure fallback; if a toolchain rejects it, the build fails loudly (no silent inexact build).
+- No-FMA (corrected at plan time): CRAN rejects `-ffp-contract=off` in Makevars, so the package already uses `#pragma` in `src/cvp_fp.h`, included first by every C++ file. Vendored C files include the same pragma header first (clang `fp contract(off)`, gcc `optimize("fp-contract=off")`). A test compiles and runs the FFT fixtures so an FMA slip shows as a bit mismatch. The Makevars-flag wording earlier in this doc is superseded.
 - Functions beyond the proven set (my call): probe each against MATLAB. Fdlibm-identical ones go behind `cvp::` and are covered by the grep ban. Others stay on libm, are listed in QUIRKS.md as not bit-exact, and are excluded from the ban.
 - FFTW provenance (my call): pristine fftw-3.3.8.tar.gz, sha256 6113262f...ae303 (matches the official checksum; already downloaded in the spike). Vendor an unmodified subset plus a documented patch list (symbol prefix, stubbed abort/exit/printf, hand-written `config.h`) in `src/numerics/README`. fdlibm from netlib, same treatment.
 - `prim_fft` semantics (my call): keep each caller's explicit knowledge of real/symmetric data; do not replicate MATLAB's symmetry auto-detection. Builder verifies per caller that MATLAB's own call takes the r2c/c2r path (`ifft(..., 'symmetric')` or detected symmetric) and matches it.
