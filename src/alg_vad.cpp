@@ -51,12 +51,12 @@ arma::mat hspec2fwcep(const arma::cx_mat& C, double fs, long order, int threads)
   for (arma::uword j = 0; j < C.n_cols; ++j) {
     try {
       arma::vec mag(n);
-      for (long k = 0; k < n; ++k) mag(k) = std::abs(C(k, j));
+      for (long k = 0; k < n; ++k) mag(k) = cvp::cabs(C(k, j));
       arma::vec env = interp1q(freqmel, mag, freqlin);
       if (std::isnan(env(n - 1))) env(n - 1) = env(n - 2);
       // ifft(wrap, 'symmetric') of the real, even log spectrum
       std::vector<pocketfft::detail::cmplx<double>> h(dftlen);
-      for (long k = 0; k < n; ++k) h[k] = {std::log(std::abs(env(k))), 0.0};
+      for (long k = 0; k < n; ++k) h[k] = {cvp::log(std::abs(env(k))), 0.0};
       for (long k = 1; k < n - 1; ++k) h[dftlen - k] = h[k];
       plan.exec(h.data(), 1.0 / double(dftlen), false);
       out(0, j) = h[0].r;
@@ -82,7 +82,7 @@ arma::vec fwcep2hspec(const arma::vec& fwcep, double fs, long dftlen) {
   const arma::vec freqmel = mel_grid(fs, dftlen, freqlin);
   const arma::cx_vec F = fft(fwcep, static_cast<int>(dftlen));
   arma::vec mag(dftlen / 2 + 1);
-  for (long k = 0; k <= dftlen / 2; ++k) mag(k) = std::abs(std::exp(F(k)));
+  for (long k = 0; k <= dftlen / 2; ++k) mag(k) = cvp::cabs(cvp::exp(F(k)));
   return interp1q(freqlin, mag, freqmel);
 }
 
@@ -108,7 +108,7 @@ VadSrh vad_srh(const arma::vec& res_in, double Fs, double F0min_hz, double F0max
     const arma::cx_vec F = fft(seg, 4096);
     arma::vec spec(2048), spec2(2048);
     double ss = 0;
-    for (int k = 0; k < 2048; ++k) { spec(k) = std::abs(F(k)); ss += spec(k) * spec(k); }
+    for (int k = 0; k < 2048; ++k) { spec(k) = cvp::cabs(F(k)); ss += spec(k) * spec(k); }
     spec2 = spec / std::sqrt(ss);
     auto S = [](const arma::vec& s, long i) {   // 1-based, errors like MATLAB indexing
       if (i < 1 || i > static_cast<long>(s.n_elem)) fail("harmonic index outside the spectrum");

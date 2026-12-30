@@ -23,7 +23,7 @@ arma::mat peakslope(const arma::vec& s, double fs, int threads) {
     for (arma::uword k = 0; k < scales.n_elem; ++k) {
       double m = 0;
       for (long c = start - 1; c < finish; ++c) m = std::max(m, std::abs(y(k, c)));
-      maxima(scales.n_elem - 1 - k) = std::log10(m);   // reversed to follow frequency order
+      maxima(scales.n_elem - 1 - k) = cvp::log10(m);   // reversed to follow frequency order
     }
     double slope = arma::datum::nan;
     if (maxima.is_finite()) slope = polyfit(t, maxima, 1)(0);

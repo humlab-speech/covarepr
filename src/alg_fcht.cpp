@@ -31,7 +31,7 @@ arma::cx_vec fcht(const arma::vec& x, double ahat, long N, const arma::vec& ks_i
     std::complex<double> s = 0.0;
     for (long i = 0; i < M; ++i) {
       const double E = c * w(i);
-      s += r(i) * std::complex<double>(std::cos(E), std::sin(E));
+      s += r(i) * std::complex<double>(cvp::cos(E), cvp::sin(E));
     }
     X(k) = s;
   }

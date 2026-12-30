@@ -30,15 +30,15 @@ VadFeatures features_impl(const arma::vec& wave_in, double Fs) {
     const arma::vec Rxx = full.subvec(WinL - 1, full.n_elem - 1);        // lags 0..L-1
     const arma::vec v1 = Rxx.subvec(Lmin - 1, Lmax - 1);
     const double mx = nanmax(v1);
-    harm.push_back(std::log10(std::abs(mx / (Rxx(0) - mx))));
+    harm.push_back(cvp::log10(std::abs(mx / (Rxx(0) - mx))));
     arma::vec D(Lmax - Lmin + 1);
     for (long k = Lmin; k <= Lmax; ++k) D(k - Lmin) = 0.8 * std::sqrt(2 * std::abs(Rxx(0) - Rxx(k - 1)));
     clarity.push_back(1 - nanmin(D) / nanmax(D));
     const Lpc lp = lpc(arma::mat(seg), 12);
-    lperr.push_back(std::log(Rxx(0) / lp.e(0)));
+    lperr.push_back(cvp::log(Rxx(0) / lp.e(0)));
     const arma::cx_vec X = fft(seg, 2048);
     arma::vec xs(1024);
-    for (int k = 0; k < 1024; ++k) xs(k) = 20 * std::log10(std::abs(X(k)));
+    for (int k = 0; k < 1024; ++k) xs(k) = 20 * cvp::log10(cvp::cabs(X(k)));
     arma::vec vt(K1 - K0 + 1);
     for (long kk = K0; kk <= K1; ++kk) {
       double S = 0;
@@ -131,7 +131,7 @@ VadDrugman vad_drugman(const arma::vec& wave_in, double fs, const VadNet& mfcc, 
     r.Sadjadi = posterior(f.MatFeat.rows(13, 16), sadjadi);
     r.New = posterior(f.MatFeat.rows(17, 19), novel);
     r.Final.set_size(r.MFCC.n_elem);
-    for (arma::uword i = 0; i < r.Final.n_elem; ++i) r.Final(i) = std::pow(r.MFCC(i) * r.Sadjadi(i) * r.New(i), 1.0 / 3);
+    for (arma::uword i = 0; i < r.Final.n_elem; ++i) r.Final(i) = cvp::pow(r.MFCC(i) * r.Sadjadi(i) * r.New(i), 1.0 / 3);
     return r;
   } catch (const std::runtime_error&) { throw; }
   catch (const std::exception& e) { fail(e.what()); }

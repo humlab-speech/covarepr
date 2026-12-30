@@ -132,7 +132,7 @@ arma::vec lowess_gaps(const arma::vec& y, long span) {
     arma::vec w(m), u(m), r(m);
     for (arma::uword j = 0; j < m; ++j) {
       const double d = farthest > 0 ? double(std::abs(idx[j] - i)) / farthest : 0.0;
-      w(j) = std::pow(1 - d * d * d, 1.5);  // square root of the tricube weight
+      w(j) = cvp::pow(1 - d * d * d, 1.5);  // square root of the tricube weight
     }
     if (arma::all(w < std::sqrt(arma::datum::eps))) w.ones();
     for (arma::uword j = 0; j < m; ++j) { u(j) = w(j) * (idx[j] - i); r(j) = w(j) * y(idx[j]); }

@@ -8,14 +8,14 @@ namespace cvp {
 // daless_MW.m: the n-th (1-based) of the octave-band wavelets 2^i; 2001 taps
 arma::vec daless_mw(const arma::vec& i, int n, double fs) {
   if (n < 1 || n > static_cast<int>(i.n_elem)) throw std::invalid_argument("daless_MW: scale index out of range");
-  const double s = std::pow(2.0, i(n - 1));
+  const double s = cvp::pow(2.0, i(n - 1));
   const double f_o = fs / 2;
   const double tau = 1 / (2 * f_o);
   arma::vec h(2001);
   for (int k = 0; k < 2001; ++k) {
     const double t = (k - 1000) / fs;
     const double u = t / s;
-    h(k) = -std::cos(2 * arma::datum::pi * f_o * u) * std::exp(-(u * u) / (2 * (tau * tau)));
+    h(k) = -cvp::cos(2 * arma::datum::pi * f_o * u) * cvp::exp(-(u * u) / (2 * (tau * tau)));
   }
   return h;
 }

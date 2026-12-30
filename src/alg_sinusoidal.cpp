@@ -19,7 +19,8 @@ double mainlobebw(const arma::vec& win, double fs) {
     for (long k = 0; k < dftlen && !any; ++k) any = W(k).real() != std::abs(W(k).real());
     if (!any) throw std::runtime_error("mainlobebw: the window spectrum never goes negative");
   }
-  const arma::vec mag = -arma::abs(W.head(dftlen / 2));
+  arma::vec mag(dftlen / 2);
+  for (long k = 0; k < dftlen / 2; ++k) mag(k) = -cvp::cabs(W(k));
   const Peaks pk = v_findpeaks(mag, false, false, -1);
   if (pk.k.n_elem == 0) throw std::runtime_error("mainlobebw: no peak in the window spectrum");
   const double B2 = pk.k(0);                               // 0-based index = MATLAB's B2(1) - 1
@@ -28,7 +29,7 @@ double mainlobebw(const arma::vec& win, double fs) {
   auto fourierconv = [&](double k) {
     std::complex<double> e = 0;
     for (long i = 0; i < winlen; ++i)
-      e += win(i) * std::exp(std::complex<double>(0, -2 * M_PI * k / dftlen * n(i)));
+      e += win(i) * cvp::exp(std::complex<double>(0, -2 * M_PI * k / dftlen * n(i)));
     return std::abs(e.real());
   };
   const Min m = fminbnd(fourierconv, B0 - 1, B0 + 1, 0.01 / fs, 500);

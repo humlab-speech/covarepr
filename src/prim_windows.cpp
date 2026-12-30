@@ -16,8 +16,8 @@ const double twopi = 2 * arma::datum::pi;
 arma::vec blackman(int n) {
   if (n == 1) return arma::vec{1.0};
   arma::vec w = symmetric(n, [n](int k) {
-    const double x = double(k) / (n - 1);
-    return 0.42 - 0.5 * std::cos(twopi * x) + 0.08 * std::cos(2 * twopi * x);
+    const double t = twopi * k / (n - 1);   // gencoswin: 2*pi*k/(L-1), multiply first
+    return 0.42 - 0.5 * cvp::cos(t) + 0.08 * cvp::cos(2 * t);
   });
   if (n > 1) w(0) = w(n - 1) = 0;
   return w;
@@ -25,16 +25,16 @@ arma::vec blackman(int n) {
 
 arma::vec hamming(int n) {
   if (n == 1) return arma::vec{1.0};
-  return symmetric(n, [n](int k) { return 0.54 - 0.46 * std::cos(twopi * (double(k) / (n - 1))); });
+  return symmetric(n, [n](int k) { return 0.54 - 0.46 * cvp::cos(twopi * (double(k) / (n - 1))); });
 }
 
 arma::vec hann(int n) {
   if (n == 1) return arma::vec{1.0};
-  return symmetric(n, [n](int k) { return 0.5 - 0.5 * std::cos(twopi * (double(k) / (n - 1))); });
+  return symmetric(n, [n](int k) { return 0.5 - 0.5 * cvp::cos(twopi * (double(k) / (n - 1))); });
 }
 
 arma::vec hanning(int n) {
-  return symmetric(n, [n](int k) { return 0.5 * (1 - std::cos(twopi * (k + 1) / (n + 1))); });
+  return symmetric(n, [n](int k) { return 0.5 * (1 - cvp::cos(twopi * (k + 1) / (n + 1))); });
 }
 
 arma::mat buffer_delay(const arma::vec& x, int p) {
@@ -69,7 +69,7 @@ arma::mat dct_basis(arma::uword n) {
   for (arma::uword k = 0; k < n; ++k) {
     const double scale = std::sqrt((k == 0 ? 1.0 : 2.0) / n);
     for (arma::uword i = 0; i < n; ++i)
-      C(k, i) = scale * std::cos(arma::datum::pi * double(((2 * i + 1) * k) % (4 * n)) / (2.0 * n));
+      C(k, i) = scale * cvp::cos(arma::datum::pi * double(((2 * i + 1) * k) % (4 * n)) / (2.0 * n));
   }
   return C;
 }

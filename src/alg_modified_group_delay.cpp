@@ -26,7 +26,7 @@ Mgd modified_group_delay_feature(const arma::vec& speech_in, double fs, double r
     for (int k = 0; k < half; ++k) {
       X_re(k, f) = xs(k).real(); X_im(k, f) = xs(k).imag();
       Y_re(k, f) = ys(k).real(); Y_im(k, f) = ys(k).imag();
-      logmag(k, f) = std::log(std::abs(xs(k)));
+      logmag(k, f) = cvp::log(cvp::cabs(xs(k)));
     }
   }
   const arma::mat dct_spec = dct(medfilt1(logmag, 5));
@@ -34,8 +34,8 @@ Mgd modified_group_delay_feature(const arma::vec& speech_in, double fs, double r
 
   arma::mat gp(half, F);
   for (arma::uword i = 0; i < gp.n_elem; ++i) {
-    const double g1 = (X_re(i) * Y_re(i) + Y_im(i) * X_im(i)) / std::pow(std::exp(smooth(i)), 2 * rho);
-    gp(i) = (g1 / std::abs(g1)) * std::pow(std::abs(g1), gamma);
+    const double g1 = (X_re(i) * Y_re(i) + Y_im(i) * X_im(i)) / cvp::pow(cvp::exp(smooth(i)), 2 * rho);
+    gp(i) = (g1 / std::abs(g1)) * cvp::pow(std::abs(g1), gamma);
   }
   double mx = arma::datum::nan;   // max(max(abs())), NaN ignored
   for (double v : gp) if (!std::isnan(v) && !(std::abs(v) <= mx)) mx = std::abs(v);

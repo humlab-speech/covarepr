@@ -32,7 +32,9 @@ Lpc lpc(const arma::mat& x, int p) {
   Lpc out{arma::mat(x.n_cols, p + 1), arma::rowvec(x.n_cols)};
   for (arma::uword c = 0; c < x.n_cols; ++c) {
     const arma::cx_vec X = fft(arma::vec(x.col(c)), m);
-    const arma::cx_vec power(arma::square(arma::abs(X)), arma::zeros<arma::vec>(m));  // abs(X).^2
+    arma::vec p2(m);  // abs(X).^2
+    for (int i = 0; i < m; ++i) { const double a = cvp::cabs(X(i)); p2(i) = a * a; }
+    const arma::cx_vec power(p2, arma::zeros<arma::vec>(m));
     const arma::vec r = arma::real(ifft(power)) / double(n);
     const Lpc one = levinson(r.head(p + 1), p);
     out.a.row(c) = one.a;

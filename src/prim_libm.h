@@ -41,6 +41,11 @@ inline double log1p(double x) { return fd_log1p(x); }
 inline double log10(double x) { return fd_log10(x); }
 inline double pow(double x, double y) { return fd_pow(x, y); }
 inline double hypot(double x, double y) { return fd_hypot(x, y); }
+// exp(complex) as MATLAB computes it: exp(re) * (cos(im) + i sin(im))
+inline std::complex<double> exp(std::complex<double> z) {
+  const double m = fd_exp(z.real());
+  return {m * fd_cos(z.imag()), m * fd_sin(z.imag())};
+}
 // abs(complex) as MATLAB computes it
 inline double cabs(std::complex<double> z) { return fd_hypot(z.real(), z.imag()); }
 }  // namespace cvp

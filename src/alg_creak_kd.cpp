@@ -62,7 +62,7 @@ Sil sil_unv_features(const arma::vec& x, double fs) {
     Start += Shift;
     Stop += Shift;
   }
-  for (double& v : Es) v = std::log(v);
+  for (double& v : Es) v = cvp::log(v);
   r.Es = Es;
   return r;
 }
@@ -82,20 +82,20 @@ arma::vec get_short_pow_inter(const arma::vec& x, double fs) {
     start += shift;
     finish = start + len - 1;
   }
-  arma::vec pow(p.size());
-  for (std::size_t i = 0; i < p.size(); ++i) pow(i) = 20 * std::log10(p[i]);
+  arma::vec pw(p.size());
+  for (std::size_t i = 0; i < p.size(); ++i) pw(i) = 20 * cvp::log10(p[i]);
   double mn = arma::datum::nan;
   bool any_inf = false;
-  for (double v : pow) { if (std::isinf(v)) any_inf = true; else if (!std::isnan(v) && (std::isnan(mn) || v < mn)) mn = v; }
+  for (double v : pw) { if (std::isinf(v)) any_inf = true; else if (!std::isnan(v) && (std::isnan(mn) || v < mn)) mn = v; }
   if (any_inf) {
     bool any_finite = false;
-    for (double v : pow) if (!std::isinf(v)) any_finite = true;
+    for (double v : pw) if (!std::isinf(v)) any_finite = true;
     if (!any_finite) fail("power contour is all zero or infinite (MATLAB: assignment error in get_short_pow)");
-    for (double& v : pow) if (std::isinf(v)) v = mn;
+    for (double& v : pw) if (std::isinf(v)) v = mn;
   }
-  arma::vec pstd(pow.n_elem, arma::fill::zeros);
-  const long std_len = 16, L = pow.n_elem;
-  for (long n = std_len + 1; n <= L - std_len; ++n) pstd(n - 1) = stddev(pow.subvec(n - std_len - 1, n + std_len - 1));
+  arma::vec pstd(pw.n_elem, arma::fill::zeros);
+  const long std_len = 16, L = pw.n_elem;
+  for (long n = std_len + 1; n <= L - std_len; ++n) pstd(n - 1) = stddev(pw.subvec(n - std_len - 1, n + std_len - 1));
   pstd = arma::vec(medfilt1(pstd, 13));
   if (pstd.n_elem < 2) fail("fewer than two power frames (MATLAB: interp1 needs two points)");
   return interp1(linspace(1, double(N), static_cast<int>(pstd.n_elem)), pstd, arma::regspace(1, N), Interp::linear, false,
@@ -103,7 +103,7 @@ arma::vec get_short_pow_inter(const arma::vec& x, double fs) {
 }
 
 arma::vec resonate(const arma::vec& res, double Phi, double Rho) {
-  return arma::vec(filter(arma::vec{1, 0, 0}, arma::vec{1, -2 * Rho * std::cos(Phi), Rho * Rho}, res));
+  return arma::vec(filter(arma::vec{1, 0, 0}, arma::vec{1, -2 * Rho * cvp::cos(Phi), Rho * Rho}, res));
 }
 
 // get_creak_h2h1.m
@@ -143,9 +143,9 @@ void get_creak_h2h1(const arma::vec& res, double fs, double F0mean, arma::vec& H
     const long half = static_cast<long>(std::floor(fs / 2));
     arma::vec sp(half);
     double ss = 0;
-    for (long i = 0; i < half; ++i) { sp(i) = std::abs(spec(i)); ss += sp(i) * sp(i); }
+    for (long i = 0; i < half; ++i) { sp(i) = cvp::cabs(spec(i)); ss += sp(i) * sp(i); }
     sp /= std::sqrt(ss);
-    for (double& v : sp) v = 20 * std::log10(v);
+    for (double& v : sp) v = 20 * cvp::log10(v);
     const long i1 = static_cast<long>(F0), i2 = 2 * i1;
     if (i1 < 1 || i2 > half) fail("harmonic index outside the spectrum");
     delta.push_back(sp(i2 - 1) - sp(i1 - 1));

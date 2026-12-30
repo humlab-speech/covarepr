@@ -34,17 +34,17 @@ long argmax_cplx(const std::vector<std::complex<double>>& v) {
   long best = -1;
   for (long i = 0; i < long(v.size()); ++i) {
     if (std::isnan(v[i].real()) || std::isnan(v[i].imag())) continue;
-    if (best < 0 || std::abs(v[i]) > std::abs(v[best]) || (std::abs(v[i]) == std::abs(v[best]) && std::arg(v[i]) > std::arg(v[best]))) best = i;
+    if (best < 0 || cvp::cabs(v[i]) > cvp::cabs(v[best]) || (cvp::cabs(v[i]) == cvp::cabs(v[best]) && std::arg(v[i]) > std::arg(v[best]))) best = i;
   }
   return best < 0 ? 0 : best;
 }
 std::complex<double> log10c(double x) {   // MATLAB log10: complex for negative input
-  if (x >= 0 || std::isnan(x)) return std::log10(x);
-  return std::complex<double>(std::log10(-x), pi / std::log(10.0));
+  if (x >= 0 || std::isnan(x)) return cvp::log10(x);
+  return std::complex<double>(cvp::log10(-x), pi / cvp::log(10.0));
 }
 double gaussmf(double x, double sigma, double c) {
   const double d = x - c;
-  return (1 / (std::sqrt(2 * pi) * sigma)) * std::exp(-(d * d) / (2 * sigma * sigma));
+  return (1 / (std::sqrt(2 * pi) * sigma)) * cvp::exp(-(d * d) / (2 * sigma * sigma));
 }
 double wrap_scalar(double p) {
   p = p - mround(p / 2 / pi) * 2 * pi;
@@ -113,7 +113,7 @@ Mvf maximum_voiced_frequency(const arma::vec& wave, double Fs, const arma::vec& 
     arma::vec ang(H);
     for (long k = 0; k < H; ++k) ang(k) = std::arg(S(k));
     angle_unwrapped = unwrap(ang);
-    if (mag_db) { mag_db->set_size(H); for (long k = 0; k < H; ++k) (*mag_db)(k) = 20 * std::log10(std::abs(S(k))); }
+    if (mag_db) { mag_db->set_size(H); for (long k = 0; k < H; ++k) (*mag_db)(k) = 20 * cvp::log10(cvp::cabs(S(k))); }
   };
 
   for (long n = 0; n < nt; ++n) {

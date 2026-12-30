@@ -78,7 +78,7 @@ SeVq se_vq(const arma::vec& x, double fs, double F0mean, const arma::vec& creak)
   const double Phi = 2 * arma::datum::pi * 1 * F0mean / fs, Rho = 0.9;
   if (res.n_elem <= 6) fail("residual too short for the resonator");
   if (!res.is_finite()) fail("the residual is not finite (filtfilt: expected input signal to be finite)");
-  arma::vec rep = arma::vec(filtfilt(arma::vec{1, 0, 0}, arma::vec{1, -2 * Rho * std::cos(Phi), Rho * Rho}, res));
+  arma::vec rep = arma::vec(filtfilt(arma::vec{1, 0, 0}, arma::vec{1, -2 * Rho * cvp::cos(Phi), Rho * Rho}, res));
   rep /= max_abs(rep);
   bool tabulated = false;
   const arma::vec mbs = get_mbs(x, fs, T0mean, tabulated);

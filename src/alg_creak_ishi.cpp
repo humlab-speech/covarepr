@@ -99,7 +99,7 @@ Ishi ishi_creak_detection(const arma::vec& x, double fs) {
   }
   r.t_pow = arma::vec(t);
   r.power_db.set_size(p.size());
-  for (std::size_t i = 0; i < p.size(); ++i) r.power_db(i) = 20 * std::log10(p[i]);
+  for (std::size_t i = 0; i < p.size(); ++i) r.power_db(i) = 20 * cvp::log10(p[i]);
   const Peaks pk = v_findpeaks(r.power_db, false, false, -1);
   const long np = r.power_db.n_elem;
   std::vector<double> pidx, ppow;

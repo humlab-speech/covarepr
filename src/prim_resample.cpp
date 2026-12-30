@@ -45,7 +45,7 @@ arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& 
   arma::mat Q(L, L, arma::fill::zeros);
   // integral of cos(2 pi m f) over [f1, f2]
   auto cosint = [](double m, double f1, double f2) {
-    return m == 0 ? f2 - f1 : (std::sin(2 * pi * m * f2) - std::sin(2 * pi * m * f1)) / (2 * pi * m);
+    return m == 0 ? f2 - f1 : (cvp::sin(2 * pi * m * f2) - cvp::sin(2 * pi * m * f1)) / (2 * pi * m);
   };
   for (arma::uword band = 0; band < W.n_elem; ++band) {
     const double f1 = F(2 * band) / 2, f2 = F(2 * band + 1) / 2;
@@ -58,8 +58,8 @@ arma::vec firls(int N, const arma::vec& F, const arma::vec& A, const arma::vec& 
         b(i) += w * (slope / 2 * (f2 * f2 - f1 * f1) + offset * (f2 - f1));
       } else {
         const double o = 2 * pi * k(i);
-        b(i) += w * (((slope * f2 + offset) * std::sin(o * f2) - (slope * f1 + offset) * std::sin(o * f1)) / o +
-                     slope * (std::cos(o * f2) - std::cos(o * f1)) / (o * o));
+        b(i) += w * (((slope * f2 + offset) * cvp::sin(o * f2) - (slope * f1 + offset) * cvp::sin(o * f1)) / o +
+                     slope * (cvp::cos(o * f2) - cvp::cos(o * f1)) / (o * o));
       }
       if (!full)
         for (int j = 0; j < L; ++j)

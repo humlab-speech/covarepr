@@ -19,7 +19,7 @@ arma::vec inverse_cc(const arma::vec& xhat) {
   arma::cx_vec h(n);
   for (int k = 0; k < n; ++k) {
     const std::complex<double> v = k < int(half.n_elem) ? half(k) : std::conj(half(n - k));
-    h(k) = std::exp(v);
+    h(k) = cvp::exp(v);
   }
   const arma::cx_vec x = ifft(h);
   arma::vec r(n);
@@ -34,14 +34,14 @@ arma::vec complex_cepstrum_of(const arma::vec& x) {
   for (int k = 0; k < n; ++k) {
     const std::complex<double> v = k < int(half.n_elem) ? half(k) : std::conj(half(n - k));
     ang(k) = std::arg(v);
-    mag(k) = std::abs(v);
+    mag(k) = cvp::cabs(v);
   }
   arma::vec y = unwrap(ang);
   const int nh = (n + 1) / 2;                      // fix((n+1)/2)
   const double slope = y(nh);                      // y(nh+1) in MATLAB
   for (int k = 0; k < n; ++k) y(k) = y(k) - slope * double(k) / double(nh);
   arma::cx_vec logh(n);
-  for (int k = 0; k < n; ++k) logh(k) = std::complex<double>(std::log(mag(k)), y(k));
+  for (int k = 0; k < n; ++k) logh(k) = std::complex<double>(cvp::log(mag(k)), y(k));
   const arma::cx_vec c = ifft(logh);
   arma::vec xhat(n);
   for (int k = 0; k < n; ++k) xhat(k) = c(k).real();

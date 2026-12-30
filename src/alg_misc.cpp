@@ -18,7 +18,7 @@ double normcdf1(double x, double m, double s) {
 double normpdf1(double x, double m, double s) {
   if (!(s > 0)) return arma::datum::nan;
   const double z = (x - m) / s;
-  return std::exp(-0.5 * (z * z)) / (std::sqrt(2 * pi) * s);
+  return cvp::exp(-0.5 * (z * z)) / (std::sqrt(2 * pi) * s);
 }
 // MATLAB ifft: exactly conjugate-symmetric input gives a real result
 arma::cx_vec ifft_m(const arma::cx_vec& x) {
@@ -67,11 +67,11 @@ WrappedNorm wrappednormestim(const arma::mat& a, int dim) {
     cd sum = 0.0;
     for (arma::uword i = 0; i < len; ++i) {
       const double v = dim == 1 ? a(i, j) : a(j, i);
-      sum += cd(std::cos(v), std::sin(v));
+      sum += cd(cvp::cos(v), cvp::sin(v));
     }
     const cd z = sum / double(len);
     out.m(j) = std::arg(z);
-    out.s(j) = std::sqrt(-2 * std::log(std::abs(z)));
+    out.s(j) = std::sqrt(-2 * cvp::log(cvp::cabs(z)));
   }
   return out;
 }
@@ -116,7 +116,7 @@ arma::cx_vec delay2spec(double delay, long dftlen) {
   arma::cx_vec out(dftlen);
   if (delay == 0) { out.fill(1.0); return out; }
   const double cim = ((delay * 2) * pi) / double(dftlen);   // imaginary part of delay*2i*pi./dftlen
-  auto e = [&](long k) { const double y = cim * double(k); return cd(std::cos(y), std::sin(y)); };
+  auto e = [&](long k) { const double y = cim * double(k); return cd(cvp::cos(y), cvp::sin(y)); };
   out(0) = 1.0;
   if (dftlen % 2 == 1) {
     const long K = (dftlen - 1) / 2;
@@ -165,7 +165,7 @@ arma::cx_vec hspec2minphaseloghspec(const arma::cx_vec& X) {
   const long n = X.n_elem;
   if (n < 2) fail("hspec2minphaseloghspec", "spectrum too short");
   arma::cx_mat h(1, n);
-  for (long k = 0; k < n; ++k) h(0, k) = std::log(std::abs(X(k)));
+  for (long k = 0; k < n; ++k) h(0, k) = cvp::log(cvp::cabs(X(k)));
   const arma::cx_mat full = hspec2spec(h, true);
   const arma::cx_vec rcc = ifft_m(arma::cx_vec(full.row(0).st()));
   const long L = rcc.n_elem;
@@ -185,7 +185,7 @@ arma::cx_vec hspec2minphaseloghspec(const arma::cx_vec& X) {
 }
 arma::cx_vec hspec2minphasehspec(const arma::cx_vec& X) {
   arma::cx_vec M = hspec2minphaseloghspec(X);
-  for (auto& v : M) v = std::exp(v);
+  for (auto& v : M) v = cvp::exp(v);
   return M;
 }
 
@@ -193,7 +193,7 @@ MinPhase spec2minphasespec(const arma::cx_vec& X) {
   const long L = X.n_elem;
   if (L < 2) fail("spec2minphasespec", "spectrum too short");
   arma::cx_vec lg(L);
-  for (long k = 0; k < L; ++k) lg(k) = std::log(std::abs(X(k)));
+  for (long k = 0; k < L; ++k) lg(k) = cvp::log(cvp::cabs(X(k)));
   const arma::cx_vec rcc = ifft_m(lg);
   arma::cx_vec v;
   if (L % 2 == 0) {
@@ -209,7 +209,7 @@ MinPhase spec2minphasespec(const arma::cx_vec& X) {
   MinPhase out;
   out.lM = fft(v, int(L));
   out.M = out.lM;
-  for (auto& e : out.M) e = std::exp(e);
+  for (auto& e : out.M) e = cvp::exp(e);
   return out;
 }
 

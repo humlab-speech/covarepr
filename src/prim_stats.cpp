@@ -26,7 +26,7 @@ double skewness(const arma::vec& x) {
   const arma::vec d = v - arma::mean(v);
   const double m2 = arma::mean(arma::square(d));
   const double m3 = arma::mean(d % d % d);
-  return m3 / std::pow(m2, 1.5);
+  return m3 / cvp::pow(m2, 1.5);
 }
 
 // MATLAB unwrap with jump tolerance pi; NaNs are skipped over
@@ -76,15 +76,15 @@ arma::vec polyfit(const arma::vec& x, const arma::vec& y, int n) {
 arma::vec mag2db(const arma::vec& x) {
   arma::vec y(x.n_elem);
   for (arma::uword i = 0; i < x.n_elem; ++i)
-    y(i) = x(i) < 0 ? arma::datum::nan : 20.0 * std::log10(x(i));
+    y(i) = x(i) < 0 ? arma::datum::nan : 20.0 * cvp::log10(x(i));
   return y;
 }
 
 arma::vec frq2mel(const arma::vec& x) {
-  const double k = 1000.0 / std::log(1.0 + 1000.0 / 700.0);
+  const double k = 1000.0 / cvp::log(1.0 + 1000.0 / 700.0);
   arma::vec y(x.n_elem);
   for (arma::uword i = 0; i < x.n_elem; ++i)
-    y(i) = (x(i) > 0 ? 1.0 : x(i) < 0 ? -1.0 : 0.0) * std::log(1.0 + std::abs(x(i)) / 700.0) * k;
+    y(i) = (x(i) > 0 ? 1.0 : x(i) < 0 ? -1.0 : 0.0) * cvp::log(1.0 + std::abs(x(i)) / 700.0) * k;
   return y;
 }
 

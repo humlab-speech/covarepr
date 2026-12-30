@@ -57,7 +57,9 @@ Srh pitch_srh(const arma::vec& input, double fs, double f0min_in, double f0max_i
     const long first = long(centres[n]) - half - 1;
     arma::vec frame = res.subvec(first, first + duration - 1) % window;
     frame -= arma::accu(frame) / duration;
-    const arma::vec magnitude = arma::abs(fft(frame, int(fs)));
+    const arma::cx_vec Fm = fft(frame, int(fs));
+    arma::vec magnitude(Fm.n_elem);
+    for (arma::uword i = 0; i < Fm.n_elem; ++i) magnitude(i) = cvp::cabs(Fm(i));
     spec.col(n) = magnitude.head(bins);
     spec.col(n) /= std::sqrt(arma::accu(arma::square(spec.col(n))));
   }

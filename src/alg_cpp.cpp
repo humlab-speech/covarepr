@@ -25,13 +25,13 @@ arma::mat cpp(const arma::vec& x_in, double fs, bool smooth, const std::string& 
     arma::vec spec_db(frameLen);
     const arma::cx_vec F = fft(frame, static_cast<int>(frameLen));
     for (long k = 0; k < frameLen; ++k) {
-      const double a = std::abs(F(k));
-      spec_db(k) = 10 * std::log10(a * a);
+      const double a = cvp::cabs(F(k));
+      spec_db(k) = 10 * cvp::log10(a * a);
     }
     const arma::cx_vec C = fft(spec_db, static_cast<int>(frameLen));
     for (long k = 0; k < frameLen; ++k) {
-      const double a = std::abs(C(k));
-      Ceps(k, n) = std::log(a * a);
+      const double a = cvp::cabs(C(k));
+      Ceps(k, n) = cvp::log(a * a);
     }
   }
   if (smooth && N > 0) {

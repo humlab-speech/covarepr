@@ -51,7 +51,7 @@ double psp_get_a(const arma::vec& X) {
 arma::vec half_spectrum_db(const arma::vec& seg, double fs) {
   const arma::cx_vec F = fft(seg, static_cast<int>(seg.n_elem));
   arma::vec m(F.n_elem);
-  for (arma::uword i = 0; i < m.n_elem; ++i) m(i) = std::abs(F(i));
+  for (arma::uword i = 0; i < m.n_elem; ++i) m(i) = cvp::cabs(F(i));
   const arma::vec X = mag2db(m);
   const arma::vec lin = linspace(1, fs, static_cast<int>(X.n_elem));
   std::vector<double> keep;
@@ -125,7 +125,7 @@ VqParams get_vq_params(const arma::vec& gf, const arma::vec& gfd, double fs, con
     const arma::vec f_win = f_frame % hamming(static_cast<int>(f_frame.n_elem));
     const arma::cx_vec Fs = fft_real(f_win, static_cast<int>(fs));   // exact mirror symmetry: ties as MATLAB
     arma::vec mag(Fs.n_elem);
-    for (arma::uword i = 0; i < mag.n_elem; ++i) mag(i) = std::abs(Fs(i));
+    for (arma::uword i = 0; i < mag.n_elem; ++i) mag(i) = cvp::cabs(Fs(i));
     const arma::vec f_spec = mag2db(mag);
     const Peaks pk = v_findpeaks(f_spec, false, false, F0 / 2);
     const double HRF_harm_num = std::floor(HRF_freq_max / F0);

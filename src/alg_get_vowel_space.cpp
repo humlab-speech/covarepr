@@ -4,11 +4,12 @@
 
 namespace cvp {
 namespace {
+inline double sq(double v) { return v * v; }
 [[noreturn]] void fail(const std::string& why) { throw std::runtime_error("getVowelSpace: " + why); }
 
 arma::mat bark(const arma::mat& x) {
   arma::mat y(x.n_rows, x.n_cols);
-  for (arma::uword i = 0; i < x.n_elem; ++i) y(i) = 13 * std::atan(0.00076 * x(i)) + 3.5 * std::atan(std::pow(x(i) / 7500, 2));
+  for (arma::uword i = 0; i < x.n_elem; ++i) y(i) = 13 * cvp::atan(0.00076 * x(i)) + 3.5 * cvp::atan((x(i) / 7500) * (x(i) / 7500));
   return y;
 }
 
@@ -78,8 +79,8 @@ VowelSpace get_vowel_space(const arma::mat& formant_data, int gender, bool polyg
   for (size_t t = 0; t < target.size(); ++t) {
     double best = arma::datum::inf; arma::uword bj = 0;
     for (arma::uword j = 0; j < out.centroids.n_rows; ++j) {
-      const double d = std::sqrt(std::pow((init(target[t], 0) - out.centroids(j, 0)) / s0, 2) +
-                                 std::pow((init(target[t], 1) - out.centroids(j, 1)) / s1, 2));
+      const double d = std::sqrt(sq((init(target[t], 0) - out.centroids(j, 0)) / s0) +
+                                 sq((init(target[t], 1) - out.centroids(j, 1)) / s1));
       if (d < best) { best = d; bj = j; }
     }
     hullPts.row(t) = out.centroids.row(bj);

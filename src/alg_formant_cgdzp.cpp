@@ -45,7 +45,7 @@ FormantTrack formant_cgdzp(const arma::vec& wave, double fs, double frameSize_ms
     const arma::vec dw = windowed.subvec(1, frameSize - 1) - windowed.subvec(0, frameSize - 2);
     const arma::cx_vec F = fft(dw, int(dw.n_elem));
     arma::cx_vec A(F.n_elem);
-    for (arma::uword i = 0; i < F.n_elem; ++i) A(i) = std::abs(F(i));
+    for (arma::uword i = 0; i < F.n_elem; ++i) A(i) = cvp::cabs(F(i));
     const arma::cx_vec zi = ifft(A);
     arma::vec zeroPhase(zi.n_elem);
     for (arma::uword i = 0; i < zi.n_elem; ++i) zeroPhase(i) = zi(i).real();
@@ -55,7 +55,7 @@ FormantTrack formant_cgdzp(const arma::vec& wave, double fs, double frameSize_ms
     std::vector<double> peakIndex;
     while (numPeaks != numFormants && R > 1.01 && R < 1.25) {
       arma::vec e(zeroPhase.n_elem);
-      for (arma::uword i = 0; i < e.n_elem; ++i) e(i) = zeroPhase(i) * std::exp(std::log(1 / R) * double(i));
+      for (arma::uword i = 0; i < e.n_elem; ++i) e(i) = zeroPhase(i) * cvp::exp(cvp::log(1 / R) * double(i));
       const arma::cx_vec ft = fft(e, fsLR);
       arma::vec ang(viewRange);
       for (long i = 0; i < viewRange; ++i) ang(i) = std::arg(ft(i));

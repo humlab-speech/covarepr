@@ -118,7 +118,7 @@ arma::cx_vec cvp_roots(const arma::vec& c) { return cvp::roots(c); }
 Rcpp::List cvp_fminbnd_test(const std::string& name, double lo, double hi, double tolx, int maxiter) {
   std::function<double(double)> f;
   if (name == "quad") f = [](double x) { return (x - 1.3) * (x - 1.3); };
-  else if (name == "cos") f = [](double x) { return std::cos(x); };
+  else if (name == "cos") f = [](double x) { return cvp::cos(x); };
   else if (name == "abs") f = [](double x) { return std::abs(x - 0.2); };
   else if (name == "edge") f = [](double x) { return x; };
   else throw std::invalid_argument("fminbnd: unknown test objective");

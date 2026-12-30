@@ -79,7 +79,7 @@ long schur_cohn(V P, Rng& rng) {
 
 Unwrapped drugman_unwrapping(const arma::vec& x, long Nfft, Rng& rng) {
   if (x.n_elem < 1) fail("empty signal");
-  if (Nfft <= 0) Nfft = long(std::pow(2.0, nextpow2(double(x.n_elem))));
+  if (Nfft <= 0) Nfft = long(cvp::pow(2.0, nextpow2(double(x.n_elem))));
   Unwrapped out{arma::vec(), false, false};
   const long Nref = schur_cohn(V(x.begin(), x.end()), rng);
   if (Nfft % 2 != 0) { ++Nfft; out.nfft_corrected = true; }
