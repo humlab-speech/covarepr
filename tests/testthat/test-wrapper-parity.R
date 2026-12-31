@@ -6,8 +6,13 @@
 # without hiding a new failure. On macOS arm64 (cvp_exact_platform()) there are no wrapper gaps: the
 # IAIF high-pass taps are recorded from MATLAB (src/iaif_hpf_tables.h), so H1H2 is identical, and the
 # VAD posteriors are within 4.9e-14 since resample is exact. Linux and Windows keep the 13 VAD posterior
-# rows (their FFT twiddles differ by an ulp); each bound is twice its measured error.
+# rows and the H1H2 row of a1_win_44k_16 (their FFT twiddles differ by an ulp; the H1H2 bound is the CI-measured 1.14e-11
+# rounded up to 2.5e-11, the VAD bounds are twice their measured error).
 wrapper_gaps <- if (cvp_exact_platform()) list() else list(
+  # H1H2 of a1_win_44k_16 stays near a zero crossing (|e| ~ 0.01), so FFT/filter last-bit differences off Apple show:
+  # CI measured 1.14e-11 (Linux) and 1e-11 (Windows) at this row, the size of the old firls(828) Cholesky miss (QUIRKS.md).
+  # Ceiling 2.5e-11, this row only.
+  list(case = "a1_win_44k_16", output = "H1H2", abs = 2.5e-11),
   list(case = "vad_a1_8k", output = "vad_final", abs = 5.80e-09),
   list(case = "vad_a1_8k", output = "vad_sadjadi", abs = 4.55e-09),
   list(case = "vad_a1_8k", output = "vad_new", abs = 2.13e-09),

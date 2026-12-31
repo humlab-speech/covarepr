@@ -20,8 +20,8 @@ gzip_isize <- function(path) {
 
 test_that("every committed fixture manifest is valid and its binary payload matches", {
   expect_gt(length(fixture_manifests), 0L)
-  bad <- character()
-  add <- function(manifest, why) bad <<- c(bad, sprintf("%s: %s", sub(paste0("^", fixtures_root, "/"), "", manifest), why))
+  acc <- new.env(); acc$bad <- character()
+  add <- function(manifest, why) acc$bad <- c(acc$bad, sprintf("%s: %s", sub(paste0("^", fixtures_root, "/"), "", manifest), why))
   allowed_matlab <- "25.2.0.2998904 (R2025b)"
   for (mf in fixture_manifests) {
     d <- dirname(mf)
@@ -71,6 +71,7 @@ test_that("every committed fixture manifest is valid and its binary payload matc
         !dir.exists(file.path(fixtures_root, "audio", src)))
       add(mf, paste("missing audio source", src))
   }
+  bad <- acc$bad
   expect_identical(bad, character(0), info = paste(head(bad, 30), collapse = "\n"))
 })
 
