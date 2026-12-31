@@ -81,7 +81,9 @@ test_that("mcep_te output is unchanged since before the hspec2fwcep refactor (3d
   golden <- readRDS(testthat::test_path("golden-mcep-te-3d6378a.rds"))$mcep
   old <- options(covarepr.threads = 1L); on.exit(options(old), add = TRUE)
   r1 <- cvp_mcep_te(frames, f$fs, f$order)
-  expect_identical(unname(r1$mcep), golden)
+  # Bit-identical where cvp_exact_platform(); on Linux and Windows CI the FFT/libm last bits differ (about 1 ulp per
+  # element, relative differences up to ~1e-14 read off the CI logs), so compare to 1e-12 there.
+  if (cvp_exact_platform()) expect_identical(unname(r1$mcep), golden) else expect_equal(unname(r1$mcep), golden, tolerance = 1e-12)
   options(covarepr.threads = 4L)
   r4 <- cvp_mcep_te(frames, f$fs, f$order)
   expect_identical(r4$mcep, r1$mcep)

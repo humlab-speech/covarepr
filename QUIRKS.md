@@ -298,7 +298,7 @@ Filter in segments below 10000 samples to compare with MATLAB exactly.
 - Wrapper release gate (`test-wrapper-parity.R`, default tolerance 1e-10 relative + 1e-12 absolute). On macOS
   arm64 every output passes the default tolerance: `a1_win_44k_16` H1H2 is bit-identical after the recorded
   IAIF high-pass taps (`src/iaif_hpf_tables.h`), and the VAD posteriors are within 4.9e-14 since `resample` is
-  exact. Linux and Windows keep 13 VAD posterior rows (their FFT twiddles differ from MATLAB's by an ulp, up to 2.89e-9 measured with platform libm twiddles on macOS before the fdlibm twiddle change; not re-measured), each
+  exact. Linux and Windows keep the H1H2 row of `a1_win_44k_16` (ceiling 2.5e-11; CI measured 1.14e-11 Linux, 1e-11 Windows) and 13 VAD posterior rows (their FFT twiddles differ from MATLAB's by an ulp, up to 2.89e-9 measured with platform libm twiddles on macOS before the fdlibm twiddle change; not re-measured), each
   bounded at twice its measured error.
 - `env_dap` with `minbw` cannot be compared with MATLAB: COVAREP's `minbw` path needs `leja`, which
   is absent from COVAREP; the port's analytic property test covers it (`test-properties-envelope.R`).

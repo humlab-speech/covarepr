@@ -10,5 +10,7 @@ test_that("canonical audio fixtures are present", {
 })
 test_that("fixtures stay small enough to commit", {
   files <- list.files(fx_root(), recursive = TRUE, full.names = TRUE)
-  expect_lt(sum(file.size(files)), 50e6)
+  # 50 MB of committed bytes (49,997,843 at 0.3.0). A Windows checkout converts LF to CRLF in the 2430 text manifests,
+  # which CI measured at 50,000,361 bytes, so the cap leaves 100 kB for line-ending conversion.
+  expect_lt(sum(file.size(files)), 50e6 + 1e5)
 })

@@ -76,7 +76,10 @@ test_that("band-pass numerators have MATLAB's shape, and its gain where conditio
     shape <- numeric(2 * f$n + 1)  # coefficients of (1 - z^-2) raised to n
     shape[2 * k + 1] <- (-1)^k * choose(f$n, k)
     expect_parity(b / b[1], shape)
-    gain_bound <- c(ishi_8000 = 5e-10, ishi_16000 = 1e-5)[case]  # measured 1.2e-10 and 2.8e-6
+    gain_bound <- c(ishi_8000 = 5e-10, ishi_16000 = 1e-5)[case]  # measured 1.2e-10 and 2.8e-6 (Apple arm64)
+    # Linux and Windows CI (R 4.x, 2026-12-30) read 0.0000000005 for ishi_8000, i.e. about 5e-10, just at the bound;
+    # the non-exact bound is 1e-9. The exact-platform bound is unchanged.
+    if (!cvp_exact_platform() && case == "ishi_8000") gain_bound[] <- 1e-9
     if (!is.na(gain_bound)) expect_lt(abs(b[1] / f$b[1] - 1), gain_bound)
   }
 })
